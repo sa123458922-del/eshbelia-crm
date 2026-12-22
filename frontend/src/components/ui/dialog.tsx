@@ -61,18 +61,22 @@ const DialogContent = React.forwardRef<
 ));
 DialogContent.displayName = "DialogContent";
 
-/** Slide-over from the inline-start edge (the mobile navigation drawer). */
+/** Slide-over from an inline edge: "start" for the mobile navigation, "end" for detail
+ * panels (unit details). */
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { side?: "start" | "end" }
+>(({ className, children, side = "start", ...props }, ref) => (
   <DialogPrimitive.Portal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col border-e bg-card shadow-lg",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 ltr:data-[state=open]:slide-in-from-left rtl:data-[state=open]:slide-in-from-right motion-reduce:animate-none",
+        "fixed inset-y-0 z-50 flex w-72 max-w-[85vw] flex-col bg-card shadow-lg",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none",
+        side === "start"
+          ? "start-0 border-e ltr:data-[state=open]:slide-in-from-left rtl:data-[state=open]:slide-in-from-right"
+          : "end-0 border-s ltr:data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left",
         className,
       )}
       {...props}

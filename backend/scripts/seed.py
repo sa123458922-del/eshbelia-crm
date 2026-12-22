@@ -5,7 +5,9 @@ Idempotent: rows that already exist are left alone. Refuses to run in production
 
 Phase 1: staff accounts for every role and two sales teams. Their shared password
 comes from ``SEED_USER_PASSWORD`` (see .env.example); without it the users are skipped.
-Later phases add projects, inventory, leads and contracts.
+Phase 2: two Sadat City projects with plots, a land-owner partner, buildings, units,
+owner shares, an active price list and a draft for the next one (scripts/seed_inventory.py).
+Later phases add leads and contracts.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from app.core.permissions import Role
 from app.core.security import hash_password, validate_password_strength
 from app.modules.users.models import Team, User
 from scripts._runner import run, script_session
+from scripts.seed_inventory import seed_inventory
 
 log = get_logger("seed")
 
@@ -117,6 +120,8 @@ async def main() -> int:
         else:
             validate_password_strength(password, email=f"seed@{SEED_DOMAIN}")
             await seed_staff(session, password)
+        admin_id = await session.scalar(select(User.id).where(User.email == f"admin@{SEED_DOMAIN}"))
+        await seed_inventory(session, admin_id)
     return 0
 
 

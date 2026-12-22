@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phase 1 (platform core) is done: sign-in, roles and permissions, users, teams, settings and the audit log. See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–2 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -29,8 +29,10 @@ The API applies database migrations every time it starts.
 The database starts empty. Either load the demo staff:
 
 ```bash
-make seed     # 10 staff on @eshbelia.example and two Sadat City teams
+make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units
 ```
+
+The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4).
 
 They all share the password in `SEED_USER_PASSWORD` (see `.env.example`); sign in as `admin@eshbelia.example`. The seed refuses to run when `APP_ENV=production`.
 
@@ -49,6 +51,13 @@ make admin EMAIL=you@company.com NAME="الاسم بالعربية"
 - **Edits never overwrite silently:** each update carries the record's `version`, and a stale one is refused with `VERSION_CONFLICT`.
 
 Details and the reasoning behind each choice: [docs/PLAN.md §8](docs/PLAN.md#8-decisions-made-while-building-phase-1).
+
+## Inventory and prices
+
+- **Structure:** project → plot → building → floor → unit. A building's floors are generated from its basement, typical-floor and roof counts. Units can be added one at a time or in bulk, by designing one typical floor and copying it across levels.
+- **Availability grid:** each project page shows its buildings floor by floor, coloured by unit status, with filters for status, type and bedrooms. Clicking a unit opens its details. `/units` searches every project by code, price, type and bedrooms.
+- **Land-owner partnerships:** a plot can be shared with land owners. Units given to an owner as their share are taken out of sales and carry no price. Putting one back on sale needs a recorded reason.
+- **Price lists:** each project has numbered versions. A draft holds pricing rules (base price per m², floor, view, type and finishing adjustments, rounding). It computes a price for every unit, and any single price can be overridden by hand. Activating a draft starts it today, archives the previous list and updates every unit's price in one transaction. Only the admin and the sales director see drafts.
 
 ## Architecture
 

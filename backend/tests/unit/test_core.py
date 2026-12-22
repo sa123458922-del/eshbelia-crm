@@ -35,8 +35,16 @@ class TestSettings:
             Settings(app_env=Environment.PRODUCTION, secret_key=secret)
 
     def test_production_accepts_strong_secret(self) -> None:
-        s = Settings(app_env=Environment.PRODUCTION, secret_key="k" * 48)
+        s = Settings(
+            app_env=Environment.PRODUCTION,
+            secret_key="k" * 48,
+            field_encryption_key="f" * 48,
+        )
         assert s.is_production
+
+    def test_production_requires_field_encryption_key(self) -> None:
+        with pytest.raises(ValidationError, match="FIELD_ENCRYPTION_KEY"):
+            Settings(app_env=Environment.PRODUCTION, secret_key="k" * 48)
 
 
 class TestClock:

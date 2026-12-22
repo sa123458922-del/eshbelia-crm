@@ -20,6 +20,7 @@ dependencies = [
     "pyjwt>=2.10",
     "email-validator>=2.2",
     "phonenumbers>=8.13",
+    "cryptography>=44",
 ]
 
 [dependency-groups]

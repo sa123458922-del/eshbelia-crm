@@ -29,6 +29,10 @@ OPENAPI_TAGS = [
     {"name": "teams", "description": "Sales teams (round-robin pools)."},
     {"name": "settings", "description": "Business settings (typed, audited)."},
     {"name": "audit", "description": "Who changed what, when (append-only)."},
+    {"name": "projects", "description": "Projects, plots, partners, buildings, floors, grid."},
+    {"name": "units", "description": "Units, search, owner shares."},
+    {"name": "price-lists", "description": "Versioned price lists: draft, generate, activate."},
+    {"name": "land-owners", "description": "Land owners (partners); national IDs encrypted."},
 ]
 
 

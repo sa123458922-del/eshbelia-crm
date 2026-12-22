@@ -14,7 +14,9 @@ _WEAK_SECRETS = {
     "",
     "change-me",
     "change-me-to-a-long-random-string",
+    "change-me-to-another-long-random-string",
     "dev-only-insecure-secret-key-change-me",
+    "dev-only-insecure-field-key-change-me",
     "secret",
 }
 
@@ -48,6 +50,9 @@ class Settings(BaseSettings):
     # Security
     # Development default only: production refuses to start with it (see below).
     secret_key: SecretStr = SecretStr("dev-only-insecure-secret-key-change-me")
+    # Encrypts personal identifiers at rest (national IDs). Kept apart from SECRET_KEY so
+    # rotating that one never makes stored data unreadable. Development default only.
+    field_encryption_key: SecretStr = SecretStr("dev-only-insecure-field-key-change-me")
     access_token_ttl_minutes: int = Field(default=15, ge=1, le=240)
     refresh_token_ttl_days: int = Field(default=14, ge=1, le=90)
     cors_origins: Annotated[list[str], NoDecode] = Field(
@@ -96,6 +101,10 @@ class Settings(BaseSettings):
             secret = self.secret_key.get_secret_value()
             if secret in _WEAK_SECRETS or len(secret) < 32:
                 msg = "SECRET_KEY must be set to a random value of at least 32 characters"
+                raise ValueError(msg)
+            field_key = self.field_encryption_key.get_secret_value()
+            if field_key in _WEAK_SECRETS or len(field_key) < 32:
+                msg = "FIELD_ENCRYPTION_KEY must be set to a random value of at least 32 characters"
                 raise ValueError(msg)
         return self
 

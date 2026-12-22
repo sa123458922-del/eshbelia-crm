@@ -102,6 +102,21 @@ async def paginate[M](
     return list(rows.unique()), total
 
 
+async def paginate_rows(
+    session: AsyncSession,
+    stmt: Select[Any],
+    params: PageParams,
+    order_by: Sequence[ColumnElement[Any]] = (),
+) -> tuple[list[Any], int]:
+    """Like :func:`paginate` for a select of several columns: returns whole rows."""
+    count_stmt = select(func.count()).select_from(stmt.order_by(None).subquery())
+    total = (await session.execute(count_stmt)).scalar_one()
+    result = await session.execute(
+        stmt.order_by(*order_by).limit(params.size).offset(params.offset)
+    )
+    return list(result.unique().all()), total
+
+
 def make_page[T](items: list[T], total: int, params: PageParams) -> Page[T]:
     return Page[T](
         items=items,

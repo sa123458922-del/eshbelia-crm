@@ -153,7 +153,7 @@ erDiagram
         smallint floors_span "2 for duplex"
         numeric area_m2 "gross"
         numeric net_area_m2
-        numeric garden_or_roof_m2
+        numeric outdoor_area_m2 "garden or roof"
         smallint bedrooms
         smallint bathrooms
         enum view "street|garden|corner|back|main_road|other"
@@ -163,7 +163,6 @@ erDiagram
         enum status "available|on_hold|reserved|contracted|sold|delivered|owner_share (trigger-managed, see 2.4)"
         uuid land_owner_id FK "set only if owner_share"
         timestamptz handed_over_at
-        tsvector search_vector
     }
     price_lists {
         uuid id PK
@@ -217,7 +216,6 @@ erDiagram
         string occupation
         enum preferred_language
         uuid merged_into_id FK "set when merged away (row is soft-deleted)"
-        tsvector search_vector
     }
     phone_numbers {
         string phone_e164 PK
@@ -965,3 +963,19 @@ eshbelia-crm/
 | Database conflicts | Any unique or foreign-key violation that slips past service checks returns 409 `CONFLICT` with the constraint name, never a 500. |
 | Client IP | Taken from `X-Forwarded-For`. The Next.js proxy forwards it, so production must sit behind a reverse proxy that overwrites that header. |
 | Demo data | `make seed` creates 10 staff (admin, sales director, two managers, four agents, finance, viewer) and two Sadat City teams; Phase 2 adds projects and units. |
+
+## 9. Decisions made while building Phase 2
+
+| Topic | Decision |
+|---|---|
+| Unit status guard | The `trg_units_status_guard` trigger rejects any `units.status` that the row's data does not imply, by calling `units_expected_status()`. In Phase 2 that function only knows `available` and `owner_share`. Phase 5 replaces the function so it also reads `unit_occupancy`; the trigger itself stays as it is. |
+| Owner share | Only an available unit on a partnership plot can be given to one of that plot's partners. Its price is cleared and it never shows in sales searches as for sale. Putting it back on sale needs a reason, which goes in the audit log (`POST /units/{id}/owner-share/release`), and the unit is priced again from the active list. A plot's partners can hold at most 100% in total. A partner who still holds units can't be removed. |
+| Partner and owner privacy | Land owners and plot partnerships are visible only to roles with `owner_share:manage` (admin). Other roles see owner-share units but not the partnership details. National IDs are encrypted with AES-GCM (`FIELD_ENCRYPTION_KEY`; production refuses to start without a strong key), and only the last four digits are ever returned. |
+| Floors | A building's floors are generated from its counts: basements are negative levels, the ground floor is 0 and the roof is top + 1. Lowering a count never deletes a floor that still has units (409 `FLOOR_HAS_UNITS`). |
+| Bulk units | You design one typical floor and copy it across a range of levels. Codes follow `{building}-{floor}{unit}` (for example `A-301`, `A-G01`, `A-R02`, `A-B101`). Codes that already exist are skipped and listed in the result. |
+| Pricing rules | Each price list stores its rules as JSON: a base price per m², a garden/roof price per m², a price adjustment per floor level and for the roof, adjustments by view, unit type and finishing, and a rounding step for the total (1 to 10,000 EGP, half up). Total = price per m² × area + outdoor price per m² × outdoor area. Manual prices can be kept when the list is recalculated. |
+| Activation | Only a complete draft can be activated: every unit that is for sale must have a price. Activation starts today (Cairo time), archives the previous active list (its end date becomes yesterday), and copies the prices onto the units in the same transaction. The units' current price is denormalised onto the unit row for fast search. Units created or edited later are priced from the active list's rules. |
+| Overlapping lists | Postgres blocks two active lists for one project with overlapping dates (`EXCLUDE USING gist`, which needs btree_gist). A local database without btree_gist can skip this constraint only when `MIGRATIONS_SKIP_MISSING_EXTENSIONS=1` is set. The Docker image always has the extension, and the service locks the project during activation either way. |
+| Draft visibility | Draft price lists are visible only to roles with `prices:manage` (admin, sales director). Everyone else sees active and archived lists. |
+| Search | Units are searched by code (case-insensitive). Projects and land owners use the same Arabic-normalised search as Phase 1, so a `tsvector` column on units was not needed. |
+| Deferred | `plot_partnerships.agreement_document_id` arrives with document upload in Phase 5. |

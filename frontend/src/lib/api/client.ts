@@ -59,14 +59,21 @@ export interface ApiRequestInit extends Omit<RequestInit, "body"> {
   json?: unknown;
   /** Accept these non-2xx statuses as data instead of throwing (e.g. 503 from /health). */
   acceptStatuses?: number[];
-  /** Query parameters; undefined, null and "" values are skipped. */
-  query?: Record<string, string | number | boolean | null | undefined>;
+  /** Query parameters; undefined, null and "" values are skipped; arrays repeat the key. */
+  query?: Record<
+    string,
+    string | number | boolean | null | undefined | readonly (string | number)[]
+  >;
 }
 
 function buildUrl(path: string, query: ApiRequestInit["query"]): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(key, String(item));
+    } else if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
   }
   const qs = params.toString();
   return `/api${path}${qs ? `?${qs}` : ""}`;

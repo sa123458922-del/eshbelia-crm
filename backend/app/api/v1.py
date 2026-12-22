@@ -9,6 +9,12 @@ from app.core.config import get_settings
 from app.core.rate_limit import global_rate_limit
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.inventory.router import (
+    land_owners_router,
+    price_lists_router,
+    projects_router,
+    units_router,
+)
 from app.modules.settings.router import router as settings_router
 from app.modules.users.router import teams_router, users_router
 
@@ -38,5 +44,15 @@ async def meta() -> MetaInfo:
     )
 
 
-for module_router in (auth_router, users_router, teams_router, settings_router, audit_router):
+for module_router in (
+    auth_router,
+    users_router,
+    teams_router,
+    settings_router,
+    audit_router,
+    projects_router,
+    units_router,
+    price_lists_router,
+    land_owners_router,
+):
     api_router.include_router(module_router)

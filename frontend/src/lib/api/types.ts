@@ -26,6 +26,95 @@ export type TeamUpdate = Schemas["TeamUpdate"];
 
 export type AuditLogOut = Schemas["AuditLogOut"];
 
+// Inventory (phase 2)
+export type ProjectOut = Schemas["ProjectOut"];
+export type ProjectSummary = Schemas["ProjectSummary"];
+export type ProjectCreate = Schemas["ProjectCreate"];
+export type ProjectUpdate = Schemas["ProjectUpdate"];
+export type StatusCounts = Schemas["StatusCounts"];
+export type PlotOut = Schemas["PlotOut"];
+export type PlotCreate = Schemas["PlotCreate"];
+export type PlotUpdate = Schemas["PlotUpdate"];
+export type PartnershipOut = Schemas["PartnershipOut"];
+export type PartnershipCreate = Schemas["PartnershipCreate"];
+export type BuildingBrief = Schemas["BuildingBrief"];
+export type BuildingOut = Schemas["BuildingOut"];
+export type BuildingCreate = Schemas["BuildingCreate"];
+export type BuildingUpdate = Schemas["BuildingUpdate"];
+export type FloorOut = Schemas["FloorOut"];
+export type UnitOut = Schemas["UnitOut"];
+export type UnitListItem = Schemas["UnitListItem"];
+export type UnitUpdate = Schemas["UnitUpdate"];
+export type UnitTemplate = Schemas["UnitTemplate"];
+export type BulkUnitsCreate = Schemas["BulkUnitsCreate"];
+export type BulkUnitsResult = Schemas["BulkUnitsResult"];
+export type AvailabilityGrid = Schemas["AvailabilityGrid"];
+export type GridBuilding = Schemas["GridBuilding"];
+export type GridFloor = Schemas["GridFloor"];
+export type GridUnit = Schemas["GridUnit"];
+export type LandOwnerOut = Schemas["LandOwnerOut"];
+export type LandOwnerCreate = Schemas["LandOwnerCreate"];
+export type LandOwnerUpdate = Schemas["LandOwnerUpdate"];
+export type PriceListOut = Schemas["PriceListOut"];
+export type PriceListDetail = Schemas["PriceListDetail"];
+export type PriceListItemOut = Schemas["PriceListItemOut"];
+export type PricingRules = Schemas["PricingRules-Output"];
+export type PricingRulesInput = Schemas["PricingRules-Input"];
+
+export type UnitStatus = UnitOut["status"];
+export type UnitType = UnitOut["unit_type"];
+export type UnitView = NonNullable<UnitOut["view"]>;
+export type Finishing = UnitOut["finishing"];
+export type ProjectStatus = ProjectOut["status"];
+export type BuildingStatus = BuildingOut["status"];
+export type PlotOwnership = PlotOut["ownership"];
+export type PriceListStatus = PriceListOut["status"];
+
+/** Grid / legend order: sellable first, then the sale stages, owner share last. */
+export const UNIT_STATUSES = [
+  "available",
+  "on_hold",
+  "reserved",
+  "contracted",
+  "sold",
+  "delivered",
+  "owner_share",
+] as const satisfies readonly UnitStatus[];
+export const UNIT_TYPES = [
+  "apartment",
+  "duplex",
+  "penthouse",
+  "roof",
+  "commercial",
+] as const satisfies readonly UnitType[];
+export const UNIT_VIEWS = [
+  "street",
+  "main_road",
+  "corner",
+  "garden",
+  "back",
+  "other",
+] as const satisfies readonly UnitView[];
+export const FINISHINGS = [
+  "core_shell",
+  "semi_finished",
+  "fully_finished",
+  "super_lux",
+] as const satisfies readonly Finishing[];
+export const PROJECT_STATUSES = [
+  "planning",
+  "under_construction",
+  "delivering",
+  "delivered",
+] as const satisfies readonly ProjectStatus[];
+export const BUILDING_STATUSES = [
+  "planned",
+  "excavation",
+  "structure",
+  "finishing",
+  "delivered",
+] as const satisfies readonly BuildingStatus[];
+
 export type Role = UserOut["role"];
 export type Locale = UserOut["locale"];
 
@@ -63,4 +152,8 @@ export type Permission =
   | "audit:read"
   | "settings:read"
   | "settings:manage"
+  | "projects:read"
+  | "projects:manage"
+  | "prices:manage"
+  | "owner_share:manage"
   | (string & {});

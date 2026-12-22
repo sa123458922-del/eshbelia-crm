@@ -1,4 +1,13 @@
-import { LayoutDashboard, ScrollText, Users, UsersRound, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  LayoutDashboard,
+  LayoutGrid,
+  Landmark,
+  ScrollText,
+  Users,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { Permission } from "@/lib/api/types";
 
@@ -15,11 +24,19 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Inventory, Leads, Pipeline, Contracts, Finance, Brokers, Reports.
+// Later phases add Leads, Pipeline, Contracts, Finance, Brokers, Reports.
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
     items: [{ href: "/", key: "home", icon: LayoutDashboard }],
+  },
+  {
+    key: "sectionInventory",
+    items: [
+      { href: "/projects", key: "projects", icon: Building2, permission: "projects:read" },
+      { href: "/units", key: "units", icon: LayoutGrid, permission: "projects:read" },
+      { href: "/land-owners", key: "landOwners", icon: Landmark, permission: "owner_share:manage" },
+    ],
   },
   {
     key: "sectionAdmin",
