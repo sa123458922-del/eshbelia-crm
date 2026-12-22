@@ -7,13 +7,15 @@ Settings used by later phases are declared now so the admin screen shows the ful
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from app.core.permissions import Role
+from app.modules.leads.models import LeadSource
 
 Pct = Annotated[Decimal, Field(ge=0, le=100, max_digits=5, decimal_places=2)]
 
@@ -44,6 +46,66 @@ class LatePenaltyPolicy(BaseModel):
     period: Literal["day", "month"] = "month"
     grace_days: Annotated[int, Field(ge=0, le=365)] = 15
     cap_pct_of_installment: Pct = Decimal(10)
+
+
+Points = Annotated[int, Field(ge=0, le=100)]
+
+DEFAULT_SOURCE_POINTS: dict[LeadSource, int] = {
+    LeadSource.WALK_IN: 25,
+    LeadSource.REFERRAL: 25,
+    LeadSource.BROKER: 20,
+    LeadSource.PHONE_CALL: 15,
+    LeadSource.EVENT: 15,
+    LeadSource.WEBSITE: 10,
+    LeadSource.WHATSAPP: 10,
+    LeadSource.FACEBOOK_ADS: 5,
+    LeadSource.INSTAGRAM_ADS: 5,
+}
+
+
+class LeadScoring(BaseModel):
+    """Points a lead earns (total capped at 100) and the hot/warm thresholds."""
+
+    model_config = ConfigDict(extra="forbid")
+    source_points: dict[LeadSource, Points] = Field(
+        default_factory=lambda: dict(DEFAULT_SOURCE_POINTS)
+    )
+    project_points: Points = 15  # interested in a specific project
+    unit_types_points: Points = 5  # said which unit types
+    budget_points: Points = 10  # gave a budget
+    budget_fits_points: Points = 15  # budget reaches the project's cheapest available unit
+    cash_points: Points = 10
+    installments_points: Points = 5
+    email_points: Points = 5
+    reinquiry_points: Points = 10  # per repeated inquiry…
+    reinquiry_max: Points = 20  # …up to this much
+    hot_from: Annotated[int, Field(ge=1, le=100)] = 70
+    warm_from: Annotated[int, Field(ge=1, le=100)] = 40
+
+    @model_validator(mode="after")
+    def _thresholds(self) -> LeadScoring:
+        if self.warm_from >= self.hot_from:
+            raise ValueError("warm_from must be below hot_from")
+        return self
+
+
+class LeadRouting(BaseModel):
+    """Which team receives a new lead, and whether it is handed out automatically.
+
+    A lead about a project goes to that project's team, otherwise to the default team.
+    With ``auto_assign`` the team's agents take turns (round-robin among active members who
+    accept leads); without it the lead waits in the team's queue for a manager.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    default_team_id: uuid.UUID | None = None
+    project_teams: dict[uuid.UUID, uuid.UUID] = Field(default_factory=dict)
+    auto_assign: bool = True
+
+    def team_for(self, project_id: uuid.UUID | None) -> uuid.UUID | None:
+        if project_id is not None and project_id in self.project_teams:
+            return self.project_teams[project_id]
+        return self.default_team_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +220,20 @@ SETTINGS: dict[str, SettingDef] = {
             "cleared",
             "متى تُحتسب الشيكات ضمن المدفوعات",
             "When cheque payments are allocated to installments",
+        ),
+        _def(
+            "lead_scoring",
+            LeadScoring,
+            LeadScoring(),
+            "نقاط تقييم العملاء المحتملين وحدود العميل الساخن والدافئ",
+            "Lead scoring points and hot/warm thresholds",
+        ),
+        _def(
+            "lead_routing",
+            LeadRouting,
+            LeadRouting(),
+            "توجيه العملاء الجدد: الفريق الافتراضي وفريق كل مشروع والتوزيع بالتناوب",
+            "Lead routing: default team, team per project, round-robin assignment",
         ),
     )
 }

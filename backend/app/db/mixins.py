@@ -84,7 +84,13 @@ class Entity(UUIDPrimaryKey, Timestamps, Actors, SoftDelete):
 
 
 AUDIT_EXCLUDED_FIELDS: frozenset[str] = frozenset({"updated_at", "updated_by_id", "version"})
-SENSITIVE_FIELD_SUFFIXES: tuple[str, ...] = ("password_hash", "_enc", "token_hash", "secret")
+SENSITIVE_FIELD_SUFFIXES: tuple[str, ...] = (
+    "password_hash",
+    "_enc",
+    "token_hash",
+    "key_hash",
+    "secret",
+)
 
 
 def is_sensitive(field: str) -> bool:

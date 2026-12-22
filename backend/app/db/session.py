@@ -52,3 +52,11 @@ async def dispose_engine() -> None:
         await get_engine().dispose()
         get_engine.cache_clear()
         get_sessionmaker.cache_clear()
+
+
+async def committed[T](session: AsyncSession, value: T) -> T:
+    """Commit and return ``value``. Services that compose (a lead creates its contact) only
+    flush; their endpoints commit once, after the response is built, so any failure rolls
+    the whole request back."""
+    await session.commit()
+    return value

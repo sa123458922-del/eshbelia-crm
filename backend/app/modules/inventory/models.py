@@ -23,7 +23,6 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
-    Enum,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -41,6 +40,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.db.mixins import Entity, Timestamps, UUIDPrimaryKey, version_column
+from app.db.types import AREA, MONEY, live_unique, pg_enum
 
 
 class ProjectStatus(StrEnum):
@@ -103,22 +103,7 @@ class PriceListStatus(StrEnum):
     ARCHIVED = "archived"
 
 
-def pg_enum(enum: type[StrEnum], name: str) -> Enum:
-    return Enum(
-        enum,
-        name=name,
-        values_callable=lambda e: [member.value for member in e],
-        validate_strings=True,
-    )
-
-
-MONEY = Numeric(14, 2)
-AREA = Numeric(10, 2)
-
-
-def _live_unique(name: str, *columns: Any) -> Index:
-    """Business uniqueness among rows that aren't soft-deleted (PLAN.md §1)."""
-    return Index(name, *columns, unique=True, postgresql_where=text("deleted_at IS NULL"))
+_live_unique = live_unique
 
 
 class Project(Entity, Base):

@@ -52,3 +52,11 @@ export function cairoDayBoundary(day: string, edge: "start" | "end"): string {
   const offset = cairoOffset(new Date(`${day}T12:00:00Z`));
   return `${day}T${edge === "start" ? "00:00:00" : "23:59:59.999"}${offset}`;
 }
+
+/** Calendar date in Cairo, e.g. "22 ديسمبر 2026" / "22 Dec 2026". */
+export function formatDate(value: string | Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: APP_TIME_ZONE,
+    dateStyle: "medium",
+  }).format(typeof value === "string" ? new Date(value) : value);
+}

@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–2 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–3 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -29,10 +29,10 @@ The API applies database migrations every time it starts.
 The database starts empty. Either load the demo staff:
 
 ```bash
-make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units
+make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 29 leads
 ```
 
-The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4).
+The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4). The demo leads come from every source, include a re-inquiry and a family sharing one landline, and are routed D7 → team 1 and D4 → team 2.
 
 They all share the password in `SEED_USER_PASSWORD` (see `.env.example`); sign in as `admin@eshbelia.example`. The seed refuses to run when `APP_ENV=production`.
 
@@ -58,6 +58,28 @@ Details and the reasoning behind each choice: [docs/PLAN.md §8](docs/PLAN.md#8-
 - **Availability grid:** each project page shows its buildings floor by floor, coloured by unit status, with filters for status, type and bedrooms. Clicking a unit opens its details. `/units` searches every project by code, price, type and bedrooms.
 - **Land-owner partnerships:** a plot can be shared with land owners. Units given to an owner as their share are taken out of sales and carry no price. Putting one back on sale needs a recorded reason.
 - **Price lists:** each project has numbered versions. A draft holds pricing rules (base price per m², floor, view, type and finishing adjustments, rounding). It computes a price for every unit, and any single price can be overridden by hand. Activating a draft starts it today, archives the previous list and updates every unit's price in one transaction. Only the admin and the sales director see drafts.
+
+## Contacts and leads
+
+- **Phone first:** numbers are normalised to `+20…` (Arabic digits, spaces and a missing `0` or `+20` are all fine). Typing a number in a form shows at once who already has it. You can then attach the new lead to that contact or, as a manager, flag the number as shared (a family landline, for example) with a reason. Agents see only the name of the colleague handling another team's client.
+- **Scoring:** every lead gets a 0–100 score with a breakdown (source, project, budget that fits the project's prices, cash, re-inquiries…) and a hot / warm / cold label. The points are a setting (`lead_scoring`).
+- **Assignment:** new leads go round-robin to the members of the project's team who take leads (`lead_routing`, edited at `/lead-capture`). Agents keep the leads they enter; managers can reassign within their team, the director across teams.
+- **Merge:** a duplicate contact can be merged into the right one; its leads and numbers move over and a snapshot is kept.
+- **Who sees what:** agents see their own leads, managers their team's, and the director, finance and viewers all of them. A contact is visible to whoever can see one of its leads or created it.
+
+### Capturing leads from the website or ads
+
+Create an API key at `/lead-capture` (admin), then post each form submission:
+
+```bash
+curl -X POST https://crm.example.com/api/v1/public/leads \
+  -H "X-API-Key: esk_…" -H "Content-Type: application/json" \
+  -d '{"name": "…", "phone": "01012345678", "project_code": "ESH-D7",
+       "budget_max": 2000000, "external_ref": "form-123", "message": "…",
+       "utm": {"source": "facebook", "campaign": "d7-launch"}}'
+```
+
+The answer is `201 {"status": "created"}`, or `200` with `reinquiry` (added to the client's open lead for that project) or `duplicate` (the same `external_ref` again). Keys can also require an HMAC signature for server-to-server use; see [docs/PLAN.md §10](docs/PLAN.md#10-decisions-made-while-building-phase-3).
 
 ## Architecture
 

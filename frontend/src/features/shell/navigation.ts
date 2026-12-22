@@ -1,5 +1,8 @@
 import {
   Building2,
+  Contact2,
+  Inbox,
+  Webhook,
   LayoutDashboard,
   LayoutGrid,
   Landmark,
@@ -24,11 +27,18 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Leads, Pipeline, Contracts, Finance, Brokers, Reports.
+// Later phases add Pipeline, Contracts, Finance, Brokers, Reports.
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
     items: [{ href: "/", key: "home", icon: LayoutDashboard }],
+  },
+  {
+    key: "sectionSales",
+    items: [
+      { href: "/leads", key: "leads", icon: Inbox, permission: "leads:read" },
+      { href: "/contacts", key: "contacts", icon: Contact2, permission: "contacts:read" },
+    ],
   },
   {
     key: "sectionInventory",
@@ -43,6 +53,7 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { href: "/users", key: "users", icon: Users, permission: "users:read" },
       { href: "/teams", key: "teams", icon: UsersRound, permission: "teams:read" },
+      { href: "/lead-capture", key: "leadCapture", icon: Webhook, permission: "integrations:manage" },
       { href: "/audit", key: "audit", icon: ScrollText, permission: "audit:read" },
     ],
   },

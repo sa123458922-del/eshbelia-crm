@@ -61,6 +61,59 @@ export type PriceListItemOut = Schemas["PriceListItemOut"];
 export type PricingRules = Schemas["PricingRules-Output"];
 export type PricingRulesInput = Schemas["PricingRules-Input"];
 
+// Contacts & leads (Phase 3)
+export type PhoneOut = Schemas["PhoneOut"];
+export type PhoneNumberOut = Schemas["PhoneNumberOut"];
+export type DuplicateMatch = Schemas["DuplicateMatch"];
+export type PhoneCheck = Schemas["PhoneCheck"];
+export type ContactOut = Schemas["ContactOut"];
+export type ContactDetail = Schemas["ContactDetail"];
+export type ContactLead = Schemas["ContactLead"];
+export type ContactListItem = Schemas["ContactListItem"];
+export type ContactCreate = Schemas["ContactCreate"];
+export type ContactUpdate = Schemas["ContactUpdate"];
+export type MergeResult = Schemas["MergeResult"];
+export type LeadListItem = Schemas["LeadListItem"];
+export type LeadDetail = Schemas["LeadDetail"];
+export type LeadCreate = Schemas["LeadCreate"];
+export type LeadUpdate = Schemas["LeadUpdate"];
+export type AssigneeOption = Schemas["AssigneeOption"];
+export type ApiClientOut = Schemas["ApiClientOut"];
+export type ApiClientCreated = Schemas["ApiClientCreated"];
+export type SettingOut = Schemas["SettingOut"];
+
+export type PhoneKind = PhoneOut["kind"];
+export type LeadSource = LeadListItem["source"];
+export type LeadStage = LeadListItem["stage"];
+export type Temperature = LeadListItem["temperature"];
+export type PaymentMethod = NonNullable<LeadDetail["payment_method"]>;
+
+export const PHONE_KINDS = ["mobile", "whatsapp", "landline"] as const satisfies readonly PhoneKind[];
+export const LEAD_SOURCES = [
+  "walk_in",
+  "phone_call",
+  "referral",
+  "broker",
+  "event",
+  "website",
+  "whatsapp",
+  "facebook_ads",
+  "instagram_ads",
+] as const satisfies readonly LeadSource[];
+export const LEAD_STAGES = [
+  "new",
+  "contacted",
+  "qualified",
+  "site_visit",
+  "negotiation",
+  "reservation",
+  "contract",
+  "won",
+  "lost",
+] as const satisfies readonly LeadStage[];
+export const TEMPERATURES = ["hot", "warm", "cold"] as const satisfies readonly Temperature[];
+export const PAYMENT_METHODS = ["cash", "installments", "either"] as const satisfies readonly PaymentMethod[];
+
 export type UnitStatus = UnitOut["status"];
 export type UnitType = UnitOut["unit_type"];
 export type UnitView = NonNullable<UnitOut["view"]>;
@@ -156,4 +209,12 @@ export type Permission =
   | "projects:manage"
   | "prices:manage"
   | "owner_share:manage"
+  | "contacts:read"
+  | "contacts:manage"
+  | "contacts:merge"
+  | "contacts:share_phone"
+  | "leads:read"
+  | "leads:manage"
+  | "leads:assign"
+  | "integrations:manage"
   | (string & {});

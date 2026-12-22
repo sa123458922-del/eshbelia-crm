@@ -45,6 +45,7 @@ class Permission(StrEnum):
     AUDIT_READ = "audit:read"
     SETTINGS_READ = "settings:read"
     SETTINGS_MANAGE = "settings:manage"
+    INTEGRATIONS_MANAGE = "integrations:manage"  # API keys for lead capture (phase 3)
     # Inventory (phase 2)
     PROJECTS_READ = "projects:read"
     PROJECTS_MANAGE = "projects:manage"

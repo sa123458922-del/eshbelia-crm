@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable
 from decimal import Decimal
 from typing import Any, cast
 
@@ -26,6 +25,10 @@ from sqlalchemy.orm import selectinload
 from app.core.arabic import ar_normalize, like_pattern, normalize_digits
 from app.core.clock import utcnow
 from app.core.crypto import encrypt
+from app.core.editing import apply_fields as _apply
+from app.core.editing import check_version
+from app.core.editing import soft_delete as _soft_delete
+from app.core.editing import updated_fields as _updated_fields
 from app.core.errors import Conflict, ErrorCode, NotFound, ValidationFailed
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate, paginate_rows
 from app.db.audit import record
@@ -94,34 +97,6 @@ EDITABLE_STATUSES = frozenset({UnitStatus.AVAILABLE, UnitStatus.OWNER_SHARE})
 PRICING_FIELDS = frozenset(
     {"unit_type", "area_m2", "outdoor_area_m2", "view", "finishing", "floor_id"}
 )
-
-
-def check_version(current: int, sent: int) -> None:
-    if current != sent:
-        raise Conflict(
-            "This record was changed by someone else. Reload and try again.",
-            code=ErrorCode.VERSION_CONFLICT,
-            extra={"current_version": current},
-        )
-
-
-def _apply(obj: Any, data: Any, fields: Iterable[str]) -> None:
-    for name in fields:
-        setattr(obj, name, getattr(data, name))
-
-
-def _updated_fields(data: Any, *, required: Iterable[str] = ()) -> set[str]:
-    """Fields the client sent, minus ``version``; rejects explicit nulls on required ones."""
-    fields = set(data.model_fields_set) - {"version"}
-    for name in required:
-        if name in fields and getattr(data, name) is None:
-            raise ValidationFailed(f"{name} can't be empty", extra={"field": name})
-    return fields
-
-
-def _soft_delete(obj: Any, actor_id: uuid.UUID) -> None:
-    obj.deleted_at = utcnow()
-    obj.deleted_by_id = actor_id
 
 
 def _code_taken() -> Conflict:

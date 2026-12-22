@@ -33,6 +33,10 @@ OPENAPI_TAGS = [
     {"name": "units", "description": "Units, search, owner shares."},
     {"name": "price-lists", "description": "Versioned price lists: draft, generate, activate."},
     {"name": "land-owners", "description": "Land owners (partners); national IDs encrypted."},
+    {"name": "contacts", "description": "Contacts, phones, duplicates, shared numbers, merge."},
+    {"name": "leads", "description": "Leads: create, route, score, assign, search."},
+    {"name": "public", "description": "Lead capture for websites, ads and bots (API key)."},
+    {"name": "api-clients", "description": "API keys for the public lead capture API."},
 ]
 
 

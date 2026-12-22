@@ -690,6 +690,294 @@ export interface paths {
         patch: operations["update_land_owner_api_v1_land_owners__owner_id__patch"];
         trace?: never;
     };
+    "/api/v1/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contacts */
+        get: operations["list_contacts_api_v1_contacts_get"];
+        put?: never;
+        /** Create Contact */
+        post: operations["create_contact_api_v1_contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/phone-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who already uses a phone number (for live duplicate warnings) */
+        get: operations["check_phone_api_v1_contacts_phone_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Contact */
+        get: operations["get_contact_api_v1_contacts__contact_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Contact */
+        delete: operations["delete_contact_api_v1_contacts__contact_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Contact */
+        patch: operations["update_contact_api_v1_contacts__contact_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge another contact into this one
+         * @description Phones, leads and referrals move here; empty fields are filled from the other contact, which is then removed. Recorded in contact_merges and the audit log.
+         */
+        post: operations["merge_contacts_api_v1_contacts__contact_id__merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Phone */
+        post: operations["add_phone_api_v1_contacts__contact_id__phones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/phones/{phone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Phone */
+        delete: operations["remove_phone_api_v1_contacts__contact_id__phones__phone_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Phone */
+        patch: operations["update_phone_api_v1_contacts__contact_id__phones__phone_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/phone-numbers/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Flag a number as shared (family landline, office switchboard…) */
+        post: operations["share_phone_api_v1_phone_numbers_share_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phone-numbers/unshare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove the shared flag (only while one contact uses the number) */
+        post: operations["unshare_phone_api_v1_phone_numbers_unshare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leads */
+        get: operations["list_leads_api_v1_leads_get"];
+        put?: never;
+        /**
+         * Create Lead
+         * @description With a new contact whose phone is already used, returns 409 CONTACT_PHONE_EXISTS with `matches`: retry with `contact_id` to attach the lead to the existing contact, or with `contact.share_reason` to flag the number as shared.
+         */
+        post: operations["create_lead_api_v1_leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People the caller can assign leads to */
+        get: operations["list_assignees_api_v1_leads_assignees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Lead */
+        get: operations["get_lead_api_v1_leads__lead_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Lead */
+        patch: operations["update_lead_api_v1_leads__lead_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign Lead */
+        post: operations["assign_lead_api_v1_leads__lead_id__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a lead (website forms, ads, WhatsApp bot)
+         * @description Authenticate with `X-API-Key`. Signed clients also send `X-Eshbelia-Timestamp` and `X-Eshbelia-Signature: sha256=<HMAC of "<timestamp>." + body>`. Sending the same `external_ref` again is safe.
+         */
+        post: operations["capture_lead_api_v1_public_leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Api Clients */
+        get: operations["list_api_clients_api_v1_api_clients_get"];
+        put?: never;
+        /** Create Api Client */
+        post: operations["create_api_client_api_v1_api_clients_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-clients/{client_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke Api Client */
+        post: operations["revoke_api_client_api_v1_api_clients__client_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-clients/{client_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Api Client */
+        delete: operations["delete_api_client_api_v1_api_clients__client_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -701,6 +989,79 @@ export interface components {
              * @description The version you edited (optimistic locking)
              */
             version: number;
+        };
+        /** ApiClientCreate */
+        ApiClientCreate: {
+            /** Name */
+            name: string;
+            /** @default website */
+            default_source: components["schemas"]["LeadSource"];
+            /**
+             * Signed
+             * @description Require an HMAC signature on every request
+             * @default false
+             */
+            signed: boolean;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ApiClientCreated */
+        ApiClientCreated: {
+            client: components["schemas"]["ApiClientOut"];
+            /**
+             * Api Key
+             * @description Shown once: store it now
+             */
+            api_key: string;
+            /**
+             * Hmac Secret
+             * @description Shown once, only for signed clients
+             */
+            hmac_secret?: string | null;
+        };
+        /** ApiClientOut */
+        ApiClientOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Key Prefix */
+            key_prefix: string;
+            /** Scopes */
+            scopes: string[];
+            default_source: components["schemas"]["LeadSource"];
+            /** Signed */
+            signed: boolean;
+            /** Notes */
+            notes: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AssigneeOption */
+        AssigneeOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Team Id */
+            team_id: string | null;
+            /** Open Leads */
+            open_leads: number;
         };
         /**
          * AuditAction
@@ -920,6 +1281,262 @@ export interface components {
             /** Skipped Codes */
             skipped_codes: string[];
         };
+        /** CaptureResult */
+        CaptureResult: {
+            /**
+             * Reference
+             * Format: uuid
+             * @description The lead this submission created or updated
+             */
+            reference: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "created" | "reinquiry" | "duplicate";
+        };
+        /** CaptureUtm */
+        CaptureUtm: {
+            /** Source */
+            source?: string | null;
+            /** Medium */
+            medium?: string | null;
+            /** Campaign */
+            campaign?: string | null;
+            /** Content */
+            content?: string | null;
+            /** Term */
+            term?: string | null;
+        };
+        /** ContactBrief */
+        ContactBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string | null;
+            /** Full Name En */
+            full_name_en: string | null;
+        };
+        /** ContactCreate */
+        ContactCreate: {
+            /** Full Name Ar */
+            full_name_ar?: string | null;
+            /** Full Name En */
+            full_name_en?: string | null;
+            /** Email */
+            email?: string | null;
+            /** National Id */
+            national_id?: string | null;
+            /**
+             * Nationality
+             * @default EG
+             */
+            nationality: string;
+            /** City */
+            city?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /**
+             * Preferred Language
+             * @default ar
+             * @enum {string}
+             */
+            preferred_language: "ar" | "en";
+            /** Notes */
+            notes?: string | null;
+            /** Phones */
+            phones: components["schemas"]["PhoneIn"][];
+            /**
+             * Share Reason
+             * @description Mark numbers already used by other contacts as shared (needs contacts:share_phone); without it a match returns 409 CONTACT_PHONE_EXISTS
+             */
+            share_reason?: string | null;
+        };
+        /** ContactDetail */
+        ContactDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string | null;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Email */
+            email: string | null;
+            /** National Id Last4 */
+            national_id_last4: string | null;
+            /** Nationality */
+            nationality: string;
+            /** City */
+            city: string | null;
+            /** Occupation */
+            occupation: string | null;
+            /**
+             * Preferred Language
+             * @enum {string}
+             */
+            preferred_language: "ar" | "en";
+            /** Notes */
+            notes: string | null;
+            /** Needs Review */
+            needs_review: boolean;
+            /** Phones */
+            phones: components["schemas"]["PhoneOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            /** Created By Name */
+            created_by_name: string | null;
+            /** Leads */
+            leads: components["schemas"]["ContactLead"][];
+            /**
+             * Hidden Lead Count
+             * @description Leads on this contact you can't open
+             * @default 0
+             */
+            hidden_lead_count: number;
+        };
+        /**
+         * ContactLead
+         * @description A lead as listed on its contact's page.
+         */
+        ContactLead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            source: components["schemas"]["LeadSource"];
+            stage: components["schemas"]["LeadStage"];
+            temperature: components["schemas"]["Temperature"];
+            /** Score */
+            score: number;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Assigned To Name */
+            assigned_to_name: string | null;
+            /** Budget Max */
+            budget_max: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ContactListItem */
+        ContactListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string | null;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Email */
+            email: string | null;
+            /** City */
+            city: string | null;
+            /** Primary Phone */
+            primary_phone: string | null;
+            /**
+             * Lead Count
+             * @default 0
+             */
+            lead_count: number;
+            /**
+             * Open Lead Count
+             * @default 0
+             */
+            open_lead_count: number;
+            /** Needs Review */
+            needs_review: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ContactOut */
+        ContactOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string | null;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Email */
+            email: string | null;
+            /** National Id Last4 */
+            national_id_last4: string | null;
+            /** Nationality */
+            nationality: string;
+            /** City */
+            city: string | null;
+            /** Occupation */
+            occupation: string | null;
+            /**
+             * Preferred Language
+             * @enum {string}
+             */
+            preferred_language: "ar" | "en";
+            /** Notes */
+            notes: string | null;
+            /** Needs Review */
+            needs_review: boolean;
+            /** Phones */
+            phones: components["schemas"]["PhoneOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** ContactUpdate */
+        ContactUpdate: {
+            /**
+             * Version
+             * @description The version you edited (optimistic locking)
+             */
+            version: number;
+            /** Full Name Ar */
+            full_name_ar?: string | null;
+            /** Full Name En */
+            full_name_en?: string | null;
+            /** Email */
+            email?: string | null;
+            /** National Id */
+            national_id?: string | null;
+            /** Nationality */
+            nationality?: string | null;
+            /** City */
+            city?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Preferred Language */
+            preferred_language?: ("ar" | "en") | null;
+            /** Notes */
+            notes?: string | null;
+            /** Needs Review */
+            needs_review?: boolean | null;
+        };
         /**
          * DataScope
          * @enum {string}
@@ -936,6 +1553,29 @@ export interface components {
             latency_ms: number;
             /** Error */
             error?: string | null;
+        };
+        /**
+         * DuplicateMatch
+         * @description A contact that already uses a number. Contacts outside the caller's scope are
+         *     reported without their identity, only whose client they are.
+         */
+        DuplicateMatch: {
+            /** Phone E164 */
+            phone_e164: string;
+            /** Is Shared */
+            is_shared: boolean;
+            /** Visible */
+            visible: boolean;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Full Name Ar */
+            full_name_ar: string | null;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Owner Name */
+            owner_name: string | null;
+            /** Open Leads */
+            open_leads: components["schemas"]["MatchLead"][];
         };
         /** FieldError */
         FieldError: {
@@ -1147,6 +1787,272 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** LeadAssign */
+        LeadAssign: {
+            /** Version */
+            version: number;
+            /**
+             * Assigned To Id
+             * @description null returns the lead to its team's queue
+             */
+            assigned_to_id: string | null;
+        };
+        /**
+         * LeadCapture
+         * @description What a website form, ad integration or the WhatsApp bot sends.
+         * @example {
+         *       "budget_max": 2000000,
+         *       "email": "m.ahmed@example.com",
+         *       "external_ref": "form-2026-000123",
+         *       "message": "عايز شقة 3 غرف",
+         *       "name": "محمد أحمد",
+         *       "payment_method": "installments",
+         *       "phone": "01012345678",
+         *       "project_code": "ESH-D7",
+         *       "unit_types": [
+         *         "apartment"
+         *       ],
+         *       "utm": {
+         *         "campaign": "d7-launch",
+         *         "source": "facebook"
+         *       }
+         *     }
+         */
+        LeadCapture: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Email */
+            email?: string | null;
+            /** @description Defaults to the API client's source */
+            source?: components["schemas"]["LeadSource"] | null;
+            /**
+             * External Ref
+             * @description Your id for this submission: sending it again changes nothing
+             */
+            external_ref?: string | null;
+            /** Project Code */
+            project_code?: string | null;
+            /** Unit Types */
+            unit_types?: components["schemas"]["UnitType"][];
+            /** Bedrooms Min */
+            bedrooms_min?: number | null;
+            /** Budget Min */
+            budget_min?: number | string | null;
+            /** Budget Max */
+            budget_max?: number | string | null;
+            payment_method?: components["schemas"]["PaymentMethod"] | null;
+            /** Preferred Language */
+            preferred_language?: ("ar" | "en") | null;
+            /** Message */
+            message?: string | null;
+            utm?: components["schemas"]["CaptureUtm"] | null;
+            /**
+             * Meta
+             * @description ad_id, form name, event…
+             */
+            meta?: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * LeadCreate
+         * @description A lead for an existing contact (``contact_id``) or a new one (``contact``).
+         */
+        LeadCreate: {
+            /** Interest Project Id */
+            interest_project_id?: string | null;
+            /** Interest Unit Types */
+            interest_unit_types?: components["schemas"]["UnitType"][];
+            /** Bedrooms Min */
+            bedrooms_min?: number | null;
+            /** Budget Min */
+            budget_min?: number | string | null;
+            /** Budget Max */
+            budget_max?: number | string | null;
+            payment_method?: components["schemas"]["PaymentMethod"] | null;
+            /** Expected Close Date */
+            expected_close_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            contact?: components["schemas"]["ContactCreate"] | null;
+            source: components["schemas"]["LeadSource"];
+            /** Source Meta */
+            source_meta?: {
+                [key: string]: unknown;
+            };
+            /** Referred By Contact Id */
+            referred_by_contact_id?: string | null;
+            /**
+             * Assigned To Id
+             * @description Leave empty: agents get the lead themselves, managers route it to their team, directors and admins use the routing setting
+             */
+            assigned_to_id?: string | null;
+        };
+        /** LeadDetail */
+        LeadDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            source: components["schemas"]["LeadSource"];
+            /** Source Meta */
+            source_meta: {
+                [key: string]: unknown;
+            };
+            /** External Ref */
+            external_ref: string | null;
+            stage: components["schemas"]["LeadStage"];
+            /**
+             * Stage Changed At
+             * Format: date-time
+             */
+            stage_changed_at: string;
+            /** Interest Project Id */
+            interest_project_id: string | null;
+            /** Interest Unit Types */
+            interest_unit_types: components["schemas"]["UnitType"][];
+            /** Bedrooms Min */
+            bedrooms_min: number | null;
+            /** Budget Min */
+            budget_min: string | null;
+            /** Budget Max */
+            budget_max: string | null;
+            payment_method: components["schemas"]["PaymentMethod"] | null;
+            /** Score */
+            score: number;
+            /** Score Breakdown */
+            score_breakdown: {
+                [key: string]: number;
+            };
+            temperature: components["schemas"]["Temperature"];
+            /** Expected Close Date */
+            expected_close_date: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Inquiry Count */
+            inquiry_count: number;
+            /**
+             * Last Inquiry At
+             * Format: date-time
+             */
+            last_inquiry_at: string;
+            /** Assigned To Id */
+            assigned_to_id: string | null;
+            /** Assigned At */
+            assigned_at: string | null;
+            /** Team Id */
+            team_id: string | null;
+            /** Referred By Contact Id */
+            referred_by_contact_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            contact: components["schemas"]["ContactOut"];
+            project: components["schemas"]["ProjectBrief"] | null;
+            assigned_to: components["schemas"]["PersonBrief"] | null;
+            team: components["schemas"]["TeamBrief"] | null;
+            referred_by: components["schemas"]["ContactBrief"] | null;
+            /** Created By Name */
+            created_by_name: string | null;
+            /** Api Client Name */
+            api_client_name: string | null;
+        };
+        /** LeadListItem */
+        LeadListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Primary Phone */
+            primary_phone: string | null;
+            source: components["schemas"]["LeadSource"];
+            stage: components["schemas"]["LeadStage"];
+            temperature: components["schemas"]["Temperature"];
+            /** Score */
+            score: number;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Assigned To Id */
+            assigned_to_id: string | null;
+            /** Assigned To Name */
+            assigned_to_name: string | null;
+            /** Team Id */
+            team_id: string | null;
+            /** Budget Max */
+            budget_max: string | null;
+            /** Inquiry Count */
+            inquiry_count: number;
+            /**
+             * Last Inquiry At
+             * Format: date-time
+             */
+            last_inquiry_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * LeadSource
+         * @enum {string}
+         */
+        LeadSource: "website" | "whatsapp" | "facebook_ads" | "instagram_ads" | "walk_in" | "phone_call" | "broker" | "referral" | "event";
+        /**
+         * LeadStage
+         * @enum {string}
+         */
+        LeadStage: "new" | "contacted" | "qualified" | "site_visit" | "negotiation" | "reservation" | "contract" | "won" | "lost";
+        /** LeadUpdate */
+        LeadUpdate: {
+            /** Version */
+            version: number;
+            /** Interest Project Id */
+            interest_project_id?: string | null;
+            /** Interest Unit Types */
+            interest_unit_types?: components["schemas"]["UnitType"][] | null;
+            /** Bedrooms Min */
+            bedrooms_min?: number | null;
+            /** Budget Min */
+            budget_min?: number | string | null;
+            /** Budget Max */
+            budget_max?: number | string | null;
+            payment_method?: components["schemas"]["PaymentMethod"] | null;
+            /** Expected Close Date */
+            expected_close_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Referred By Contact Id */
+            referred_by_contact_id?: string | null;
+        };
         /** LivenessReport */
         LivenessReport: {
             /**
@@ -1165,6 +2071,17 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MatchLead */
+        MatchLead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            stage: components["schemas"]["LeadStage"];
+            /** Project Name */
+            project_name: string | null;
         };
         /** MeOut */
         MeOut: {
@@ -1211,6 +2128,30 @@ export interface components {
             /** Permissions */
             permissions: string[];
             data_scope: components["schemas"]["DataScope"];
+        };
+        /** MergeRequest */
+        MergeRequest: {
+            /**
+             * Source Contact Id
+             * Format: uuid
+             * @description Merged away: soft-deleted afterwards
+             */
+            source_contact_id: string;
+            /** Source Version */
+            source_version: number;
+            /** Target Version */
+            target_version: number;
+        };
+        /** MergeResult */
+        MergeResult: {
+            contact: components["schemas"]["ContactOut"];
+            /**
+             * Moved
+             * @description How many phones, leads and referrals moved
+             */
+            moved: {
+                [key: string]: number;
+            };
         };
         /** MetaInfo */
         MetaInfo: {
@@ -1263,10 +2204,36 @@ export interface components {
             /** Pages */
             pages: number;
         };
+        /** Page[ContactListItem] */
+        Page_ContactListItem_: {
+            /** Items */
+            items: components["schemas"]["ContactListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
         /** Page[LandOwnerOut] */
         Page_LandOwnerOut_: {
             /** Items */
             items: components["schemas"]["LandOwnerOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[LeadListItem] */
+        Page_LeadListItem_: {
+            /** Items */
+            items: components["schemas"]["LeadListItem"][];
             /** Total */
             total: number;
             /** Page */
@@ -1394,6 +2361,113 @@ export interface components {
         PasswordReset: {
             /** Password */
             password: string;
+        };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "cash" | "installments" | "either";
+        /** PersonBrief */
+        PersonBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string;
+            /** Full Name En */
+            full_name_en: string | null;
+        };
+        /** PhoneAdd */
+        PhoneAdd: {
+            /** Phone */
+            phone: string;
+            /** @default mobile */
+            kind: components["schemas"]["PhoneKind"];
+            /**
+             * Is Primary
+             * @default false
+             */
+            is_primary: boolean;
+            /**
+             * Share Reason
+             * @description Mark the number as shared if another contact already uses it
+             */
+            share_reason?: string | null;
+        };
+        /** PhoneCheck */
+        PhoneCheck: {
+            /** Phone E164 */
+            phone_e164: string;
+            /** Matches */
+            matches: components["schemas"]["DuplicateMatch"][];
+        };
+        /** PhoneIn */
+        PhoneIn: {
+            /** Phone */
+            phone: string;
+            /** @default mobile */
+            kind: components["schemas"]["PhoneKind"];
+            /**
+             * Is Primary
+             * @default false
+             */
+            is_primary: boolean;
+        };
+        /**
+         * PhoneKind
+         * @enum {string}
+         */
+        PhoneKind: "mobile" | "whatsapp" | "landline";
+        /** PhoneNumberOut */
+        PhoneNumberOut: {
+            /** Phone E164 */
+            phone_e164: string;
+            /** Is Shared */
+            is_shared: boolean;
+            /** Shared Reason */
+            shared_reason: string | null;
+            /** Shared At */
+            shared_at: string | null;
+            /** Contact Count */
+            contact_count: number;
+        };
+        /** PhoneOut */
+        PhoneOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone E164 */
+            phone_e164: string;
+            kind: components["schemas"]["PhoneKind"];
+            /** Is Primary */
+            is_primary: boolean;
+            /** Is Shared */
+            is_shared: boolean;
+        };
+        /** PhoneShare */
+        PhoneShare: {
+            /** Phone */
+            phone: string;
+            /** Reason */
+            reason: string;
+        };
+        /** PhoneUnshare */
+        PhoneUnshare: {
+            /** Phone */
+            phone: string;
+        };
+        /** PhoneUpdate */
+        PhoneUpdate: {
+            kind?: components["schemas"]["PhoneKind"] | null;
+            /**
+             * Is Primary
+             * @description Make this the primary number
+             */
+            is_primary?: true | null;
         };
         /** PlotCreate */
         PlotCreate: {
@@ -1728,6 +2802,20 @@ export interface components {
             /** Locale */
             locale?: ("ar" | "en") | null;
         };
+        /** ProjectBrief */
+        ProjectBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+        };
         /** ProjectCreate */
         ProjectCreate: {
             /** Code */
@@ -1936,6 +3024,18 @@ export interface components {
              */
             owner_share: number;
         };
+        /** TeamBrief */
+        TeamBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+        };
         /** TeamCreate */
         TeamCreate: {
             /** Name Ar */
@@ -2010,6 +3110,11 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /**
+         * Temperature
+         * @enum {string}
+         */
+        Temperature: "hot" | "warm" | "cold";
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -6362,6 +7467,1604 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LandOwnerOut"];
                 };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_contacts_api_v1_contacts_get: {
+        parameters: {
+            query?: {
+                /** @description e.g. -created_at, full_name_ar */
+                sort?: string | null;
+                /** @description Name, email or part of a phone number */
+                q?: string | null;
+                needs_review?: boolean | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ContactListItem_"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_contact_api_v1_contacts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    check_phone_api_v1_contacts_phone_check_get: {
+        parameters: {
+            query: {
+                phone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneCheck"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_contact_api_v1_contacts__contact_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_contact_api_v1_contacts__contact_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_contact_api_v1_contacts__contact_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    merge_contacts_api_v1_contacts__contact_id__merge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergeResult"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_phone_api_v1_contacts__contact_id__phones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_phone_api_v1_contacts__contact_id__phones__phone_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                phone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_phone_api_v1_contacts__contact_id__phones__phone_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                phone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    share_phone_api_v1_phone_numbers_share_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneShare"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneNumberOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    unshare_phone_api_v1_phone_numbers_unshare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneUnshare"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneNumberOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description CONTACT_PHONE_EXISTS carries `matches` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_leads_api_v1_leads_get: {
+        parameters: {
+            query?: {
+                /** @description e.g. -score, -last_inquiry_at */
+                sort?: string | null;
+                /** @description Contact name, email or phone */
+                q?: string | null;
+                stage?: components["schemas"]["LeadStage"][] | null;
+                source?: components["schemas"]["LeadSource"][] | null;
+                temperature?: components["schemas"]["Temperature"][] | null;
+                project_id?: string | null;
+                assigned_to_id?: string | null;
+                unassigned?: boolean | null;
+                team_id?: string | null;
+                open_only?: boolean;
+                created_from?: string | null;
+                created_to?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LeadListItem_"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_lead_api_v1_leads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_assignees_api_v1_leads_assignees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssigneeOption"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_lead_api_v1_leads__lead_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_lead_api_v1_leads__lead_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    assign_lead_api_v1_leads__lead_id__assign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadAssign"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    capture_lead_api_v1_public_leads_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-API-Key"?: string | null;
+                "X-Eshbelia-Timestamp"?: string | null;
+                "X-Eshbelia-Signature"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadCapture"];
+            };
+        };
+        responses: {
+            /** @description Re-inquiry or repeated submission */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureResult"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_api_clients_api_v1_api_clients_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiClientOut"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_api_client_api_v1_api_clients_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiClientCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiClientCreated"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    revoke_api_client_api_v1_api_clients__client_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiClientOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_api_client_api_v1_api_clients__client_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Forbidden */
             403: {

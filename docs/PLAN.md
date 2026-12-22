@@ -211,7 +211,7 @@ erDiagram
         string full_name_en
         string email
         string national_id_enc
-        enum nationality
+        string nationality "ISO 3166-1 alpha-2, default EG"
         string city
         string occupation
         enum preferred_language
@@ -244,7 +244,7 @@ erDiagram
     leads {
         uuid id PK
         uuid contact_id FK
-        enum source "website|whatsapp|facebook_ads|instagram_ads|walk_in|broker|referral|event"
+        enum source "website|whatsapp|facebook_ads|instagram_ads|walk_in|phone_call|broker|referral|event"
         jsonb source_meta "utm, campaign, ad_id, event name"
         string external_ref "idempotency, UK with source"
         uuid broker_agent_id FK
@@ -256,6 +256,7 @@ erDiagram
         int position "kanban order within stage"
         uuid interest_project_id FK
         enum[] interest_unit_types
+        smallint bedrooms_min
         numeric budget_min
         numeric budget_max
         enum payment_method "cash|installments|either"
@@ -979,3 +980,18 @@ eshbelia-crm/
 | Draft visibility | Draft price lists are visible only to roles with `prices:manage` (admin, sales director). Everyone else sees active and archived lists. |
 | Search | Units are searched by code (case-insensitive). Projects and land owners use the same Arabic-normalised search as Phase 1, so a `tsvector` column on units was not needed. |
 | Deferred | `plot_partnerships.agreement_document_id` arrives with document upload in Phase 5. |
+
+## 10. Decisions made while building Phase 3
+
+| Topic | Decision |
+|---|---|
+| Lead fields | `phone_call` was added as a source (most Egyptian inquiries start with a call) and `bedrooms_min` as an interest field. Nationality is stored as an ISO two-letter code (`EG` by default) rather than an enum. Lost reasons and stage history arrive with the pipeline in Phase 4; `unit_id` and `won_at` with reservations and contracts in Phase 5; `broker_agent_id` with brokers in Phase 7. |
+| Duplicate check | `GET /contacts/phone-check` runs while the user types a number. For each contact that has it, the answer gives the name and open leads only if the caller may see that contact; otherwise it gives just the name of the colleague handling it, so an agent can ask without seeing another team's client. Saving anyway returns `409 CONTACT_PHONE_EXISTS` with the same matches. The forms then offer to attach the lead to the existing contact or, with `contacts:share_phone`, to flag the number as shared with a reason. |
+| Merge | Either record can be kept. Phones and leads (and referrals) move to the kept contact, its empty fields are filled from the other one, and the other is soft-deleted with `merged_into_id` set. A snapshot of it (without the national ID) goes in `contact_merges`. Merging a "needs review" record into the right person is itself the review, so that flag is not carried over. |
+| Search | Contacts are found by name, email or any run of three or more digits of a phone number. Names are matched on a generated `search_text` column (`ar_normalize()` of both names and the email), so أحمد, احمد and إحمد match each other. Production uses trigram (`pg_trgm`) indexes for both. The local Windows database has no `pg_trgm`, so the migration skips those indexes only when `MIGRATIONS_SKIP_MISSING_EXTENSIONS=1`; queries are the same either way. |
+| Scoring | Points per source (walk-in and referral highest, paid ads lowest), plus points for choosing a project, a unit type and a budget, a budget that reaches the project's cheapest available unit, the payment method, an email and each re-inquiry. Totals are capped at 100; hot ≥ 70, warm ≥ 40. Every value lives in the `lead_scoring` setting, and the lead keeps its `score_breakdown` so the UI can show why. Editing the interest recalculates the score. |
+| Assignment | An agent's own leads stay with them. A manager's leads go round-robin within their own team. Everything else, including the capture API, is routed by the `lead_routing` setting (a team per project, a default team, and an auto-assign switch) and then round-robin among the team's active members who take leads. The cursor row is locked (`FOR UPDATE`), so concurrent captures don't hand two leads to the same person by mistake. With auto-assign off, leads wait unassigned in the team's queue. |
+| One open lead | A contact can have one open lead per project (or one with no project). Creating another returns `409 OPEN_LEAD_EXISTS` with the existing lead's id when the caller can see it. |
+| Capture API | `POST /api/v1/public/leads` with `X-API-Key: esk_<prefix>_<secret>`. Keys are stored as SHA-256 hashes and shown once. A key can require an HMAC signature: `X-Eshbelia-Timestamp` (Unix seconds, ±5 minutes) and `X-Eshbelia-Signature: sha256=<hex HMAC of "timestamp.body">`, with the secret stored encrypted. Each key is limited to 60 requests a minute. `external_ref` makes resubmissions idempotent (`status: duplicate`). |
+| Re-inquiries | A capture for a contact who already has an open lead on that project is added to that lead: the inquiry (time, source, message, UTM) is appended to `source_meta.inquiries` (last 20 kept), `inquiry_count` goes up, empty interest fields are filled and the lead is rescored. Phase 4 turns these into activities and notifies the owner. A capture on a shared number with several contacts creates a new contact flagged `needs_review`. |
+| Transactions | Phase 3 services only flush. Each router commits once at the end (`committed()`), so a request is a single transaction even when it creates a contact, its phones and a lead together. |
