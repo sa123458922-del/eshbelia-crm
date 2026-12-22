@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–3 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–4 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -29,10 +29,10 @@ The API applies database migrations every time it starts.
 The database starts empty. Either load the demo staff:
 
 ```bash
-make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 29 leads
+make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 31 leads
 ```
 
-The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4). The demo leads come from every source, include a re-inquiry and a family sharing one landline, and are routed D7 → team 1 and D4 → team 2.
+The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4). The demo leads come from every source, include a re-inquiry and a family sharing one landline, and are routed D7 → team 1 and D4 → team 2. Each has a believable history (calls, WhatsApp messages, completed visits, stage moves); two were lost, and there are upcoming visits and follow-up tasks, one of them overdue.
 
 They all share the password in `SEED_USER_PASSWORD` (see `.env.example`); sign in as `admin@eshbelia.example`. The seed refuses to run when `APP_ENV=production`.
 
@@ -81,6 +81,16 @@ curl -X POST https://crm.example.com/api/v1/public/leads \
 
 The answer is `201 {"status": "created"}`, or `200` with `reinquiry` (added to the client's open lead for that project) or `duplicate` (the same `external_ref` again). Keys can also require an HMAC signature for server-to-server use; see [docs/PLAN.md §10](docs/PLAN.md#10-decisions-made-while-building-phase-3).
 
+## Pipeline and follow-up
+
+- **Kanban** (`/pipeline`): one column per stage. Drag a card, or use its menu, to move a lead. Reservation, contract and won are locked: leads get there only through holds, reservations and contracts. Dropping a card on lost asks for a reason.
+- **Lead timeline:** every call, WhatsApp, meeting, email, note, task, web inquiry, stage move, site visit and edit, newest first, with a form to log what just happened or add a follow-up task. Contacts show the same timeline across their leads.
+- **Site visits:** book, reschedule, complete, mark no-show or cancel from the lead page. Agents can't be double-booked by accident, and they get a reminder a day and an hour before.
+- **Agenda** (`/agenda`): today's and upcoming visits and open tasks, with overdue ones first; managers can see their team's.
+- **Automatic moves:** a logged conversation moves a new lead to contacted, and a completed visit moves it to site visit.
+
+Details: [docs/PLAN.md §11](docs/PLAN.md#11-decisions-made-while-building-phase-4).
+
 ## Architecture
 
 ```mermaid
@@ -113,7 +123,7 @@ flowchart LR
 
 - **Backend** (`backend/`): FastAPI on Python 3.12, async SQLAlchemy 2 with the psycopg 3 driver, and Alembic. Code is organised as vertical modules under `app/modules/<module>/`, each with `router`, `service`, `repository`, `models` and `schemas`. Errors use RFC 7807 `application/problem+json` with a stable `code`. Logs are structured JSON with a request id.
 - **Frontend** (`frontend/`): Next.js 14 App Router, TypeScript, Tailwind and shadcn/ui, TanStack Query and next-intl. Every route is under `/[locale]` (`ar` by default, `en`). The browser talks only to `/api/*`, which the Next.js server forwards to the API.
-- **Jobs**: Celery worker and beat run on Redis. Hold auto-release, overdue installments and penalties, and reminders are added in later phases.
+- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes. Hold auto-release, overdue installments and penalties are added in later phases.
 
 ## Development
 

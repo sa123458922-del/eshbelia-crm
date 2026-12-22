@@ -3,11 +3,10 @@ from __future__ import annotations
 import json
 import time
 import uuid
-from collections.abc import Callable
 from typing import Any
 
 import pytest
-from httpx import AsyncClient, Response
+from httpx import Response
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,87 +15,12 @@ from app.core.permissions import Role
 from app.modules.audit.models import AuditLog
 from app.modules.contacts.models import Contact, ContactMerge, ContactPhone
 from app.modules.integrations.service import sign
-from app.modules.users.models import Team, User
-from tests.conftest import UserFactory
+from app.modules.users.models import User
+from tests.integration.conftest import PHONE_A, PHONE_B, Api, project_for, route_to
 
 pytestmark = pytest.mark.integration
 
-Auth = Callable[[User], dict[str, str]]
-API = "/api/v1"
-PHONE_A = "01012345678"
-PHONE_B = "01112345678"
 LANDLINE = "048 260 1234"
-
-
-class Api:
-    def __init__(self, http: AsyncClient, auth_for: Auth) -> None:
-        self.http = http
-        self.auth_for = auth_for
-
-    async def call(self, user: User | None, method: str, url: str, **kw: Any) -> Response:
-        headers = {**(self.auth_for(user) if user else {}), **kw.pop("headers", {})}
-        return await self.http.request(method, f"{API}{url}", headers=headers, **kw)
-
-    async def ok(
-        self, user: User | None, method: str, url: str, expect: int = 200, **kw: Any
-    ) -> Any:
-        resp = await self.call(user, method, url, **kw)
-        assert resp.status_code == expect, resp.text
-        return resp.json() if resp.content else None
-
-    async def contact(self, user: User, phone: str = PHONE_A, **kw: Any) -> Any:
-        body = {"full_name_ar": "محمد أحمد", "phones": [{"phone": phone}], **kw}
-        return await self.ok(user, "POST", "/contacts", 201, json=body)
-
-    async def lead(self, user: User, expect: int = 201, **kw: Any) -> Any:
-        body: dict[str, Any] = {"source": "walk_in", **kw}
-        if "contact_id" not in body and "contact" not in body:
-            body["contact"] = {"full_name_ar": "محمد أحمد", "phones": [{"phone": PHONE_A}]}
-        return await self.ok(user, "POST", "/leads", expect, json=body)
-
-
-@pytest.fixture
-def crm(http: AsyncClient, auth_for: Auth) -> Api:
-    return Api(http, auth_for)
-
-
-@pytest.fixture
-async def teams(db_session: AsyncSession, make_user: UserFactory) -> dict[str, Any]:
-    """Two teams: (manager + 2 agents) and (manager + 1 agent), plus a director."""
-    t1, t2 = Team(name_ar="فريق 1"), Team(name_ar="فريق 2")
-    db_session.add_all([t1, t2])
-    await db_session.commit()
-    people = {
-        "director": await make_user(Role.SALES_DIRECTOR, full_name_ar="المدير العام"),
-        "m1": await make_user(Role.SALES_MANAGER, team_id=t1.id, full_name_ar="مدير 1"),
-        "a1": await make_user(
-            Role.SALES_AGENT, team_id=t1.id, accepts_leads=True, full_name_ar="وكيل 1"
-        ),
-        "a2": await make_user(
-            Role.SALES_AGENT, team_id=t1.id, accepts_leads=True, full_name_ar="وكيل 2"
-        ),
-        "m2": await make_user(Role.SALES_MANAGER, team_id=t2.id, full_name_ar="مدير 2"),
-        "b1": await make_user(
-            Role.SALES_AGENT, team_id=t2.id, accepts_leads=True, full_name_ar="وكيل 3"
-        ),
-        "viewer": await make_user(Role.VIEWER),
-    }
-    return {"t1": t1, "t2": t2, **people}
-
-
-async def _route(crm: Api, admin: User, team: Team | None, *, auto: bool = True) -> None:
-    value = {"default_team_id": str(team.id) if team else None, "auto_assign": auto}
-    await crm.ok(admin, "PUT", "/settings/lead_routing", json={"value": value})
-
-
-async def _project(crm: Api, admin: User, code: str = "SD7") -> Any:
-    return await crm.ok(
-        admin,
-        "POST",
-        "/projects",
-        201,
-        json={"code": code, "name_ar": "إشبيلية السابع", "city": "مدينة السادات"},
-    )
 
 
 # ---------------- contacts & duplicates ----------------
@@ -304,7 +228,7 @@ async def test_contact_update_and_delete_rules(crm: Api, admin: User) -> None:
 async def test_merge_moves_leads_and_phones(
     crm: Api, admin: User, db_session: AsyncSession
 ) -> None:
-    project = await _project(crm, admin)
+    project = await project_for(crm, admin)
     target = await crm.lead(admin, contact={"full_name_ar": "محمد", "phones": [{"phone": PHONE_A}]})
     source = await crm.lead(
         admin,
@@ -327,7 +251,7 @@ async def test_merge_moves_leads_and_phones(
             "target_version": target_c["version"],
         },
     )
-    assert result["moved"] == {"phones": 1, "leads": 1, "referrals": 0}
+    assert result["moved"] == {"phones": 1, "leads": 1, "referrals": 0, "activities": 0}
     merged = result["contact"]
     assert (merged["email"], merged["city"], merged["full_name_ar"]) == (
         "mo@example.com",
@@ -398,7 +322,7 @@ async def test_agent_keeps_the_leads_they_create(crm: Api, teams: dict[str, Any]
 
 
 async def test_one_open_lead_per_contact_and_project(crm: Api, admin: User) -> None:
-    project = await _project(crm, admin)
+    project = await project_for(crm, admin)
     first = await crm.lead(admin, interest_project_id=project["id"])
     cid = first["contact"]["id"]
     again = await crm.call(
@@ -415,7 +339,7 @@ async def test_one_open_lead_per_contact_and_project(crm: Api, admin: User) -> N
 
 
 async def test_routing_round_robin_and_queue(crm: Api, admin: User, teams: dict[str, Any]) -> None:
-    await _route(crm, admin, teams["t1"])
+    await route_to(crm, admin, teams["t1"])
     owners = []
     for i in range(3):
         lead = await crm.lead(
@@ -428,7 +352,7 @@ async def test_routing_round_robin_and_queue(crm: Api, admin: User, teams: dict[
     assert owners[0] != owners[1]
     assert owners[2] == owners[0]
 
-    await _route(crm, admin, teams["t1"], auto=False)
+    await route_to(crm, admin, teams["t1"], auto=False)
     queued = await crm.lead(
         teams["director"],
         contact={"full_name_ar": "في الانتظار", "phones": [{"phone": "01000000009"}]},
@@ -449,14 +373,14 @@ async def test_routing_round_robin_and_queue(crm: Api, admin: User, teams: dict[
 
 
 async def test_manager_routes_to_own_team(crm: Api, admin: User, teams: dict[str, Any]) -> None:
-    await _route(crm, admin, teams["t1"])  # the default team is t1 …
+    await route_to(crm, admin, teams["t1"])  # the default team is t1 …
     lead = await crm.lead(teams["m2"])  # … but a manager's leads stay in their team
     assert lead["team"]["id"] == str(teams["t2"].id)
     assert lead["assigned_to"]["id"] == str(teams["b1"].id)
 
 
 async def test_assignment_rules(crm: Api, admin: User, teams: dict[str, Any]) -> None:
-    await _route(crm, admin, teams["t1"], auto=False)
+    await route_to(crm, admin, teams["t1"], auto=False)
     lead = await crm.lead(teams["m1"])
     assert lead["assigned_to"] is None
 
@@ -502,7 +426,7 @@ async def test_assignment_rules(crm: Api, admin: User, teams: dict[str, Any]) ->
 
 
 async def test_update_rescores_and_filters(crm: Api, admin: User) -> None:
-    project = await _project(crm, admin)
+    project = await project_for(crm, admin)
     lead = await crm.lead(admin, source="facebook_ads")
     assert lead["score"] == 5
     updated = await crm.ok(
@@ -566,8 +490,8 @@ async def _capture(crm: Api, key: str | None, body: dict[str, Any], **headers: s
 async def test_capture_creates_routes_dedupes_and_reinquires(
     crm: Api, admin: User, teams: dict[str, Any], db_session: AsyncSession
 ) -> None:
-    project = await _project(crm, admin, "ESH-D7")
-    await _route(crm, admin, teams["t1"])
+    project = await project_for(crm, admin, "ESH-D7")
+    await route_to(crm, admin, teams["t1"])
     created = await _client(crm, admin)
     key = created["api_key"]
     body = {
@@ -589,7 +513,9 @@ async def test_capture_creates_routes_dedupes_and_reinquires(
     assert lead["project"]["id"] == project["id"]
     assert lead["assigned_to"]["id"] in {str(teams["a1"].id), str(teams["a2"].id)}
     assert lead["contact"]["full_name_ar"] == "سارة محمود"
-    assert lead["source_meta"]["inquiries"][0]["utm"] == {"source": "facebook", "campaign": "d7"}
+    inquiries = await crm.ok(admin, "GET", f"/activities?lead_id={lead_id}&type=inquiry")
+    assert inquiries["items"][0]["meta"]["utm"] == {"source": "facebook", "campaign": "d7"}
+    assert inquiries["items"][0]["direction"] == "inbound"
 
     dup = await _capture(crm, key, body)
     assert (dup.status_code, dup.json()) == (200, {"reference": lead_id, "status": "duplicate"})
@@ -603,7 +529,10 @@ async def test_capture_creates_routes_dedupes_and_reinquires(
     after = await crm.ok(admin, "GET", f"/leads/{lead_id}")
     assert after["inquiry_count"] == 2
     assert after["score"] == lead["score"] + 10
-    assert [i["source"] for i in after["source_meta"]["inquiries"]] == ["website", "whatsapp"]
+    inquiries = await crm.ok(
+        admin, "GET", f"/activities?lead_id={lead_id}&type=inquiry&sort=occurred_at"
+    )
+    assert [i["meta"]["source"] for i in inquiries["items"]] == ["website", "whatsapp"]
     contacts = await crm.ok(admin, "GET", "/contacts")
     assert contacts["total"] == 1
 
@@ -612,7 +541,8 @@ async def test_capture_creates_routes_dedupes_and_reinquires(
     )
     assert other_project.json()["status"] == "created"
     new_lead = await crm.ok(admin, "GET", f"/leads/{other_project.json()['reference']}")
-    assert new_lead["source_meta"]["inquiries"][0]["unknown_project_code"] == "NOPE"
+    inquiries = await crm.ok(admin, "GET", f"/activities?lead_id={new_lead['id']}&type=inquiry")
+    assert inquiries["items"][0]["meta"]["unknown_project_code"] == "NOPE"
 
     client_row = await db_session.execute(
         text("SELECT last_used_at FROM api_clients WHERE id = :i"), {"i": created["client"]["id"]}
@@ -748,7 +678,7 @@ async def test_demo_seed_creates_contacts_and_leads(db_session: AsyncSession) ->
             text("SELECT count(*), count(DISTINCT contact_id), sum(inquiry_count) FROM leads")
         )
     ).one()
-    assert tuple(rows) == (29, 29, 30)
+    assert tuple(rows) == (31, 31, 32)
     shared = await db_session.scalar(
         select(ContactPhone.is_shared).where(ContactPhone.phone_e164 == "+20482601234").limit(1)
     )
@@ -757,3 +687,21 @@ async def test_demo_seed_creates_contacts_and_leads(db_session: AsyncSession) ->
         text("SELECT count(*) FROM leads WHERE assigned_to_id IS NULL")
     )
     assert (shared, review, unassigned) == (True, 1, 0)
+
+    # The pipeline seed: every lead has history matching its stage, lost ones a reason.
+    mismatched = await db_session.scalar(
+        text(
+            "SELECT count(*) FROM leads l WHERE l.stage <> (SELECT h.to_stage FROM "
+            "lead_stage_history h WHERE h.lead_id = l.id ORDER BY h.changed_at DESC LIMIT 1)"
+        )
+    )
+    lost = await db_session.scalar(
+        text("SELECT count(*) FROM leads WHERE stage = 'lost' AND lost_reason_id IS NOT NULL")
+    )
+    upcoming = await db_session.scalar(
+        text("SELECT count(*) FROM site_visits WHERE status = 'scheduled'")
+    )
+    inquiries = await db_session.scalar(
+        text("SELECT count(*) FROM activities WHERE type = 'inquiry'")
+    )
+    assert (mismatched, lost, upcoming, inquiries) == (0, 2, 3, 19)

@@ -1,9 +1,10 @@
 """Celery application: background jobs and the beat schedule.
 
-Scheduled jobs (added in later phases):
-  - release expired unit holds           every minute
-  - mark overdue installments/penalties  daily 01:00 Cairo
-  - site-visit and installment reminders every 15 minutes
+Scheduled jobs:
+  - site-visit reminders                 every 5 minutes (phase 4)
+  - release expired unit holds           every minute (phase 5)
+  - mark overdue installments/penalties  daily 01:00 Cairo (phase 6)
+  - installment reminders                daily (phase 6)
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ celery_app = Celery(
     "eshbelia",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=["app.workers.tasks.system"],
+    include=["app.workers.tasks.system", "app.workers.tasks.reminders"],
 )
 
 celery_app.conf.update(
@@ -40,6 +41,12 @@ celery_app.conf.update(
         "heartbeat": {
             "task": "system.heartbeat",
             "schedule": 300.0,
+        },
+        "visit-reminders": {
+            "task": "pipeline.visit_reminders",
+            "schedule": 300.0,
+            # A run that waited longer than its interval is useless: the next one covers it.
+            "options": {"expires": 280},
         },
     },
 )

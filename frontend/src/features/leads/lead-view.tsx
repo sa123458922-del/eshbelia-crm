@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, Mail, MessageSquareText, Pencil, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail, Pencil, UserRound, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
@@ -20,6 +20,10 @@ import { useCan } from "@/features/auth/use-session";
 import { useProjects } from "@/features/inventory/api";
 import { useAssignLead, useAssignees, useLead, useUpdateLead } from "@/features/leads/api";
 import { Phone, ScoreBar, StageBadge, TemperatureBadge, contactName, toWestern } from "@/features/leads/ui";
+import { ActivityComposer } from "@/features/pipeline/activity-composer";
+import { Timeline } from "@/features/pipeline/timeline";
+import { StageControl } from "@/features/pipeline/ui";
+import { VisitCard } from "@/features/pipeline/visits";
 import { displayName, localName } from "@/features/shell/app-shell";
 import { Link, type Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
@@ -30,14 +34,6 @@ import { cn } from "@/lib/utils";
 
 const DASH = <span className="text-muted-foreground">—</span>;
 const money = (v: string) => toWestern(v).replace(/[,\s٬]/g, "");
-
-interface Inquiry {
-  at: string;
-  source: string;
-  message?: string;
-  utm?: Record<string, string>;
-  unknown_project_code?: string;
-}
 
 function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
@@ -240,6 +236,7 @@ function AssignmentCard({ lead }: { lead: LeadDetail }) {
 
 export function LeadView({ leadId }: { leadId: string }) {
   const t = useTranslations("leads");
+  const pipelineT = useTranslations("pipeline");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
   const can = useCan();
@@ -258,7 +255,6 @@ export function LeadView({ leadId }: { leadId: string }) {
     );
   }
 
-  const inquiries = ((lead.source_meta as { inquiries?: Inquiry[] }).inquiries ?? []).slice().reverse();
   const breakdown = Object.entries(lead.score_breakdown as Record<string, number>);
   const name = contactName(lead.contact, locale);
   return (
@@ -272,6 +268,11 @@ export function LeadView({ leadId }: { leadId: string }) {
           <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
           <StageBadge stage={lead.stage} />
           <TemperatureBadge temperature={lead.temperature} score={lead.score} />
+          {can("leads:manage") ? (
+            <div className="ms-auto">
+              <StageControl lead={{ id: lead.id, version: lead.version, name }} stage={lead.stage} />
+            </div>
+          ) : null}
         </div>
         <p className="text-sm text-muted-foreground">
           {t("detail.subtitle", { source: t(`source.${lead.source}`), date: formatDate(lead.created_at, locale) })}
@@ -281,6 +282,18 @@ export function LeadView({ leadId }: { leadId: string }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
+          {lead.stage === "lost" ? (
+            <Card className="flex gap-3 border-destructive/30 bg-destructive/5 p-4">
+              <XCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+              <div className="space-y-1 text-sm">
+                <p className="font-semibold">
+                  {pipelineT("stage.lostReason")}: {lead.lost_reason ? localName(lead.lost_reason, locale) : "—"}
+                </p>
+                {lead.lost_notes ? <p className="whitespace-pre-line text-muted-foreground">{lead.lost_notes}</p> : null}
+                <p className="text-xs text-muted-foreground">{pipelineT("stage.lostOn", { date: formatDate(lead.stage_changed_at, locale) })}</p>
+              </div>
+            </Card>
+          ) : null}
           <Section
             title={t("detail.interest")}
             action={can("leads:manage") ? <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil aria-hidden />{t("detail.edit")}</Button> : null}
@@ -306,27 +319,11 @@ export function LeadView({ leadId }: { leadId: string }) {
             {lead.notes ? <p className="mt-4 whitespace-pre-line rounded-md bg-muted/40 p-3 text-sm">{lead.notes}</p> : null}
           </Section>
 
-          <Section title={t("detail.inquiries")}>
-            {inquiries.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("detail.noInquiries")}</p>
-            ) : (
-              <ol className="space-y-4 border-s ps-4">
-                {inquiries.map((q, i) => (
-                  <li key={`${q.at}-${i}`} className="relative">
-                    <span className="absolute -start-[1.3rem] top-1.5 size-2.5 rounded-full border-2 border-background bg-primary" aria-hidden />
-                    <p className="text-sm font-medium">
-                      {t.has(`source.${q.source}` as "source.website") ? t(`source.${q.source}` as "source.website") : q.source}
-                      <span className="ms-2 text-xs font-normal text-muted-foreground">{formatDateTime(q.at, locale)}</span>
-                    </p>
-                    {q.message ? <p className="mt-1 flex gap-1.5 text-sm text-muted-foreground"><MessageSquareText className="mt-0.5 size-4 shrink-0" aria-hidden />{q.message}</p> : null}
-                    {q.utm && Object.keys(q.utm).length ? (
-                      <p className="mt-1 text-xs text-muted-foreground" dir="ltr">{Object.entries(q.utm).map(([k, v]) => `${k}=${v}`).join(" · ")}</p>
-                    ) : null}
-                    {q.unknown_project_code ? <p className="mt-1 text-xs text-warning">{t("detail.unknownProject", { code: q.unknown_project_code })}</p> : null}
-                  </li>
-                ))}
-              </ol>
-            )}
+          <Section title={pipelineT("timeline.title")}>
+            <div className="space-y-5">
+              {can("activities:manage") ? <ActivityComposer leadId={lead.id} /> : null}
+              <Timeline owner="lead" id={lead.id} />
+            </div>
           </Section>
         </div>
 
@@ -345,6 +342,8 @@ export function LeadView({ leadId }: { leadId: string }) {
               ))}
             </dl>
           </Section>
+
+          <VisitCard lead={lead} />
 
           <AssignmentCard lead={lead} />
 
@@ -379,6 +378,7 @@ export function LeadView({ leadId }: { leadId: string }) {
               <Fact label={t("detail.createdBy")}>{lead.created_by_name ?? DASH}</Fact>
               <Fact label={t("detail.createdAt")}>{formatDateTime(lead.created_at, locale)}</Fact>
               <Fact label={t("fields.lastInquiry")}>{formatDateTime(lead.last_inquiry_at, locale)}</Fact>
+              <Fact label={t("fields.lastActivity")}>{lead.last_activity_at ? formatDateTime(lead.last_activity_at, locale) : DASH}</Fact>
             </dl>
           </Section>
         </div>

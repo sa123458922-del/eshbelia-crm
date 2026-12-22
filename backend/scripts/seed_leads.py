@@ -7,15 +7,14 @@ Exercises every path a real day produces:
 - a re-inquiry on an open lead, a family landline flagged as a shared number, and a
   capture on that shared number that creates a contact flagged for review
 
-Stages are set directly here because the pipeline (stage changes, history) arrives in
-phase 4. Idempotent: skipped once any contact exists.
+Afterwards ``scripts.seed_pipeline`` walks each lead to its demo stage with history,
+calls, chats and visits. Idempotent: skipped once any contact exists.
 """
 
 from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -37,6 +36,7 @@ from app.modules.leads.schemas import ApiClientCreate, CaptureUtm, LeadCapture, 
 from app.modules.leads.service import LeadService
 from app.modules.settings.service import SettingsService
 from app.modules.users.models import Team, User
+from scripts.seed_pipeline import Walk, seed_pipeline
 
 log = get_logger("seed")
 
@@ -61,6 +61,7 @@ class Person:
     occupation: str | None = None
     agent: str | None = None  # entered by this agent; otherwise captured from a channel
     message: str | None = None
+    lost: str | None = None  # lost-reason code when ``stage`` is lost
 
 
 S = LeadSource
@@ -68,6 +69,33 @@ G = LeadStage
 P = PaymentMethod
 
 PEOPLE = [
+    Person(
+        "هشام رأفت البنا",
+        None,
+        "01009990031",
+        S.FACEBOOK_ADS,
+        "ESH-D7",
+        G.LOST,
+        26,
+        900_000,
+        P.INSTALLMENTS,
+        APT,
+        lost="price_too_high",
+    ),
+    Person(
+        "دينا شوقي مرسي",
+        "Dina Shawky",
+        "01119990032",
+        S.WEBSITE,
+        "ESH-D4",
+        G.LOST,
+        21,
+        None,
+        None,
+        [],
+        message="محتاجة شقة استلام فوري",
+        lost="no_response",
+    ),
     Person(
         "محمد عبد الله السيد",
         "Mohamed Abdallah",
@@ -560,17 +588,12 @@ async def seed_leads(session: AsyncSession) -> None:
     )
     await session.flush()
 
-    # Spread the demo over the last weeks and move leads along (phase 4 owns stages).
-    for lead_id, person in lead_ids:
-        row = await session.get(Lead, lead_id)
-        if row is None:
-            continue
-        created_at = now - timedelta(days=person.days_ago, hours=(person.days_ago * 7) % 11)
-        row.created_at = created_at
-        # One inquiry: it happened when the lead was created. Re-inquiries keep "now".
-        row.last_inquiry_at = created_at if row.inquiry_count == 1 else row.last_inquiry_at
-        row.stage = person.stage
-        row.stage_changed_at = created_at + timedelta(days=person.days_ago // 3)
+    # Spread the demo over the last weeks and walk each lead to its stage.
+    walks = [
+        Walk(lead_id, person.stage, person.days_ago, person.lost, person.agent)
+        for lead_id, person in lead_ids
+    ]
+    await seed_pipeline(session, walks, now)
     await session.commit()
     count = await session.scalar(select(func.count(Lead.id)))
     log.info("seed_leads", contacts=len(PEOPLE) + 3, leads=count)

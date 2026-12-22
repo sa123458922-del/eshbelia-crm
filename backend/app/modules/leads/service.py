@@ -9,7 +9,8 @@ Rules:
   team's queue)
 - a manager assigns only within their team; directors and admins to any sales user
 - the score is recomputed whenever the inputs change (``lead_scoring`` setting)
-- stages change in phase 4 (pipeline) and through sales events (phase 5)
+- stages change only through the pipeline (``app.modules.pipeline.stages``): by hand on the
+  board, or by sales events
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from app.core.editing import apply_fields, check_version, updated_fields
 from app.core.errors import Conflict, ErrorCode, NotFound, PermissionDenied, ValidationFailed
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
 from app.core.permissions import SALES_ROLES, DataScope, Permission
+from app.modules.activities.models import Activity, ActivityType
 from app.modules.contacts.models import Contact, ContactPhone
 from app.modules.contacts.service import ContactService, contact_search
 from app.modules.integrations.models import ApiClient
@@ -45,12 +47,15 @@ from app.modules.leads.schemas import (
     LeadListItem,
     LeadOut,
     LeadUpdate,
+    LostReasonBrief,
     PersonBrief,
     ProjectBrief,
     TeamBrief,
 )
 from app.modules.leads.scope import lead_clause, scoped
 from app.modules.leads.scoring import ScoreInput, score_lead
+from app.modules.pipeline.models import LostReason, SiteVisit, VisitStatus
+from app.modules.pipeline.stages import record_creation
 from app.modules.settings.registry import LeadRouting, LeadScoring
 from app.modules.settings.service import SettingsService
 from app.modules.users.models import Team, User
@@ -62,6 +67,7 @@ LEAD_SORTER = Sorter(
         "last_inquiry_at": Lead.last_inquiry_at,
         "stage_changed_at": Lead.stage_changed_at,
         "budget_max": Lead.budget_max,
+        "last_activity_at": Lead.last_activity_at,
     },
     default="-created_at",
     tiebreaker=Lead.id,
@@ -144,7 +150,7 @@ class LeadService:
 
     # ---------------- assignment ----------------
 
-    async def _assignable(self, principal: Principal, user_id: uuid.UUID) -> User:
+    async def assignable(self, principal: Principal, user_id: uuid.UUID) -> User:
         user = await self.session.scalar(select(User).where(User.id == user_id))
         if user is None or not user.is_active or user.role not in SALES_ROLES:
             raise _assignee_invalid("Choose an active member of the sales team")
@@ -181,7 +187,7 @@ class LeadService:
                     "Only a sales manager can give a lead to someone else",
                     extra={"required": [Permission.LEADS_ASSIGN.value]},
                 )
-            user = await self._assignable(principal, data.assigned_to_id)
+            user = await self.assignable(principal, data.assigned_to_id)
             return user.team_id, user.id
         if not principal.can(Permission.LEADS_ASSIGN):
             return principal.user.team_id, principal.id
@@ -261,6 +267,15 @@ class LeadService:
             if lead.api_client_id
             else None
         )
+        reason = (
+            await self.session.scalar(
+                select(LostReason)
+                .where(LostReason.id == lead.lost_reason_id)
+                .execution_options(include_deleted=True)
+            )
+            if lead.lost_reason_id
+            else None
+        )
         return LeadDetail.model_validate(
             {
                 **LeadOut.model_validate(lead).model_dump(),
@@ -277,6 +292,7 @@ class LeadService:
                 else None,
                 "created_by_name": creator,
                 "api_client_name": client,
+                "lost_reason": LostReasonBrief.model_validate(reason) if reason else None,
             }
         )
 
@@ -297,6 +313,7 @@ class LeadService:
         open_only: bool = False,
         created_from: date | None = None,
         created_to: date | None = None,
+        stage_changed_from: datetime | None = None,
     ) -> Page[LeadListItem]:
         assignee = aliased(User)
         primary_phone = (
@@ -305,6 +322,27 @@ class LeadService:
             .order_by(ContactPhone.is_primary.desc(), ContactPhone.created_at)
             .limit(1)
             .correlate(Contact)
+            .scalar_subquery()
+        )
+        next_visit = (
+            select(func.min(SiteVisit.scheduled_at))
+            .where(
+                SiteVisit.lead_id == Lead.id,
+                SiteVisit.status == VisitStatus.SCHEDULED,
+                SiteVisit.deleted_at.is_(None),
+            )
+            .correlate(Lead)
+            .scalar_subquery()
+        )
+        next_task = (
+            select(func.min(Activity.due_at))
+            .where(
+                Activity.lead_id == Lead.id,
+                Activity.type == ActivityType.TASK,
+                Activity.completed_at.is_(None),
+                Activity.deleted_at.is_(None),
+            )
+            .correlate(Lead)
             .scalar_subquery()
         )
         stmt = cast(
@@ -317,6 +355,8 @@ class LeadService:
                 Project.name_ar,
                 Project.name_en,
                 assignee.full_name_ar,
+                next_visit,
+                next_task,
             )
             .join(Contact, Contact.id == Lead.contact_id)
             .outerjoin(Project, Project.id == Lead.interest_project_id)
@@ -347,6 +387,8 @@ class LeadService:
             conditions.append(Lead.created_at >= datetime.combine(created_from, time.min))
         if created_to is not None:
             conditions.append(Lead.created_at <= datetime.combine(created_to, time.max))
+        if stage_changed_from is not None:
+            conditions.append(Lead.stage_changed_at >= stage_changed_from)
         if conditions:
             stmt = stmt.where(*conditions)
         rows, total = await paginate_rows(self.session, stmt, params, LEAD_SORTER.parse(sort))
@@ -371,8 +413,23 @@ class LeadService:
                 inquiry_count=lead.inquiry_count,
                 last_inquiry_at=lead.last_inquiry_at,
                 created_at=lead.created_at,
+                stage_changed_at=lead.stage_changed_at,
+                last_activity_at=lead.last_activity_at,
+                next_visit_at=visit_at,
+                next_task_due_at=task_due,
+                version=lead.version,
             )
-            for lead, name_ar, name_en, phone, project_ar, project_en, assignee_name in rows
+            for (
+                lead,
+                name_ar,
+                name_en,
+                phone,
+                project_ar,
+                project_en,
+                assignee_name,
+                visit_at,
+                task_due,
+            ) in rows
         ]
         return make_page(items, total, params)
 
@@ -462,6 +519,8 @@ class LeadService:
         await self.rescore(lead)  # before the INSERT: one audit row, not two
         self.session.add(lead)
         await self.session.flush()
+        record_creation(self.session, lead, principal.id)
+        await self.session.flush()
         return lead
 
     async def update(self, principal: Principal, lead_id: uuid.UUID, data: LeadUpdate) -> Lead:
@@ -499,7 +558,7 @@ class LeadService:
             lead.assigned_to_id = None
             lead.assigned_at = None
         elif data.assigned_to_id != lead.assigned_to_id:
-            user = await self._assignable(principal, data.assigned_to_id)
+            user = await self.assignable(principal, data.assigned_to_id)
             lead.assigned_to_id = user.id
             lead.assigned_at = utcnow()
             if user.team_id is not None:

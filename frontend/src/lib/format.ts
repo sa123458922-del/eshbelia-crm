@@ -60,3 +60,41 @@ export function formatDate(value: string | Date, locale: Locale): string {
     dateStyle: "medium",
   }).format(typeof value === "string" ? new Date(value) : value);
 }
+
+/** An instant as a `datetime-local` value in Cairo time, e.g. "2026-12-23T11:00". */
+export function toCairoInput(value: string | Date): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(typeof value === "string" ? new Date(value) : value);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
+}
+
+/** A `datetime-local` value typed as Cairo time -> ISO timestamp with Cairo's offset. */
+export function fromCairoInput(value: string): string {
+  const offset = cairoOffset(new Date(`${value}:00Z`));
+  return `${value}:00${offset}`;
+}
+
+/** "Wed 23 Dec, 11:00" style: weekday, short date and time in Cairo, for agendas and cards. */
+export function formatShortDateTime(value: string | Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: APP_TIME_ZONE,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(typeof value === "string" ? new Date(value) : value);
+}
+
+/** Cairo calendar day of an instant, "2026-12-23": for grouping by day. */
+export function cairoDay(value: string | Date): string {
+  return toCairoInput(value).slice(0, 10);
+}

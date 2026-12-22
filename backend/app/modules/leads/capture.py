@@ -5,7 +5,10 @@ There is no person to ask, so the rules decide:
 - the phone matches one contact → the lead goes on that contact; blank fields are filled
 - the phone is a shared number used by several contacts → a new contact, flagged for review
 - that contact already has an open lead for the same project → a *re-inquiry* on it: the
-  count and score go up and the message is kept with the lead ("reinquiry")
+  count and score go up and its owner is told ("reinquiry")
+
+Every submission is kept as an ``inquiry`` activity on the lead (message, UTM, form meta),
+so it shows on the lead's timeline next to calls and visits.
 - otherwise a new lead, routed and handed out like any other ("created")
 
 The phone number's registry row is locked first, so two submissions from the same person
@@ -21,9 +24,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
+from app.core.notify import Notice, get_notifier
 from app.core.phone import is_egyptian_mobile, normalize_phone
-from app.db.audit import record
-from app.modules.audit.models import AuditAction
+from app.modules.activities.models import Activity, ActivityType, Direction
 from app.modules.contacts.models import Contact, PhoneKind
 from app.modules.contacts.phones import lock_numbers, phone_users
 from app.modules.contacts.schemas import ContactFields
@@ -33,20 +36,26 @@ from app.modules.inventory.models import Project
 from app.modules.leads.models import Lead, LeadSource, LeadStage
 from app.modules.leads.schemas import CaptureResult, LeadCapture
 from app.modules.leads.service import LeadService
+from app.modules.pipeline.stages import record_creation
 
 _ARABIC = re.compile("[؀-ۿ]")
-MAX_KEPT_INQUIRIES = 20
 
 
-def _inquiry(data: LeadCapture, source: LeadSource) -> dict[str, Any]:
-    entry: dict[str, Any] = {"at": utcnow().isoformat(), "source": source.value}
-    if data.message:
-        entry["message"] = data.message
+def _inquiry(data: LeadCapture, source: LeadSource, project: Project | None) -> Activity:
+    meta: dict[str, Any] = {"source": source.value}
     if data.utm:
-        entry["utm"] = data.utm.model_dump(exclude_none=True)
+        meta["utm"] = data.utm.model_dump(exclude_none=True)
     if data.meta:
-        entry["meta"] = data.meta
-    return entry
+        meta["meta"] = data.meta
+    if data.project_code and project is None:
+        meta["unknown_project_code"] = data.project_code
+    return Activity(
+        type=ActivityType.INQUIRY,
+        direction=Direction.INBOUND,
+        body=data.message,
+        occurred_at=utcnow(),
+        meta=meta,
+    )
 
 
 class CaptureService:
@@ -113,9 +122,8 @@ class CaptureService:
 
         project = await self._project(data.project_code)
         contact = await self._contact(data, number, source)
-        inquiry = _inquiry(data, source)
-        if data.project_code and project is None:
-            inquiry["unknown_project_code"] = data.project_code
+        inquiry = _inquiry(data, source, project)
+        inquiry.contact_id = contact.id
 
         open_lead = await self.leads.open_lead(
             contact.id, project.id if project else None, lock=True
@@ -128,7 +136,7 @@ class CaptureService:
         lead = Lead(
             contact_id=contact.id,
             source=source,
-            source_meta={"inquiries": [inquiry]},
+            source_meta={},
             external_ref=data.external_ref,
             api_client_id=client.id,
             team_id=team_id,
@@ -149,13 +157,15 @@ class CaptureService:
         await self.leads.rescore(lead)  # before the INSERT: one audit row, not two
         self.session.add(lead)
         await self.session.flush()
+        record_creation(self.session, lead, None)
+        inquiry.lead_id = lead.id
+        self.session.add(inquiry)
+        await self.session.flush()
         return CaptureResult(reference=lead.id, status="created")
 
-    async def _reinquiry(
-        self, lead: Lead, data: LeadCapture, inquiry: dict[str, Any]
-    ) -> CaptureResult:
-        inquiries = [*lead.source_meta.get("inquiries", []), inquiry][-MAX_KEPT_INQUIRIES:]
-        lead.source_meta = {**lead.source_meta, "inquiries": inquiries}
+    async def _reinquiry(self, lead: Lead, data: LeadCapture, inquiry: Activity) -> CaptureResult:
+        inquiry.lead_id = lead.id
+        self.session.add(inquiry)
         lead.inquiry_count += 1
         lead.last_inquiry_at = utcnow()
         # New details fill gaps but never overwrite what an agent already recorded.
@@ -170,12 +180,12 @@ class CaptureService:
         if not lead.interest_unit_types and data.unit_types:
             lead.interest_unit_types = list(dict.fromkeys(data.unit_types))
         await self.leads.rescore(lead)
-        record(
-            self.session,
-            AuditAction.STATE_CHANGE,
-            "leads",
-            lead.id,
-            after={"reinquiry": lead.inquiry_count, "source": inquiry["source"]},
-        )
         await self.session.flush()
+        await get_notifier().send(
+            Notice(
+                "lead.reinquiry",
+                lead.assigned_to_id,
+                {"lead_id": str(lead.id), "inquiry_count": lead.inquiry_count},
+            )
+        )
         return CaptureResult(reference=lead.id, status="reinquiry")

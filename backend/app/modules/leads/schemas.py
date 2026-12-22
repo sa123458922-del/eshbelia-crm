@@ -141,6 +141,11 @@ class LeadListItem(BaseModel):
     inquiry_count: int
     last_inquiry_at: datetime
     created_at: datetime
+    stage_changed_at: datetime
+    last_activity_at: datetime | None
+    next_visit_at: datetime | None = Field(description="The scheduled site visit, if any")
+    next_task_due_at: datetime | None = Field(description="Earliest open task on the lead")
+    version: int = Field(description="For stage changes straight from a list or the board")
 
 
 class LeadOut(ORMModel):
@@ -164,12 +169,21 @@ class LeadOut(ORMModel):
     notes: str | None
     inquiry_count: int
     last_inquiry_at: datetime
+    last_activity_at: datetime | None
+    lost_reason_id: uuid.UUID | None
+    lost_notes: str | None
     assigned_to_id: uuid.UUID | None
     assigned_at: datetime | None
     team_id: uuid.UUID | None
     referred_by_contact_id: uuid.UUID | None
     created_at: datetime
     version: int
+
+
+class LostReasonBrief(ORMModel):
+    id: uuid.UUID
+    name_ar: str
+    name_en: str | None
 
 
 class LeadDetail(LeadOut):
@@ -180,6 +194,7 @@ class LeadDetail(LeadOut):
     referred_by: ContactBrief | None = None
     created_by_name: str | None = None
     api_client_name: str | None = None
+    lost_reason: LostReasonBrief | None = None
 
 
 class AssigneeOption(BaseModel):

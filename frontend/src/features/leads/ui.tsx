@@ -34,7 +34,7 @@ export function Phone({ value, className }: { value: string | null | undefined; 
   );
 }
 
-const STAGE_STYLE: Record<LeadStage, string> = {
+export const STAGE_STYLE: Record<LeadStage, string> = {
   new: "bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100",
   contacted: "bg-indigo-100 text-indigo-900 dark:bg-indigo-900/50 dark:text-indigo-100",
   qualified: "bg-violet-100 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100",

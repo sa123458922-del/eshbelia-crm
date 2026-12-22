@@ -40,7 +40,10 @@
     "sectionSales": "Sales",
     "leads": "Leads",
     "contacts": "Contacts",
-    "leadCapture": "Lead capture"
+    "leadCapture": "Lead capture",
+    "pipeline": "Pipeline",
+    "agenda": "Agenda",
+    "lostReasons": "Lost reasons"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -772,7 +775,21 @@
     "ASSIGNEE_INVALID": "The lead can't be assigned to that person (outside your team, or not taking leads).",
     "API_CLIENT_NOT_FOUND": "That API key wasn't found.",
     "API_KEY_INVALID": "The API key is invalid or has been revoked.",
-    "SIGNATURE_INVALID": "The request signature is wrong or has expired."
+    "SIGNATURE_INVALID": "The request signature is wrong or has expired.",
+    "STAGE_SYSTEM_MANAGED": "This stage follows reservations and contracts, so it can't be changed by hand.",
+    "LEAD_CLOSED": "This lead is closed. Reopen it first.",
+    "LOST_REASON_REQUIRED": "Choose why the lead was lost.",
+    "LOST_REASON_INVALID": "This reason can't be used here. Choose another one.",
+    "LOST_REASON_NOT_FOUND": "This reason no longer exists. Refresh the page and try again.",
+    "VISIT_NOT_FOUND": "This visit no longer exists.",
+    "VISIT_ALREADY_SCHEDULED": "This lead already has a scheduled visit. Reschedule that one instead.",
+    "VISIT_NOT_SCHEDULED": "This visit is already closed.",
+    "VISIT_IN_PAST": "Pick a time in the future.",
+    "VISIT_NOT_DUE": "This visit hasn't happened yet. Reschedule or cancel it instead.",
+    "VISIT_AGENT_BUSY": "The agent has another visit at this time. Pick another time, or book it anyway.",
+    "ACTIVITY_NOT_FOUND": "This activity no longer exists.",
+    "ACTIVITY_READ_ONLY": "Web inquiries are kept exactly as received and can't be changed.",
+    "ACTIVITY_IN_FUTURE": "Something that already happened can't be in the future. Add a task for later instead."
   },
   "notFound": {
     "title": "Page not found",
@@ -983,7 +1000,8 @@
       "lastInquiry": "Last inquiry",
       "team": "Team",
       "assignedAt": "Assigned",
-      "expectedClose": "Expected close"
+      "expectedClose": "Expected close",
+      "lastActivity": "Last contact"
     },
     "hints": {
       "phone": "Start with the number: we check right away whether the client is on file.",
@@ -1052,9 +1070,6 @@
       "budgetRange": "{min} – {max}",
       "budgetUpTo": "Up to {max}",
       "budgetFrom": "From {min}",
-      "inquiries": "Inquiries",
-      "noInquiries": "No web-form inquiries recorded.",
-      "unknownProject": "Unknown project code: {code}",
       "score": "Score",
       "client": "Client",
       "openContact": "Contact",
@@ -1122,6 +1137,268 @@
       "guideReinquiry": "If the client has an open lead for the same project, the inquiry is added to it and its score goes up.",
       "guideSigned": "Signed keys send X-Eshbelia-Timestamp and X-Eshbelia-Signature = sha256=HMAC(secret, timestamp.body).",
       "guideRate": "Up to 60 requests a minute per key."
+    }
+  },
+  "pipeline": {
+    "board": {
+      "title": "Pipeline",
+      "description": "Every open lead by stage. Drag a card to move it, or use its menu.",
+      "searchPlaceholder": "Search by name or phone",
+      "more": "+{count} more",
+      "emptyColumn": "No leads",
+      "locked": "Set by sales events",
+      "lockedHint": "Leads reach this stage from holds, reservations and contracts. They can't be dragged in or out.",
+      "recent": "Last {days} days",
+      "moveTo": "Move to",
+      "cardMenu": "Actions for {name}",
+      "openLead": "Open lead",
+      "moved": "{name} moved to {stage}.",
+      "nextVisit": "Visit {date}",
+      "nextTask": "Task {date}",
+      "inStage": "In stage since {date}",
+      "anyOwner": "Anyone",
+      "noMatches": "No leads match these filters.",
+      "a11y": {
+        "instructions": "To move a lead with the keyboard, open its actions menu and choose a stage.",
+        "pickedUp": "Picked up {name}.",
+        "over": "{name} is over {stage}.",
+        "overLocked": "{stage} is set by sales events. {name} can't be dropped here.",
+        "dropped": "{name} dropped on {stage}.",
+        "notMoved": "{name} was not moved.",
+        "cancelled": "Moving {name} was cancelled."
+      }
+    },
+    "stage": {
+      "change": "Change stage",
+      "lockedNote": "This stage follows the reservation or contract.",
+      "reopen": "Reopen as",
+      "changed": "Stage changed to {stage}.",
+      "lostTitle": "Mark {name} as lost",
+      "lostDescription": "Choose the main reason. A scheduled site visit will be cancelled.",
+      "reason": "Reason",
+      "chooseReason": "Choose a reason",
+      "notes": "Details",
+      "confirmLost": "Mark as lost",
+      "lostSaved": "Lead marked as lost.",
+      "lostReason": "Why it was lost",
+      "lostOn": "Lost on {date}"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "empty": "Nothing recorded yet.",
+      "all": "All",
+      "kind": {
+        "activity": "Activities",
+        "stage": "Stages",
+        "visit": "Visits",
+        "change": "Edits"
+      },
+      "created": "Lead created",
+      "moved": "Moved from {from} to {to}",
+      "auto": "Automatic",
+      "after": "after {duration}",
+      "visit": "Site visit · {status}",
+      "reassigned": "Reassigned from {from} to {to}",
+      "assigned": "Assigned to {to}",
+      "unassigned": "Returned to the queue",
+      "updated": "Updated {fields}",
+      "system": "System",
+      "deleteTitle": "Delete this activity?",
+      "deleteDescription": "It will be removed from the timeline. The audit log keeps a copy.",
+      "deleteConfirm": "Delete activity",
+      "deleted": "Activity deleted.",
+      "markDone": "Mark done",
+      "reopenTask": "Reopen task",
+      "taskDone": "Task marked done.",
+      "taskReopened": "Task reopened.",
+      "completedBy": "Done by {name} · {date}",
+      "due": "Due {date}",
+      "overdue": "Overdue",
+      "assignedTo": "For {name}",
+      "inquiry": "Web inquiry · {source}",
+      "unknownProject": "Unknown project code: {code}",
+      "minutes": "{count} min",
+      "field": {
+        "assigned_to_id": "owner",
+        "interest_project_id": "project",
+        "interest_unit_types": "unit types",
+        "bedrooms_min": "bedrooms",
+        "budget_min": "budget",
+        "budget_max": "budget",
+        "payment_method": "payment method",
+        "expected_close_date": "expected close",
+        "notes": "notes",
+        "referred_by_contact_id": "referrer"
+      }
+    },
+    "activity": {
+      "type": {
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "meeting": "Meeting",
+        "email": "Email",
+        "note": "Note",
+        "task": "Task",
+        "inquiry": "Inquiry"
+      },
+      "direction": {
+        "inbound": "Incoming",
+        "outbound": "Outgoing"
+      },
+      "outcome": {
+        "answered": "Answered",
+        "no_answer": "No answer",
+        "busy": "Busy",
+        "switched_off": "Phone off",
+        "wrong_number": "Wrong number"
+      },
+      "priority": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "composerLabel": "Log an activity",
+      "logged": "{type} logged.",
+      "taskAdded": "Task added.",
+      "save": "Log {type}",
+      "addTask": "Add task",
+      "me": "Me",
+      "fields": {
+        "direction": "Direction",
+        "outcome": "Outcome",
+        "duration": "Minutes",
+        "subject": "Subject",
+        "body": "What happened",
+        "taskTitle": "Task",
+        "taskBody": "Details",
+        "due": "Due",
+        "assignee": "For",
+        "priority": "Priority",
+        "when": "When"
+      },
+      "hints": {
+        "when": "Leave empty for now. Cairo time."
+      },
+      "validation": {
+        "body": "Write what happened.",
+        "subject": "Give the task a title.",
+        "due": "Choose when it's due.",
+        "duration": "Whole minutes, 1 to 600."
+      }
+    },
+    "visit": {
+      "title": "Site visit",
+      "none": "No visit scheduled.",
+      "schedule": "Schedule visit",
+      "reschedule": "Reschedule",
+      "complete": "Completed",
+      "noShow": "No-show",
+      "cancel": "Cancel visit",
+      "more": "More visit actions",
+      "status": {
+        "scheduled": "Scheduled",
+        "completed": "Completed",
+        "no_show": "No-show",
+        "cancelled": "Cancelled"
+      },
+      "fields": {
+        "when": "Date and time",
+        "duration": "Duration (minutes)",
+        "agent": "Agent",
+        "project": "Project",
+        "notes": "Notes",
+        "outcome": "How it went",
+        "cancelReason": "Why it's cancelled"
+      },
+      "hints": {
+        "when": "Cairo time."
+      },
+      "createTitle": "Schedule a site visit",
+      "createDescription": "The agent gets a reminder a day and an hour before.",
+      "editTitle": "Reschedule visit",
+      "allowOverlap": "Book anyway, even though the agent is busy",
+      "scheduled": "Visit scheduled for {date}.",
+      "rescheduled": "Visit moved to {date}.",
+      "closeTitle": {
+        "completed": "Mark visit as completed",
+        "no_show": "Client didn't show up",
+        "cancelled": "Cancel visit"
+      },
+      "closeDescription": {
+        "completed": "If the lead hasn't reached Site visit yet, it moves there.",
+        "no_show": "You can schedule a new visit afterwards.",
+        "cancelled": "The agent's reminders stop."
+      },
+      "closeConfirm": {
+        "completed": "Mark completed",
+        "no_show": "Mark no-show",
+        "cancelled": "Cancel visit"
+      },
+      "closed": {
+        "completed": "Visit marked as completed.",
+        "no_show": "Visit marked as no-show.",
+        "cancelled": "Visit cancelled."
+      },
+      "minutes": "{count} min",
+      "rescheduledCount": "Rescheduled {count, plural, one {once} other {# times}}",
+      "with": "with {name}",
+      "validation": {
+        "when": "Choose a date and time.",
+        "duration": "15 to 480 minutes.",
+        "reason": "Say why the visit is cancelled."
+      }
+    },
+    "agenda": {
+      "title": "Agenda",
+      "description": "Upcoming site visits and open follow-up tasks.",
+      "visits": "Upcoming visits",
+      "noVisits": "No upcoming visits.",
+      "noVisitsHint": "Schedule visits from a lead's page.",
+      "tasks": "Open tasks",
+      "noTasks": "No open tasks.",
+      "noTasksHint": "Add follow-up tasks from a lead's timeline.",
+      "mine": "Mine",
+      "everyone": "My team's",
+      "scope": "Whose",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "overdueCount": "{count} overdue"
+    },
+    "lostReasons": {
+      "title": "Lost reasons",
+      "description": "The reasons agents pick when they mark a lead as lost. They feed the loss report.",
+      "add": "Add reason",
+      "createTitle": "Add a lost reason",
+      "editTitle": "Edit lost reason",
+      "created": "Reason added.",
+      "saved": "Reason saved.",
+      "activated": "Reason turned on.",
+      "deactivated": "Reason turned off. Leads that used it keep it.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "system": "System",
+      "systemHint": "Set when a contract is cancelled. It can't be picked by hand or turned off.",
+      "inactive": "Off",
+      "active": "On",
+      "fields": {
+        "nameAr": "Name (Arabic)",
+        "nameEn": "Name (English)",
+        "code": "Code",
+        "sortOrder": "Order",
+        "status": "Status"
+      },
+      "hints": {
+        "sortOrder": "Lower numbers come first."
+      },
+      "validation": {
+        "nameAr": "Enter the Arabic name.",
+        "sortOrder": "A whole number from 0 to 10000."
+      }
+    },
+    "duration": {
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "days": "{count, plural, one {# day} other {# days}}"
     }
   }
 }

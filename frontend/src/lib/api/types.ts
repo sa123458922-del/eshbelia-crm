@@ -82,6 +82,31 @@ export type ApiClientOut = Schemas["ApiClientOut"];
 export type ApiClientCreated = Schemas["ApiClientCreated"];
 export type SettingOut = Schemas["SettingOut"];
 
+// Pipeline & activities (Phase 4)
+export type LostReasonOut = Schemas["LostReasonOut"];
+export type LostReasonCreate = Schemas["LostReasonCreate"];
+export type LostReasonUpdate = Schemas["LostReasonUpdate"];
+export type StageChange = Schemas["StageChange"];
+export type Board = Schemas["Board"];
+export type BoardColumn = Schemas["BoardColumn"];
+export type VisitOut = Schemas["VisitOut"];
+export type VisitCreate = Schemas["VisitCreate"];
+export type VisitUpdate = Schemas["VisitUpdate"];
+export type VisitClose = Schemas["VisitClose"];
+export type VisitStatus = Schemas["VisitStatus"];
+export type ActivityOut = Schemas["ActivityOut"];
+export type ActivityCreate = Schemas["ActivityCreate"];
+export type ActivityUpdate = Schemas["ActivityUpdate"];
+export type ActivityType = Schemas["ActivityType"];
+export type LoggableType = ActivityCreate["type"];
+export type CallOutcome = Schemas["CallOutcome"];
+export type Direction = Schemas["Direction"];
+export type Priority = Schemas["Priority"];
+export type TimelineItem = Schemas["TimelineItem"];
+export type TimelineKind = TimelineItem["kind"];
+export type StageEvent = Schemas["StageEvent"];
+export type ChangeEvent = Schemas["ChangeEvent"];
+
 export type PhoneKind = PhoneOut["kind"];
 export type LeadSource = LeadListItem["source"];
 export type LeadStage = LeadListItem["stage"];
@@ -111,6 +136,11 @@ export const LEAD_STAGES = [
   "won",
   "lost",
 ] as const satisfies readonly LeadStage[];
+/** Set only by hold/reserve/contract events (PLAN change 5): never dragged in or out. */
+export const SYSTEM_STAGES: ReadonlySet<LeadStage> = new Set(["reservation", "contract", "won"]);
+export const LOGGABLE_TYPES = ["call", "whatsapp", "meeting", "email", "note", "task"] as const satisfies readonly LoggableType[];
+export const CALL_OUTCOMES = ["answered", "no_answer", "busy", "switched_off", "wrong_number"] as const satisfies readonly CallOutcome[];
+export const PRIORITIES = ["low", "normal", "high"] as const satisfies readonly Priority[];
 export const TEMPERATURES = ["hot", "warm", "cold"] as const satisfies readonly Temperature[];
 export const PAYMENT_METHODS = ["cash", "installments", "either"] as const satisfies readonly PaymentMethod[];
 
@@ -217,4 +247,5 @@ export type Permission =
   | "leads:manage"
   | "leads:assign"
   | "integrations:manage"
+  | "activities:manage"
   | (string & {});

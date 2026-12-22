@@ -40,7 +40,10 @@
     "sectionSales": "المبيعات",
     "leads": "العملاء المحتملون",
     "contacts": "جهات الاتصال",
-    "leadCapture": "استقبال العملاء"
+    "leadCapture": "استقبال العملاء",
+    "pipeline": "خط المبيعات",
+    "agenda": "المواعيد والمهام",
+    "lostReasons": "أسباب الخسارة"
   },
   "shell": {
     "skipToContent": "انتقل إلى المحتوى",
@@ -772,7 +775,21 @@
     "ASSIGNEE_INVALID": "لا يمكن إسناد الطلب لهذا الشخص (خارج فريقك أو لا يستقبل عملاء).",
     "API_CLIENT_NOT_FOUND": "مفتاح الربط غير موجود.",
     "API_KEY_INVALID": "مفتاح الربط غير صالح أو تم إلغاؤه.",
-    "SIGNATURE_INVALID": "توقيع الطلب غير صحيح أو منتهي الصلاحية."
+    "SIGNATURE_INVALID": "توقيع الطلب غير صحيح أو منتهي الصلاحية.",
+    "STAGE_SYSTEM_MANAGED": "هذه المرحلة تتبع الحجوزات والعقود، فلا يمكن تغييرها يدويًا.",
+    "LEAD_CLOSED": "هذا العميل المحتمل مغلق. أعد فتحه أولًا.",
+    "LOST_REASON_REQUIRED": "اختر سبب خسارة العميل.",
+    "LOST_REASON_INVALID": "لا يمكن استخدام هذا السبب هنا. اختر سببًا آخر.",
+    "LOST_REASON_NOT_FOUND": "هذا السبب لم يعد موجودًا. حدّث الصفحة وحاول مجددًا.",
+    "VISIT_NOT_FOUND": "هذه الزيارة لم تعد موجودة.",
+    "VISIT_ALREADY_SCHEDULED": "لهذا العميل زيارة مجدولة بالفعل. غيّر موعدها بدلًا من حجز زيارة جديدة.",
+    "VISIT_NOT_SCHEDULED": "هذه الزيارة أُغلقت بالفعل.",
+    "VISIT_IN_PAST": "اختر موعدًا في المستقبل.",
+    "VISIT_NOT_DUE": "موعد هذه الزيارة لم يحن بعد. غيّر موعدها أو ألغِها.",
+    "VISIT_AGENT_BUSY": "لدى المندوب زيارة أخرى في هذا الوقت. اختر وقتًا آخر أو احجز على أي حال.",
+    "ACTIVITY_NOT_FOUND": "هذا النشاط لم يعد موجودًا.",
+    "ACTIVITY_READ_ONLY": "طلبات الاستفسار من الموقع تُحفظ كما وردت ولا يمكن تعديلها.",
+    "ACTIVITY_IN_FUTURE": "لا يمكن أن يكون وقت نشاط تم في المستقبل. أضف مهمة للمتابعة لاحقًا."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -983,7 +1000,8 @@
       "lastInquiry": "آخر استفسار",
       "team": "الفريق",
       "assignedAt": "تاريخ الإسناد",
-      "expectedClose": "الإغلاق المتوقع"
+      "expectedClose": "الإغلاق المتوقع",
+      "lastActivity": "آخر تواصل"
     },
     "hints": {
       "phone": "ابدأ بالرقم: نتحقق فورًا إن كان العميل مسجَّلًا.",
@@ -1052,9 +1070,6 @@
       "budgetRange": "{min} – {max}",
       "budgetUpTo": "حتى {max}",
       "budgetFrom": "من {min}",
-      "inquiries": "الاستفسارات",
-      "noInquiries": "لا توجد استفسارات مسجلة من نماذج الموقع.",
-      "unknownProject": "كود مشروع غير معروف: {code}",
       "score": "التقييم",
       "client": "العميل",
       "openContact": "ملف العميل",
@@ -1122,6 +1137,268 @@
       "guideReinquiry": "إن كان للعميل طلب مفتوح على نفس المشروع يُضاف الاستفسار إليه ويرتفع تقييمه.",
       "guideSigned": "المفاتيح الموقَّعة ترسل أيضًا ترويستي X-Eshbelia-Timestamp و X-Eshbelia-Signature (توقيع HMAC-SHA256 للوقت ثم الجسم).",
       "guideRate": "الحد الأقصى 60 طلبًا في الدقيقة لكل مفتاح."
+    }
+  },
+  "pipeline": {
+    "board": {
+      "title": "خط المبيعات",
+      "description": "كل العملاء المفتوحين حسب المرحلة. اسحب البطاقة لنقلها أو استخدم قائمتها.",
+      "searchPlaceholder": "ابحث بالاسم أو الهاتف",
+      "more": "+{count} آخرين",
+      "emptyColumn": "لا يوجد عملاء",
+      "locked": "تُحدَّد من عمليات البيع",
+      "lockedHint": "يصل العملاء لهذه المرحلة من الحجز المؤقت والحجز والعقود، ولا يمكن سحبهم إليها أو منها.",
+      "recent": "آخر {days} يومًا",
+      "moveTo": "نقل إلى",
+      "cardMenu": "إجراءات {name}",
+      "openLead": "فتح العميل",
+      "moved": "تم نقل {name} إلى {stage}.",
+      "nextVisit": "زيارة {date}",
+      "nextTask": "مهمة {date}",
+      "inStage": "في المرحلة منذ {date}",
+      "anyOwner": "الكل",
+      "noMatches": "لا يوجد عملاء مطابقون لهذه الفلاتر.",
+      "a11y": {
+        "instructions": "لنقل عميل باستخدام لوحة المفاتيح، افتح قائمة إجراءاته واختر المرحلة.",
+        "pickedUp": "تم التقاط {name}.",
+        "over": "{name} فوق مرحلة {stage}.",
+        "overLocked": "مرحلة {stage} تُحدَّد من عمليات البيع، ولا يمكن إفلات {name} هنا.",
+        "dropped": "تم إفلات {name} في مرحلة {stage}.",
+        "notMoved": "لم يتم نقل {name}.",
+        "cancelled": "تم إلغاء نقل {name}."
+      }
+    },
+    "stage": {
+      "change": "تغيير المرحلة",
+      "lockedNote": "هذه المرحلة تتبع الحجز أو العقد.",
+      "reopen": "إعادة فتح كـ",
+      "changed": "تم تغيير المرحلة إلى {stage}.",
+      "lostTitle": "تسجيل {name} كعميل مفقود",
+      "lostDescription": "اختر السبب الرئيسي. سيتم إلغاء أي زيارة موقع مجدولة.",
+      "reason": "السبب",
+      "chooseReason": "اختر السبب",
+      "notes": "تفاصيل",
+      "confirmLost": "تسجيل كمفقود",
+      "lostSaved": "تم تسجيل العميل كمفقود.",
+      "lostReason": "سبب الخسارة",
+      "lostOn": "فُقد في {date}"
+    },
+    "timeline": {
+      "title": "السجل الزمني",
+      "empty": "لا يوجد شيء مسجّل بعد.",
+      "all": "الكل",
+      "kind": {
+        "activity": "الأنشطة",
+        "stage": "المراحل",
+        "visit": "الزيارات",
+        "change": "التعديلات"
+      },
+      "created": "تم إنشاء العميل",
+      "moved": "انتقل من {from} إلى {to}",
+      "auto": "تلقائي",
+      "after": "بعد {duration}",
+      "visit": "زيارة موقع · {status}",
+      "reassigned": "أُعيد التعيين من {from} إلى {to}",
+      "assigned": "تم التعيين إلى {to}",
+      "unassigned": "أُعيد إلى قائمة الانتظار",
+      "updated": "تم تعديل {fields}",
+      "system": "النظام",
+      "deleteTitle": "حذف هذا النشاط؟",
+      "deleteDescription": "سيُحذف من السجل الزمني، ويحتفظ سجل التدقيق بنسخة منه.",
+      "deleteConfirm": "حذف النشاط",
+      "deleted": "تم حذف النشاط.",
+      "markDone": "تم الإنجاز",
+      "reopenTask": "إعادة فتح المهمة",
+      "taskDone": "تم إنجاز المهمة.",
+      "taskReopened": "أُعيد فتح المهمة.",
+      "completedBy": "أنجزها {name} · {date}",
+      "due": "موعدها {date}",
+      "overdue": "متأخرة",
+      "assignedTo": "لـ {name}",
+      "inquiry": "استفسار من الموقع · {source}",
+      "unknownProject": "كود مشروع غير معروف: {code}",
+      "minutes": "{count} دقيقة",
+      "field": {
+        "assigned_to_id": "المسؤول",
+        "interest_project_id": "المشروع",
+        "interest_unit_types": "أنواع الوحدات",
+        "bedrooms_min": "عدد الغرف",
+        "budget_min": "الميزانية",
+        "budget_max": "الميزانية",
+        "payment_method": "طريقة الدفع",
+        "expected_close_date": "موعد الإغلاق المتوقع",
+        "notes": "الملاحظات",
+        "referred_by_contact_id": "المُرشِّح"
+      }
+    },
+    "activity": {
+      "type": {
+        "call": "مكالمة",
+        "whatsapp": "واتساب",
+        "meeting": "اجتماع",
+        "email": "بريد إلكتروني",
+        "note": "ملاحظة",
+        "task": "مهمة",
+        "inquiry": "استفسار"
+      },
+      "direction": {
+        "inbound": "وارد",
+        "outbound": "صادر"
+      },
+      "outcome": {
+        "answered": "تم الرد",
+        "no_answer": "لم يرد",
+        "busy": "مشغول",
+        "switched_off": "مغلق",
+        "wrong_number": "رقم خاطئ"
+      },
+      "priority": {
+        "low": "منخفضة",
+        "normal": "عادية",
+        "high": "عالية"
+      },
+      "composerLabel": "تسجيل نشاط",
+      "logged": "تم تسجيل {type}.",
+      "taskAdded": "تمت إضافة المهمة.",
+      "save": "تسجيل {type}",
+      "addTask": "إضافة مهمة",
+      "me": "أنا",
+      "fields": {
+        "direction": "الاتجاه",
+        "outcome": "النتيجة",
+        "duration": "المدة بالدقائق",
+        "subject": "الموضوع",
+        "body": "ما الذي حدث",
+        "taskTitle": "المهمة",
+        "taskBody": "التفاصيل",
+        "due": "الموعد",
+        "assignee": "لـ",
+        "priority": "الأولوية",
+        "when": "متى"
+      },
+      "hints": {
+        "when": "اتركه فارغًا لو الآن. بتوقيت القاهرة."
+      },
+      "validation": {
+        "body": "اكتب ما الذي حدث.",
+        "subject": "اكتب عنوانًا للمهمة.",
+        "due": "اختر موعد المهمة.",
+        "duration": "دقائق صحيحة من 1 إلى 600."
+      }
+    },
+    "visit": {
+      "title": "زيارة الموقع",
+      "none": "لا توجد زيارة مجدولة.",
+      "schedule": "جدولة زيارة",
+      "reschedule": "تغيير الموعد",
+      "complete": "تمت",
+      "noShow": "لم يحضر",
+      "cancel": "إلغاء الزيارة",
+      "more": "إجراءات أخرى للزيارة",
+      "status": {
+        "scheduled": "مجدولة",
+        "completed": "تمت",
+        "no_show": "لم يحضر",
+        "cancelled": "ملغاة"
+      },
+      "fields": {
+        "when": "التاريخ والوقت",
+        "duration": "المدة (بالدقائق)",
+        "agent": "المندوب",
+        "project": "المشروع",
+        "notes": "ملاحظات",
+        "outcome": "كيف سارت الزيارة",
+        "cancelReason": "سبب الإلغاء"
+      },
+      "hints": {
+        "when": "بتوقيت القاهرة."
+      },
+      "createTitle": "جدولة زيارة موقع",
+      "createDescription": "يصل للمندوب تذكير قبل الموعد بيوم وبساعة.",
+      "editTitle": "تغيير موعد الزيارة",
+      "allowOverlap": "احجز على أي حال رغم انشغال المندوب",
+      "scheduled": "تمت جدولة الزيارة في {date}.",
+      "rescheduled": "تم نقل الزيارة إلى {date}.",
+      "closeTitle": {
+        "completed": "تسجيل الزيارة كمكتملة",
+        "no_show": "العميل لم يحضر",
+        "cancelled": "إلغاء الزيارة"
+      },
+      "closeDescription": {
+        "completed": "لو لم يصل العميل لمرحلة زيارة الموقع بعد، سينتقل إليها.",
+        "no_show": "يمكنك جدولة زيارة جديدة بعد ذلك.",
+        "cancelled": "ستتوقف تذكيرات المندوب."
+      },
+      "closeConfirm": {
+        "completed": "تسجيل كمكتملة",
+        "no_show": "تسجيل عدم الحضور",
+        "cancelled": "إلغاء الزيارة"
+      },
+      "closed": {
+        "completed": "تم تسجيل الزيارة كمكتملة.",
+        "no_show": "تم تسجيل عدم الحضور.",
+        "cancelled": "تم إلغاء الزيارة."
+      },
+      "minutes": "{count} دقيقة",
+      "rescheduledCount": "تغيّر موعدها {count, plural, one {مرة} two {مرتين} few {# مرات} other {# مرة}}",
+      "with": "مع {name}",
+      "validation": {
+        "when": "اختر التاريخ والوقت.",
+        "duration": "من 15 إلى 480 دقيقة.",
+        "reason": "اكتب سبب إلغاء الزيارة."
+      }
+    },
+    "agenda": {
+      "title": "المواعيد والمهام",
+      "description": "زيارات الموقع القادمة ومهام المتابعة المفتوحة.",
+      "visits": "الزيارات القادمة",
+      "noVisits": "لا توجد زيارات قادمة.",
+      "noVisitsHint": "جدول الزيارات من صفحة العميل.",
+      "tasks": "المهام المفتوحة",
+      "noTasks": "لا توجد مهام مفتوحة.",
+      "noTasksHint": "أضف مهام المتابعة من السجل الزمني للعميل.",
+      "mine": "الخاصة بي",
+      "everyone": "الخاصة بالفريق",
+      "scope": "لمن",
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "overdueCount": "{count} متأخرة"
+    },
+    "lostReasons": {
+      "title": "أسباب الخسارة",
+      "description": "الأسباب التي يختارها المندوب عند تسجيل عميل كمفقود، وتُستخدم في تقرير الخسائر.",
+      "add": "إضافة سبب",
+      "createTitle": "إضافة سبب خسارة",
+      "editTitle": "تعديل سبب الخسارة",
+      "created": "تمت إضافة السبب.",
+      "saved": "تم حفظ السبب.",
+      "activated": "تم تفعيل السبب.",
+      "deactivated": "تم إيقاف السبب، ويحتفظ به العملاء الذين استخدموه.",
+      "turnOn": "تفعيل",
+      "turnOff": "إيقاف",
+      "system": "نظام",
+      "systemHint": "يُسجَّل عند إلغاء عقد، ولا يمكن اختياره يدويًا أو إيقافه.",
+      "inactive": "متوقف",
+      "active": "مفعّل",
+      "fields": {
+        "nameAr": "الاسم (عربي)",
+        "nameEn": "الاسم (إنجليزي)",
+        "code": "الكود",
+        "sortOrder": "الترتيب",
+        "status": "الحالة"
+      },
+      "hints": {
+        "sortOrder": "الأرقام الأصغر تظهر أولًا."
+      },
+      "validation": {
+        "nameAr": "اكتب الاسم بالعربية.",
+        "sortOrder": "رقم صحيح من 0 إلى 10000."
+      }
+    },
+    "duration": {
+      "minutes": "{count, plural, one {دقيقة} two {دقيقتين} few {# دقائق} other {# دقيقة}}",
+      "hours": "{count, plural, one {ساعة} two {ساعتين} few {# ساعات} other {# ساعة}}",
+      "days": "{count, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}}"
     }
   }
 }

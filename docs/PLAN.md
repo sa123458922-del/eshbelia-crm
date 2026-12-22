@@ -253,7 +253,7 @@ erDiagram
         uuid assigned_to_id FK
         enum stage "new|contacted|qualified|site_visit|negotiation|reservation|contract|won|lost"
         timestamptz stage_changed_at
-        int position "kanban order within stage"
+        timestamptz last_activity_at "last real contact"
         uuid interest_project_id FK
         enum[] interest_unit_types
         smallint bedrooms_min
@@ -277,12 +277,18 @@ erDiagram
         uuid changed_by_id FK
         timestamptz changed_at
         int seconds_in_prev_stage
+        uuid lost_reason_id FK
+        string note
+        bool is_system "moved by an event, not a person"
     }
     lost_reasons {
         uuid id PK
+        string code
         string name_ar
         string name_en
         bool is_active
+        bool is_system
+        int sort_order
     }
     site_visits {
         uuid id PK
@@ -291,8 +297,12 @@ erDiagram
         uuid agent_id FK
         timestamptz scheduled_at
         smallint duration_min
-        enum status "scheduled|completed|no_show|cancelled|rescheduled"
+        enum status "scheduled|completed|no_show|cancelled"
+        string notes
         string outcome_notes
+        string cancel_reason
+        timestamptz closed_at
+        int reschedule_count
         timestamptz reminder_24h_sent_at
         timestamptz reminder_1h_sent_at
     }
@@ -727,19 +737,22 @@ erDiagram
     }
     activities {
         uuid id PK
-        enum type "call|whatsapp|meeting|note|task|email"
+        enum type "call|whatsapp|meeting|note|task|email|inquiry"
         enum direction "inbound|outbound"
         string subject
         text body
-        enum call_outcome "answered|no_answer|busy|wrong_number"
+        enum call_outcome "answered|no_answer|busy|switched_off|wrong_number"
         int duration_sec
+        timestamptz occurred_at
         uuid contact_id FK
         uuid lead_id FK
         uuid unit_id FK
         uuid assigned_to_id FK
         timestamptz due_at "tasks"
         timestamptz completed_at
+        uuid completed_by_id FK
         enum priority "low|normal|high"
+        jsonb meta "inquiry source, UTM"
     }
     notifications {
         uuid id PK
@@ -995,3 +1008,19 @@ eshbelia-crm/
 | Capture API | `POST /api/v1/public/leads` with `X-API-Key: esk_<prefix>_<secret>`. Keys are stored as SHA-256 hashes and shown once. A key can require an HMAC signature: `X-Eshbelia-Timestamp` (Unix seconds, ±5 minutes) and `X-Eshbelia-Signature: sha256=<hex HMAC of "timestamp.body">`, with the secret stored encrypted. Each key is limited to 60 requests a minute. `external_ref` makes resubmissions idempotent (`status: duplicate`). |
 | Re-inquiries | A capture for a contact who already has an open lead on that project is added to that lead: the inquiry (time, source, message, UTM) is appended to `source_meta.inquiries` (last 20 kept), `inquiry_count` goes up, empty interest fields are filled and the lead is rescored. Phase 4 turns these into activities and notifies the owner. A capture on a shared number with several contacts creates a new contact flagged `needs_review`. |
 | Transactions | Phase 3 services only flush. Each router commits once at the end (`committed()`), so a request is a single transaction even when it creates a contact, its phones and a lead together. |
+
+## 11. Decisions made while building Phase 4
+
+| Topic | Decision |
+|---|---|
+| Stage changes | `PATCH /leads/{id}/stage` with the lead's `version`. Moving into or out of reservation, contract or won returns `422 STAGE_SYSTEM_MANAGED` (change 5): only hold, reserve and contract services set them, from Phase 5. Every move writes a `lead_stage_history` row with the seconds spent in the previous stage, and the lead's own creation is the first row. Moving back along the funnel by hand is allowed. |
+| Lost | Needs an active reason a person may pick (`LOST_REASON_REQUIRED`, `LOST_REASON_INVALID`), plus optional notes; a CHECK keeps a lost lead from having no reason. Marking a lead lost cancels its scheduled visit. Reopening is refused with `OPEN_LEAD_EXISTS` when the contact already has another open lead for the same project. The system reason "contract cancelled" can't be picked or turned off. Reasons are managed at `/lost-reasons` (admin). |
+| Automatic moves | Logging a real conversation moves a new lead to contacted (not an unanswered call). Completing a site visit moves the lead to site visit. Automatic moves only go forward, never out of lost, and are marked `is_system` in the history. |
+| Board | `GET /pipeline/board` returns every stage with its total and the first 30 cards (by score), each with its next visit and next open task. Won and lost show only leads closed in the last 30 days. The Kanban (dnd-kit) moves a card at once and rolls back if the API refuses; locked columns take no drops and their cards can't be dragged. Every card also has a menu with the same moves for keyboard and screen-reader users. The unused `leads.position` column was dropped: cards are ordered by score, not by hand. |
+| Site visits | One scheduled visit per lead (partial unique index). It can't be booked in the past, and an agent can't be double-booked unless the booking says `allow_overlap`. Rescheduling counts the moves and resets the reminders. A visit can be marked completed or no-show only once its time has come; cancelling needs a reason. |
+| Reminders | Celery beat runs `pipeline.visit_reminders` every 5 minutes. It locks due visits with `FOR UPDATE SKIP LOCKED`, sends the agent a notice 24 hours and 1 hour before, and stamps each so it's never sent twice. Notices go through a `Notifier` interface that only logs for now; Phase 9 plugs in in-app and email delivery. |
+| Activities | Calls (direction, outcome, duration), WhatsApp, meetings, emails, notes and tasks, attached to a lead (its contact is filled in) or to a contact alone. Tasks need a title, a due time and an owner; agents can only give tasks to themselves, managers within their team. The author or a manager can edit or delete an activity; a task's owner can only mark it done. |
+| Inquiries | Web-form inquiries became `inquiry` activities (inbound, read-only, with source and UTM in `meta`). The migration moved the `source_meta.inquiries` lists into activities and back on downgrade. A re-inquiry notifies the lead's owner. |
+| Timeline | `GET /leads/{id}/timeline` and `/contacts/{id}/timeline` merge activities, stage moves, visits and audit-log edits of the lead (owner, interest, budget, notes…) in one SQL `UNION ALL`, newest first and paginated. The contact timeline covers the leads the caller can see plus activities on the contact itself. |
+| Agenda | `/agenda` lists upcoming and overdue scheduled visits by day, and open tasks by due time. Managers can switch between their own and their team's. |
+

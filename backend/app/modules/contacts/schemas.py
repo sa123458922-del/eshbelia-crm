@@ -252,4 +252,6 @@ class MergeRequest(BaseModel):
 
 class MergeResult(BaseModel):
     contact: ContactOut
-    moved: dict[str, int] = Field(description="How many phones, leads and referrals moved")
+    moved: dict[str, int] = Field(
+        description="How many phones, leads, referrals and activities moved"
+    )

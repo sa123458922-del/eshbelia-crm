@@ -1,5 +1,8 @@
 import {
+  Ban,
   Building2,
+  CalendarClock,
+  Columns3,
   Contact2,
   Inbox,
   Webhook,
@@ -27,7 +30,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Pipeline, Contracts, Finance, Brokers, Reports.
+// Later phases add Contracts, Finance, Brokers, Reports.
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
@@ -36,7 +39,9 @@ export const NAVIGATION: NavSection[] = [
   {
     key: "sectionSales",
     items: [
+      { href: "/pipeline", key: "pipeline", icon: Columns3, permission: "leads:read" },
       { href: "/leads", key: "leads", icon: Inbox, permission: "leads:read" },
+      { href: "/agenda", key: "agenda", icon: CalendarClock, permission: "leads:read" },
       { href: "/contacts", key: "contacts", icon: Contact2, permission: "contacts:read" },
     ],
   },
@@ -53,6 +58,7 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { href: "/users", key: "users", icon: Users, permission: "users:read" },
       { href: "/teams", key: "teams", icon: UsersRound, permission: "teams:read" },
+      { href: "/lost-reasons", key: "lostReasons", icon: Ban, permission: "settings:manage" },
       { href: "/lead-capture", key: "leadCapture", icon: Webhook, permission: "integrations:manage" },
       { href: "/audit", key: "audit", icon: ScrollText, permission: "audit:read" },
     ],

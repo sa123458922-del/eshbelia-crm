@@ -22,6 +22,8 @@ import { PhoneMatches, isBlocking, usePhoneMatches, type ShareChoice } from "@/f
 import { useAddPhone, useContact, useContacts, useDeleteContact, useMergeContacts, useRemovePhone, useSharePhone, useUpdatePhone } from "@/features/leads/api";
 import { LeadDialog } from "@/features/leads/lead-dialog";
 import { Phone, StageBadge, TemperatureBadge, contactName, formatPhone, toWestern } from "@/features/leads/ui";
+import { ActivityComposer } from "@/features/pipeline/activity-composer";
+import { Timeline } from "@/features/pipeline/timeline";
 import { localName } from "@/features/shell/app-shell";
 import { Link, useRouter, type Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
@@ -353,6 +355,7 @@ function MergeDialog({ current, open, onOpenChange }: { current: ContactDetail; 
 export function ContactView({ contactId }: { contactId: string }) {
   const t = useTranslations("contacts");
   const leadsT = useTranslations("leads");
+  const pipelineT = useTranslations("pipeline");
   const common = useTranslations("common");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
@@ -448,6 +451,11 @@ export function ContactView({ contactId }: { contactId: string }) {
               <p className="whitespace-pre-line text-sm">{contact.notes}</p>
             </Card>
           ) : null}
+          <Card className="space-y-5 p-5">
+            <h2 className="font-semibold">{pipelineT("timeline.title")}</h2>
+            {can("activities:manage") ? <ActivityComposer contactId={contact.id} /> : null}
+            <Timeline owner="contact" id={contact.id} />
+          </Card>
         </div>
         <div className="space-y-4">
           <PhonesCard contact={contact} />

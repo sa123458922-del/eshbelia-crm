@@ -30,6 +30,7 @@ from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_ro
 from app.core.permissions import Permission
 from app.core.phone import InvalidPhone, normalize_phone
 from app.db.audit import record
+from app.modules.activities.models import Activity
 from app.modules.audit.models import AuditAction
 from app.modules.contacts.models import Contact, ContactMerge, ContactPhone, PhoneKind
 from app.modules.contacts.phones import (
@@ -663,6 +664,13 @@ class ContactService:
             .execution_options(synchronize_session="fetch")
         )
         moved["referrals"] = int(getattr(referrals, "rowcount", 0) or 0)
+        activities = await self.session.execute(
+            update(Activity)
+            .where(Activity.contact_id == source.id)
+            .values(contact_id=target.id)
+            .execution_options(synchronize_session="fetch")
+        )
+        moved["activities"] = int(getattr(activities, "rowcount", 0) or 0)
 
         source.merged_into_id = target.id
         soft_delete(source, principal.id)

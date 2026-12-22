@@ -1,5 +1,6 @@
 """Import every model so ``Base.metadata`` is complete (Alembic, tests, mappers)."""
 
+from app.modules.activities.models import Activity
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
 from app.modules.contacts.models import Contact, ContactMerge, ContactPhone, PhoneNumber
@@ -16,10 +17,12 @@ from app.modules.inventory.models import (
     Unit,
 )
 from app.modules.leads.models import Lead, TeamAssignmentCursor
+from app.modules.pipeline.models import LeadStageHistory, LostReason, SiteVisit
 from app.modules.settings.models import SystemSetting
 from app.modules.users.models import Team, User
 
 __all__ = [
+    "Activity",
     "ApiClient",
     "AuditLog",
     "Building",
@@ -29,6 +32,8 @@ __all__ = [
     "Floor",
     "LandOwner",
     "Lead",
+    "LeadStageHistory",
+    "LostReason",
     "PhoneNumber",
     "Plot",
     "PlotPartnership",
@@ -36,6 +41,7 @@ __all__ = [
     "PriceListItem",
     "Project",
     "RefreshToken",
+    "SiteVisit",
     "SystemSetting",
     "Team",
     "TeamAssignmentCursor",

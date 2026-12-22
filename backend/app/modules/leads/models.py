@@ -3,8 +3,9 @@
 A contact can have many leads over time; while a lead for a project is open, a new inquiry
 about the same project is a *re-inquiry* on it, not a new lead.
 
-Phase 4 adds stage history, lost reasons and the Kanban; Phase 5 links the unit being
-negotiated. ``stage`` already has every value so the enum never needs altering.
+Stage changes go through the pipeline service (``app.modules.pipeline``), which writes
+``lead_stage_history``; Phase 5 links the unit being negotiated. ``stage`` already has
+every value so the enum never needs altering.
 """
 
 from __future__ import annotations
@@ -100,6 +101,7 @@ class Lead(Entity, Base):
         CheckConstraint(
             "assigned_to_id IS NULL OR assigned_at IS NOT NULL", name="assigned_has_time"
         ),
+        CheckConstraint("stage <> 'lost' OR lost_reason_id IS NOT NULL", name="lost_has_reason"),
         Index("ix_leads_stage", "stage", postgresql_where=text("deleted_at IS NULL")),
         Index("ix_leads_created_at", "created_at"),
     )
@@ -135,9 +137,6 @@ class Lead(Entity, Base):
     stage_changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("now()")
     )
-    position: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=0, server_default=text("0")
-    )
     interest_project_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("projects.id"), index=True
     )
@@ -164,6 +163,12 @@ class Lead(Entity, Base):
     )
     expected_close_date: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
+    lost_reason_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("lost_reasons.id")
+    )
+    lost_notes: Mapped[str | None] = mapped_column(String(500))
+    # Last call / WhatsApp / meeting / email logged with the client (stale-lead signal).
+    last_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     inquiry_count: Mapped[int] = mapped_column(
         Integer, nullable=False, default=1, server_default=text("1")
     )
