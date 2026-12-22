@@ -1,14 +1,17 @@
 import {
   Ban,
+  BadgeCheck,
   Building2,
   CalendarClock,
   Columns3,
   Contact2,
+  FileSignature,
   Inbox,
   Webhook,
   LayoutDashboard,
   LayoutGrid,
   Landmark,
+  Receipt,
   ScrollText,
   Users,
   UsersRound,
@@ -19,7 +22,8 @@ import type { Permission } from "@/lib/api/types";
 
 export interface NavItem {
   href: string;
-  key: keyof IntlMessages["nav"];
+  /** Also the key of its home-page description, so every page gets one. */
+  key: keyof IntlMessages["nav"] & keyof IntlMessages["home"]["descriptions"];
   icon: LucideIcon;
   /** Hidden unless the user has this permission (the API enforces it regardless). */
   permission?: Permission;
@@ -30,7 +34,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Contracts, Finance, Brokers, Reports.
+// Later phases add Finance, Brokers, Reports.
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
@@ -43,6 +47,9 @@ export const NAVIGATION: NavSection[] = [
       { href: "/leads", key: "leads", icon: Inbox, permission: "leads:read" },
       { href: "/agenda", key: "agenda", icon: CalendarClock, permission: "leads:read" },
       { href: "/contacts", key: "contacts", icon: Contact2, permission: "contacts:read" },
+      { href: "/reservations", key: "reservations", icon: Receipt, permission: "leads:read" },
+      { href: "/contracts", key: "contracts", icon: FileSignature, permission: "contracts:read" },
+      { href: "/approvals", key: "approvals", icon: BadgeCheck, permission: "contracts:read" },
     ],
   },
   {

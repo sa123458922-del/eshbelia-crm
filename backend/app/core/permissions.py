@@ -66,6 +66,7 @@ class Permission(StrEnum):
     CONTRACTS_READ = "contracts:read"
     CONTRACTS_MANAGE = "contracts:manage"
     CONTRACTS_APPROVE_DISCOUNT = "contracts:approve_discount"
+    CONTRACTS_VOID = "contracts:void"  # cancel an unsigned draft
     # Finance (phase 6)
     PLANS_MANAGE = "plans:manage"
     PAYMENTS_READ = "payments:read"
@@ -126,6 +127,7 @@ _MANAGING = _SELLING | {
     P.CONTACTS_MERGE,
     P.CONTACTS_SHARE_PHONE,
     P.CONTRACTS_APPROVE_DISCOUNT,  # limited by discount_limits[role]
+    P.CONTRACTS_VOID,
     P.REPORTS_EXPORT,
 }
 

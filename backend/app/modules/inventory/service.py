@@ -34,6 +34,7 @@ from app.core.pagination import Page, PageParams, Sorter, make_page, paginate, p
 from app.db.audit import record
 from app.db.soft_delete import get_live
 from app.modules.audit.models import AuditAction
+from app.modules.documents.models import Document, DocumentKind
 from app.modules.inventory import layout
 from app.modules.inventory.models import (
     Building,
@@ -636,6 +637,16 @@ class PlotService:
             await self._check_total_share(
                 partnership.plot_id, data.owner_share_pct, exclude_id=partnership.id
             )
+        if "agreement_document_id" in fields and data.agreement_document_id is not None:
+            document = await get_live(self.session, Document, data.agreement_document_id)
+            if document is None or document.plot_id != partnership.plot_id:
+                raise NotFound("Document not found", code=ErrorCode.DOCUMENT_NOT_FOUND)
+            if document.kind is not DocumentKind.AGREEMENT:
+                raise ValidationFailed(
+                    "Choose the partnership agreement",
+                    code=ErrorCode.DOCUMENT_TYPE_INVALID,
+                    extra={"field": "agreement_document_id"},
+                )
         _apply(partnership, data, fields)
         await self.session.commit()
         return partnership
@@ -656,6 +667,7 @@ def _partnership_out(partnership: PlotPartnership, units: int) -> PartnershipOut
         land_owner=LandOwnerSummary.model_validate(partnership.land_owner),
         owner_share_pct=partnership.owner_share_pct,
         agreement_date=partnership.agreement_date,
+        agreement_document_id=partnership.agreement_document_id,
         notes=partnership.notes,
         owner_share_units=units,
         version=partnership.version,
@@ -822,18 +834,21 @@ class UnitService:
         self.session = session
         self.buildings = BuildingService(session)
 
-    async def get(self, unit_id: uuid.UUID, *, lock: bool = False) -> Unit:
+    async def get(self, unit_id: uuid.UUID, *, lock: bool = False, fresh: bool = False) -> Unit:
         stmt = select(Unit).where(Unit.id == unit_id).options(selectinload(Unit.land_owner))
         if lock:
             stmt = stmt.with_for_update(of=Unit)
+        if fresh:
+            # Re-read the row (its status may come from a trigger) without expiring the
+            # rest of the session.
+            stmt = stmt.execution_options(populate_existing=True)
         unit = (await self.session.execute(stmt)).scalar_one_or_none()
         if unit is None:
             raise NotFound("Unit not found", code=ErrorCode.UNIT_NOT_FOUND)
         return unit
 
     async def out(self, unit_id: uuid.UUID) -> UnitOut:
-        self.session.expire_all()
-        return UnitOut.model_validate(await self.get(unit_id))
+        return UnitOut.model_validate(await self.get(unit_id, fresh=True))
 
     def _base_list(self) -> Select[Any]:
         # (Unit, project code, name ar, name en, building code, level, label ar, label en)

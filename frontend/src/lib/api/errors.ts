@@ -14,7 +14,9 @@ export function useErrorText(): (error: unknown) => string {
   const messages = useMessages() as unknown as IntlMessages;
   return useCallback(
     (error: unknown) => {
-      const code = error instanceof ApiError ? error.code : "INTERNAL_ERROR";
+      let code = error instanceof ApiError ? error.code : "INTERNAL_ERROR";
+      // The same code covers "the unit is sold" and "someone is mid-click on it": tell them apart.
+      if (error instanceof ApiError && code === "UNIT_LOCKED" && error.problem.reason === "busy") code = "UNIT_BUSY";
       return code in messages.errors ? t(code as ErrorKey) : t("INTERNAL_ERROR");
     },
     [messages, t],

@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–4 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–5 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -91,6 +91,16 @@ The answer is `201 {"status": "created"}`, or `200` with `reinquiry` (added to t
 
 Details: [docs/PLAN.md §11](docs/PLAN.md#11-decisions-made-while-building-phase-4).
 
+## Holds, reservations and contracts
+
+- **Hold** a unit for a client for a short time (48 hours by default, per project), from the unit's drawer or the lead's Sale card. It frees itself when the time runs out.
+- **Reserve** with a deposit: the price is frozen and the reservation stays valid for the project's reservation period (14 days by default). Extend or cancel it from `/reservations`.
+- **Contract:** draft it from a reservation or directly, with co-buyers and their shares. A discount above the agent's limit waits in `/approvals` for a manager whose limit covers it; then the contract can be signed. Signing marks the unit contracted and the lead won.
+- **One unit, one sale:** the unit's status is kept in step with its holder by database triggers, and two people clicking the same unit at once can't both get it.
+- **Documents:** upload signed contracts, receipts and IDs (PDF or images, up to 20 MB) to contracts, reservations, contacts, units and plots.
+
+Details: [docs/PLAN.md §12](docs/PLAN.md#12-decisions-made-while-building-phase-5).
+
 ## Architecture
 
 ```mermaid
@@ -123,7 +133,7 @@ flowchart LR
 
 - **Backend** (`backend/`): FastAPI on Python 3.12, async SQLAlchemy 2 with the psycopg 3 driver, and Alembic. Code is organised as vertical modules under `app/modules/<module>/`, each with `router`, `service`, `repository`, `models` and `schemas`. Errors use RFC 7807 `application/problem+json` with a stable `code`. Logs are structured JSON with a request id.
 - **Frontend** (`frontend/`): Next.js 14 App Router, TypeScript, Tailwind and shadcn/ui, TanStack Query and next-intl. Every route is under `/[locale]` (`ar` by default, `en`). The browser talks only to `/api/*`, which the Next.js server forwards to the API.
-- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes. Hold auto-release, overdue installments and penalties are added in later phases.
+- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes and expires holds and reservations every minute. Overdue installments and penalties are added in Phase 6.
 
 ## Development
 

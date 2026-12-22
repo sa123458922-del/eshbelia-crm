@@ -28,6 +28,7 @@ from app.modules.users.models import Team, User
 from scripts._runner import run, script_session
 from scripts.seed_inventory import seed_inventory
 from scripts.seed_leads import seed_leads
+from scripts.seed_sales import seed_sales
 
 log = get_logger("seed")
 
@@ -126,6 +127,7 @@ async def main() -> int:
         admin_id = await session.scalar(select(User.id).where(User.email == f"admin@{SEED_DOMAIN}"))
         await seed_inventory(session, admin_id)
         await seed_leads(session)
+        await seed_sales(session)
     return 0
 
 

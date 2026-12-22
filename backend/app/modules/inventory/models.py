@@ -202,6 +202,10 @@ class PlotPartnership(Entity, Base):
     )
     owner_share_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
     agreement_date: Mapped[date | None] = mapped_column(Date)
+    # The signed partnership agreement (a document owned by the plot).
+    agreement_document_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.id", use_alter=True)
+    )
     notes: Mapped[str | None] = mapped_column(Text)
     version: Mapped[int] = version_column()
 

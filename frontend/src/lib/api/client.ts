@@ -57,6 +57,8 @@ const NO_RENEW_PATHS = ["/v1/auth/login", "/v1/auth/refresh", "/v1/auth/logout"]
 
 export interface ApiRequestInit extends Omit<RequestInit, "body"> {
   json?: unknown;
+  /** A multipart body (file uploads); the browser sets the boundary header. */
+  form?: FormData;
   /** Accept these non-2xx statuses as data instead of throwing (e.g. 503 from /health). */
   acceptStatuses?: number[];
   /** Query parameters; undefined, null and "" values are skipped; arrays repeat the key. */
@@ -84,15 +86,18 @@ async function readPayload(response: Response): Promise<unknown> {
   return response.json().catch(() => undefined);
 }
 
-export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
-  const { json, acceptStatuses = [], headers, query, ...rest } = init;
+/** Send with the access token; on an expired token refresh once and resend. */
+async function send(path: string, init: ApiRequestInit): Promise<Response> {
+  const { json, form, acceptStatuses: _accept, headers, query, ...rest } = init;
   const url = buildUrl(path, query);
-  const body = json === undefined ? undefined : JSON.stringify(json);
+  const body = form ?? (json === undefined ? undefined : JSON.stringify(json));
 
-  const send = async (): Promise<Response> => {
+  const once = async (): Promise<Response> => {
     const finalHeaders = new Headers(headers);
-    finalHeaders.set("Accept", "application/json, application/problem+json");
-    if (body !== undefined) finalHeaders.set("Content-Type", "application/json");
+    if (!finalHeaders.has("Accept")) {
+      finalHeaders.set("Accept", "application/json, application/problem+json");
+    }
+    if (json !== undefined && !form) finalHeaders.set("Content-Type", "application/json");
     const token = getAccessToken();
     if (token) finalHeaders.set("Authorization", `Bearer ${token}`);
     try {
@@ -107,30 +112,39 @@ export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Prom
     }
   };
 
-  let response = await send();
-  let payload = await readPayload(response);
+  const response = await once();
+  if (response.status !== 401 || NO_RENEW_PATHS.some((p) => path.startsWith(p))) {
+    return response;
+  }
+  const payload = await readPayload(response.clone());
+  if (isProblem(payload) && RENEWABLE.has(payload.code) && (await refreshSession())) {
+    return once();
+  }
+  return response;
+}
 
-  if (
-    response.status === 401 &&
-    isProblem(payload) &&
-    RENEWABLE.has(payload.code) &&
-    !NO_RENEW_PATHS.some((p) => path.startsWith(p)) &&
-    (await refreshSession())
-  ) {
-    response = await send();
-    payload = await readPayload(response);
-  }
-
-  if (response.ok || acceptStatuses.includes(response.status)) {
-    return payload as T;
-  }
-  if (isProblem(payload)) {
-    throw new ApiError(payload);
-  }
-  throw new ApiError({
+function toError(response: Response, payload: unknown): ApiError {
+  if (isProblem(payload)) return new ApiError(payload);
+  return new ApiError({
     type: "about:blank",
     title: response.statusText || "Request failed",
     status: response.status,
     code: response.status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST",
   });
+}
+
+export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
+  const response = await send(path, init);
+  const payload = await readPayload(response);
+  if (response.ok || (init.acceptStatuses ?? []).includes(response.status)) {
+    return payload as T;
+  }
+  throw toError(response, payload);
+}
+
+/** A file from the API (documents): the bytes, for an object URL or a download. */
+export async function apiBlob(path: string, init: ApiRequestInit = {}): Promise<Blob> {
+  const response = await send(path, { ...init, headers: { Accept: "*/*", ...init.headers } });
+  if (response.ok) return response.blob();
+  throw toError(response, await readPayload(response));
 }

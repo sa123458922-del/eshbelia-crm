@@ -183,6 +183,10 @@ class PipelineService:
         )
         if reason is not None:
             await self._cancel_visits(lead, reason.name_ar)
+            # A lost client doesn't keep a unit on hold for others to wait on.
+            from app.modules.sales.service import SalesService  # noqa: PLC0415 - import cycle
+
+            await SalesService(self.session).release_lead_holds(lead, reason.name_ar)
         await self.session.flush()
         return lead
 

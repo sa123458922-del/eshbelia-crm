@@ -11,6 +11,7 @@ from app.modules.activities.router import activities_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.contacts.router import router as contacts_router
+from app.modules.documents.router import documents_router
 from app.modules.inventory.router import (
     land_owners_router,
     price_lists_router,
@@ -19,6 +20,14 @@ from app.modules.inventory.router import (
 )
 from app.modules.leads.router import api_clients_router, leads_router, public_router
 from app.modules.pipeline.router import pipeline_router, visits_router
+from app.modules.sales.router import (
+    approvals_router,
+    contracts_router,
+    holds_router,
+    reservations_router,
+    sales_links_router,
+)
+from app.modules.settings.router import project_settings_router
 from app.modules.settings.router import router as settings_router
 from app.modules.users.router import teams_router, users_router
 
@@ -65,5 +74,12 @@ for module_router in (
     pipeline_router,
     visits_router,
     activities_router,
+    holds_router,
+    reservations_router,
+    contracts_router,
+    approvals_router,
+    sales_links_router,
+    documents_router,
+    project_settings_router,
 ):
     api_router.include_router(module_router)

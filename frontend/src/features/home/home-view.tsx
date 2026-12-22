@@ -11,8 +11,6 @@ import { NAVIGATION } from "@/features/shell/navigation";
 import { SystemStatus } from "@/features/system/system-status";
 import { Link } from "@/i18n/routing";
 
-type ShortcutKey = keyof IntlMessages["home"]["descriptions"];
-
 export function HomeView() {
   const t = useTranslations("home");
   const nav = useTranslations("nav");
@@ -59,7 +57,7 @@ export function HomeView() {
                       <Arrow className="size-4 text-muted-foreground" aria-hidden />
                     </div>
                     <CardTitle className="text-base">{nav(key)}</CardTitle>
-                    <CardDescription>{t(`descriptions.${key as ShortcutKey}`)}</CardDescription>
+                    <CardDescription>{t(`descriptions.${key}`)}</CardDescription>
                   </CardHeader>
                 </Card>
               </Link>

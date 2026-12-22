@@ -2,7 +2,7 @@
 
 Scheduled jobs:
   - site-visit reminders                 every 5 minutes (phase 4)
-  - release expired unit holds           every minute (phase 5)
+  - release expired holds/reservations   every minute (phase 5)
   - mark overdue installments/penalties  daily 01:00 Cairo (phase 6)
   - installment reminders                daily (phase 6)
 """
@@ -21,7 +21,11 @@ celery_app = Celery(
     "eshbelia",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=["app.workers.tasks.system", "app.workers.tasks.reminders"],
+    include=[
+        "app.workers.tasks.system",
+        "app.workers.tasks.reminders",
+        "app.workers.tasks.sales",
+    ],
 )
 
 celery_app.conf.update(
@@ -47,6 +51,11 @@ celery_app.conf.update(
             "schedule": 300.0,
             # A run that waited longer than its interval is useless: the next one covers it.
             "options": {"expires": 280},
+        },
+        "expire-holds-and-reservations": {
+            "task": "sales.expire_holds_and_reservations",
+            "schedule": 60.0,
+            "options": {"expires": 55},
         },
     },
 )

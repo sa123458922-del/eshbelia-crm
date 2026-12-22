@@ -131,6 +131,25 @@ class ErrorCode(StrEnum):
     ACTIVITY_NOT_FOUND = "ACTIVITY_NOT_FOUND"
     ACTIVITY_READ_ONLY = "ACTIVITY_READ_ONLY"
     ACTIVITY_IN_FUTURE = "ACTIVITY_IN_FUTURE"
+    # Holds, reservations, contracts, documents (phase 5)
+    UNIT_NOT_PRICED = "UNIT_NOT_PRICED"
+    LEAD_HAS_SALE = "LEAD_HAS_SALE"
+    HOLD_NOT_FOUND = "HOLD_NOT_FOUND"
+    HOLD_NOT_ACTIVE = "HOLD_NOT_ACTIVE"
+    RESERVATION_NOT_FOUND = "RESERVATION_NOT_FOUND"
+    RESERVATION_NOT_ACTIVE = "RESERVATION_NOT_ACTIVE"
+    CONTRACT_NOT_FOUND = "CONTRACT_NOT_FOUND"
+    CONTRACT_NOT_DRAFT = "CONTRACT_NOT_DRAFT"
+    DISCOUNT_NOT_APPROVED = "DISCOUNT_NOT_APPROVED"
+    PARTY_SHARES_INVALID = "PARTY_SHARES_INVALID"
+    APPROVAL_NOT_FOUND = "APPROVAL_NOT_FOUND"
+    APPROVAL_NOT_PENDING = "APPROVAL_NOT_PENDING"
+    APPROVAL_OWN_REQUEST = "APPROVAL_OWN_REQUEST"
+    APPROVAL_OVER_LIMIT = "APPROVAL_OVER_LIMIT"
+    DOCUMENT_NOT_FOUND = "DOCUMENT_NOT_FOUND"
+    DOCUMENT_TOO_LARGE = "DOCUMENT_TOO_LARGE"
+    DOCUMENT_TYPE_INVALID = "DOCUMENT_TYPE_INVALID"
+    DOCUMENT_IN_USE = "DOCUMENT_IN_USE"
 
 
 class FieldError(BaseModel):
@@ -338,6 +357,15 @@ async def _integrity_error_handler(request: Request, exc: Exception) -> JSONResp
     assert isinstance(exc, IntegrityError)
     constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
     log.warning("integrity_error", constraint=constraint)
+    if constraint in UNIT_TAKEN_CONSTRAINTS:
+        # Two sales raced for one unit past the row lock (it can't, but the DB has the last word).
+        return problem_response(
+            request,
+            status=HTTPStatus.CONFLICT,
+            code=ErrorCode.UNIT_NOT_AVAILABLE,
+            title="Conflict",
+            detail="This unit was just taken by another sale.",
+        )
     return problem_response(
         request,
         status=HTTPStatus.CONFLICT,
@@ -346,6 +374,16 @@ async def _integrity_error_handler(request: Request, exc: Exception) -> JSONResp
         detail="The change conflicts with existing data.",
         extra={"constraint": constraint} if constraint else None,
     )
+
+
+UNIT_TAKEN_CONSTRAINTS = frozenset(
+    {
+        "pk_unit_occupancy",
+        "uq_unit_holds_active_unit",
+        "uq_reservations_active_unit",
+        "uq_contracts_live_unit",
+    }
+)
 
 
 async def _unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:

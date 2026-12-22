@@ -193,6 +193,7 @@ class PartnershipOut(ORMModel):
     land_owner: LandOwnerSummary
     owner_share_pct: Decimal
     agreement_date: date | None
+    agreement_document_id: uuid.UUID | None = None
     notes: str | None
     owner_share_units: int = 0
     version: int
@@ -208,6 +209,9 @@ class PartnershipCreate(BaseModel):
 class PartnershipUpdate(Versioned):
     owner_share_pct: Annotated[Decimal, Field(gt=0, le=100, decimal_places=2)] | None = None
     agreement_date: date | None = None
+    agreement_document_id: uuid.UUID | None = Field(
+        None, description="A document of kind `agreement` uploaded for the plot"
+    )
     notes: Notes | None = None
 
 

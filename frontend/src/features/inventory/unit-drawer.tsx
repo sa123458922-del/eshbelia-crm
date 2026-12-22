@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCan } from "@/features/auth/use-session";
 import { useDeleteUnit, useLandOwners, useOwnerShare, useUnit, useUpdateUnit } from "@/features/inventory/api";
 import { STATUS_STYLE, formatArea } from "@/features/inventory/status";
+import { UnitSaleSection } from "@/features/sales/occupancy";
 import { displayName } from "@/features/shell/app-shell";
 import type { Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
@@ -161,6 +162,8 @@ export function UnitDrawer({
                   ) : null}
                 </dl>
                 {unit.notes ? <p className="whitespace-pre-line rounded-md bg-muted/40 p-3 text-sm">{unit.notes}</p> : null}
+
+                <UnitSaleSection unit={unit} onNavigate={onClose} />
 
                 {!editable ? (
                   <p className="text-sm text-muted-foreground">{t("unit.lockedHint")}</p>

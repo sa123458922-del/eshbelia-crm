@@ -416,11 +416,11 @@ erDiagram
         uuid cancellation_id FK
         uuid transfer_id FK
         jsonb payload
-        enum required_role
-        numeric required_discount_pct
+        numeric required_discount_pct "the approver's limit must reach it"
         enum status "pending|approved|rejected|withdrawn"
         uuid requested_by_id FK
         timestamptz requested_at
+        string request_notes
         uuid decided_by_id FK
         timestamptz decided_at
         string decision_notes
@@ -471,6 +471,8 @@ erDiagram
         uuid contract_id FK
         uuid reservation_id FK
         uuid unit_id FK
+        uuid plot_id FK "exactly one owner (CHECK num_nonnulls = 1)"
+        string title
     }
     unit_holds ||--o| reservations : "converts to"
     reservations ||--o| contracts : "converts to"
@@ -1024,3 +1026,21 @@ eshbelia-crm/
 | Timeline | `GET /leads/{id}/timeline` and `/contacts/{id}/timeline` merge activities, stage moves, visits and audit-log edits of the lead (owner, interest, budget, notes…) in one SQL `UNION ALL`, newest first and paginated. The contact timeline covers the leads the caller can see plus activities on the contact itself. |
 | Agenda | `/agenda` lists upcoming and overdue scheduled visits by day, and open tasks by due time. Managers can switch between their own and their team's. |
 
+## 12. Decisions made while building Phase 5
+
+| Topic | Decision |
+|---|---|
+| Unit status | `unit_occupancy` (one row per occupied unit) is the only writer of `units.status` for sale stages: trigger `trg_occupancy_sync_unit` copies its stage, and `units_expected_status()` rejects any direct `UPDATE units SET status` that disagrees (`unit_status_inconsistent`). An owner-share unit can't be occupied (`unit_owner_share`). Hold, reservation and contract rows and the occupancy row change in one transaction. |
+| Locking | Lock order is lead → unit → hold / reservation / contract. Request handlers take the unit with `FOR UPDATE NOWAIT`, so a second click on a busy unit gets `409 UNIT_LOCKED` (reason `busy`) at once instead of queueing; the expiry job uses `SKIP LOCKED` and never waits. Partial unique indexes (one active hold, one active reservation, one live contract per unit) back the locks up and map to `409 UNIT_NOT_AVAILABLE`. A test fires 8 parallel requests at one unit and expects exactly one success. |
+| One sale per lead | A lead holds, reserves or contracts one unit at a time (`LEAD_HAS_SALE`); a buyer who wants two units gets two leads. Marking a lead lost releases its hold. Holding or reserving needs a priced unit (`UNIT_NOT_PRICED`). |
+| Holds | Length comes from `hold_duration_minutes` (48 hours by default), overridable per project. Reserving the same lead's held unit converts the hold; another lead can't reserve it. |
+| Reservations | Freeze the unit's current price and price list. The deposit can't exceed the price; receipt numbers are unique among live reservations (`CODE_TAKEN`). Validity comes from `reservation_validity_days` (per project). Extending is an edit of `expires_at`; cancelling needs a reason and moves the lead back to negotiation. The deposit becomes a payment record in Phase 6 (`deposit_payment_id` stays empty until then). |
+| Expiry job | Celery beat runs `sales.expire_holds_and_reservations` every minute: batches of 200, `SKIP LOCKED`, one commit. Expired reservations move the lead back to negotiation. |
+| Numbers | `ESH-R-YYYY-000001` and `ESH-C-YYYY-000001` come from an atomic upsert on `number_sequences (kind, year)` in the same transaction, so they are gapless; the year is the Cairo year. |
+| Lead stages | Set only by sales events (change 5): reservation → reservation, contract drafted → contract, signed → won (and `leads.won_at`), reservation cancelled or expired → negotiation. Voiding a draft puts the lead back on reservation if its reservation is still valid, otherwise negotiation. |
+| Contracts | From an active reservation (its frozen price), or directly for a lead and a free or self-held unit. Buyers are `contract_parties` with shares adding to 100% that must include the lead's contact (`PARTY_SHARES_INVALID`). Only draft and pending-approval contracts can be edited or voided; signing needs a draft, can't be in the future, and may attach the signed scan (a `contract_pdf` document of the same contract). Voiding an unsigned draft is `contracts:void`, a new permission for managers and above; cancelling a signed contract is Phase 8. |
+| Discount approval | The discount % is `discount * 100 / list price`, rounded half-up to 4 places (same as the generated column). Above the editor's `discount_limits` entry the contract becomes `pending_approval` with an `approval_requests` row. An approver needs a limit at least as high and can't approve their own request (`APPROVAL_OVER_LIMIT`, `APPROVAL_OWN_REQUEST`). `contracts.discount_approval_id` points at the decided request; a rejection blocks signing until the discount changes, and changing the discount withdraws pending requests. A signer whose own limit covers the discount needs no request. |
+| Documents | One owner per file (contract, reservation, contact, unit or plot), checked by a CHECK. Files are sniffed by their first bytes (PDF, JPEG, PNG, WebP), never trusted by name or header, capped at 20 MB, and stored as `YYYY/MM/uuid.ext` behind a `Storage` interface (local disk now). Access follows the owner record's permissions; downloads are sent with `nosniff` and a sandbox CSP. A document used as a contract's signed copy or a partnership agreement can't be deleted (`DOCUMENT_IN_USE`). `plot_partnerships.agreement_document_id` links the signed partnership agreement. |
+| Project settings | Per-project overrides live in `project_settings (project_id, key)`, for keys marked overridable; `GET/PUT /projects/{id}/settings`. |
+| ERD changes | `approval_requests.required_role` was dropped: the decision rests on `required_discount_pct` against each approver's limit. `approval_requests.request_notes`, `documents.plot_id` and `documents.title` were added. `handover_document_id` arrives with handover in Phase 8. |
+| UI | Lead page: a Sale card to hold, reserve or draft a contract, showing the hold or reservation and its expiry. Unit drawer: who has the unit, and hold or reserve buttons for an available one. New pages: Reservations (edit, extend, cancel, draft contract), Contracts and contract detail (price breakdown, buyers, approvals, documents, sign, void) and Approvals. |

@@ -167,6 +167,11 @@ class Lead(Entity, Base):
         UUID(as_uuid=True), ForeignKey("lost_reasons.id")
     )
     lost_notes: Mapped[str | None] = mapped_column(String(500))
+    # The unit being reserved or bought, set by the sales services (Phase 5).
+    unit_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("units.id"), index=True
+    )
+    won_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Last call / WhatsApp / meeting / email logged with the client (stale-lead signal).
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     inquiry_count: Mapped[int] = mapped_column(

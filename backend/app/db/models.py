@@ -4,6 +4,7 @@ from app.modules.activities.models import Activity
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
 from app.modules.contacts.models import Contact, ContactMerge, ContactPhone, PhoneNumber
+from app.modules.documents.models import Document
 from app.modules.integrations.models import ApiClient
 from app.modules.inventory.models import (
     Building,
@@ -18,33 +19,51 @@ from app.modules.inventory.models import (
 )
 from app.modules.leads.models import Lead, TeamAssignmentCursor
 from app.modules.pipeline.models import LeadStageHistory, LostReason, SiteVisit
-from app.modules.settings.models import SystemSetting
+from app.modules.sales.models import (
+    ApprovalRequest,
+    Contract,
+    ContractParty,
+    NumberSequence,
+    Reservation,
+    UnitHold,
+    UnitOccupancy,
+)
+from app.modules.settings.models import ProjectSetting, SystemSetting
 from app.modules.users.models import Team, User
 
 __all__ = [
     "Activity",
     "ApiClient",
+    "ApprovalRequest",
     "AuditLog",
     "Building",
     "Contact",
     "ContactMerge",
     "ContactPhone",
+    "Contract",
+    "ContractParty",
+    "Document",
     "Floor",
     "LandOwner",
     "Lead",
     "LeadStageHistory",
     "LostReason",
+    "NumberSequence",
     "PhoneNumber",
     "Plot",
     "PlotPartnership",
     "PriceList",
     "PriceListItem",
     "Project",
+    "ProjectSetting",
     "RefreshToken",
+    "Reservation",
     "SiteVisit",
     "SystemSetting",
     "Team",
     "TeamAssignmentCursor",
     "Unit",
+    "UnitHold",
+    "UnitOccupancy",
     "User",
 ]

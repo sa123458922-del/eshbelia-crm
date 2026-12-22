@@ -198,6 +198,59 @@ export const BUILDING_STATUSES = [
   "delivered",
 ] as const satisfies readonly BuildingStatus[];
 
+// Holds, reservations, contracts, approvals, documents (Phase 5)
+export type HoldOut = Schemas["HoldOut"];
+export type HoldCreate = Schemas["HoldCreate"];
+export type HoldStatus = HoldOut["status"];
+export type ReservationOut = Schemas["ReservationOut"];
+export type ReservationCreate = Schemas["ReservationCreate"];
+export type ReservationUpdate = Schemas["ReservationUpdate"];
+export type ReservationStatus = ReservationOut["status"];
+export type ContractOut = Schemas["ContractOut"];
+export type ContractDetail = Schemas["ContractDetail"];
+export type ContractCreate = Schemas["ContractCreate"];
+export type ContractUpdate = Schemas["ContractUpdate"];
+export type ContractStatus = ContractOut["status"];
+export type PartyOut = Schemas["PartyOut"];
+export type PartyIn = Schemas["PartyIn"];
+export type ApprovalOut = Schemas["ApprovalOut"];
+export type ApprovalBrief = Schemas["ApprovalBrief"];
+export type ApprovalStatus = ApprovalOut["status"];
+export type LeadSales = Schemas["LeadSales"];
+export type OccupancyOut = Schemas["OccupancyOut"];
+export type DocumentOut = Schemas["DocumentOut"];
+export type DocumentKind = DocumentOut["kind"];
+
+export const RESERVATION_STATUSES = [
+  "active",
+  "converted",
+  "cancelled",
+  "expired",
+] as const satisfies readonly ReservationStatus[];
+export const CONTRACT_STATUSES = [
+  "draft",
+  "pending_approval",
+  "signed",
+  "cancellation_pending",
+  "cancelled",
+] as const satisfies readonly ContractStatus[];
+export const APPROVAL_STATUSES = [
+  "pending",
+  "approved",
+  "rejected",
+  "withdrawn",
+] as const satisfies readonly ApprovalStatus[];
+export const DOCUMENT_KINDS = [
+  "contract_pdf",
+  "receipt",
+  "national_id",
+  "agreement",
+  "transfer",
+  "cancellation",
+  "handover",
+  "other",
+] as const satisfies readonly DocumentKind[];
+
 export type Role = UserOut["role"];
 export type Locale = UserOut["locale"];
 
@@ -248,4 +301,10 @@ export type Permission =
   | "leads:assign"
   | "integrations:manage"
   | "activities:manage"
+  | "holds:create"
+  | "reservations:manage"
+  | "contracts:read"
+  | "contracts:manage"
+  | "contracts:approve_discount"
+  | "contracts:void"
   | (string & {});

@@ -24,6 +24,7 @@ import { ActivityComposer } from "@/features/pipeline/activity-composer";
 import { Timeline } from "@/features/pipeline/timeline";
 import { StageControl } from "@/features/pipeline/ui";
 import { VisitCard } from "@/features/pipeline/visits";
+import { SaleCard } from "@/features/sales/sale-card";
 import { displayName, localName } from "@/features/shell/app-shell";
 import { Link, type Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
@@ -342,6 +343,8 @@ export function LeadView({ leadId }: { leadId: string }) {
               ))}
             </dl>
           </Section>
+
+          <SaleCard lead={lead} name={name} />
 
           <VisitCard lead={lead} />
 

@@ -27,6 +27,7 @@ blob-report/
 
 # Runtime data
 backend/storage/
+/storage/
 *.log
 
 # Editors / OS

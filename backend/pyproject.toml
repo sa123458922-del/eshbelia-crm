@@ -21,6 +21,7 @@ dependencies = [
     "email-validator>=2.2",
     "phonenumbers>=8.13",
     "cryptography>=44",
+    "python-multipart>=0.0.20",
 ]
 
 [dependency-groups]
