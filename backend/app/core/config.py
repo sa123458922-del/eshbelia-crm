@@ -10,7 +10,13 @@ from urllib.parse import quote_plus
 from pydantic import Field, SecretStr, computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-_WEAK_SECRETS = {"", "change-me", "change-me-to-a-long-random-string", "secret"}
+_WEAK_SECRETS = {
+    "",
+    "change-me",
+    "change-me-to-a-long-random-string",
+    "dev-only-insecure-secret-key-change-me",
+    "secret",
+}
 
 
 class Environment(StrEnum):
@@ -40,7 +46,8 @@ class Settings(BaseSettings):
     api_reload: bool = False
 
     # Security
-    secret_key: SecretStr = SecretStr("change-me")
+    # Development default only: production refuses to start with it (see below).
+    secret_key: SecretStr = SecretStr("dev-only-insecure-secret-key-change-me")
     access_token_ttl_minutes: int = Field(default=15, ge=1, le=240)
     refresh_token_ttl_days: int = Field(default=14, ge=1, le=90)
     cors_origins: Annotated[list[str], NoDecode] = Field(

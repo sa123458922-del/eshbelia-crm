@@ -66,7 +66,7 @@ class RequestContextMiddleware:
                     "http_request",
                     method=scope.get("method"),
                     path=path,
-                    status=status_code,
+                    status=int(status_code),
                     duration_ms=duration_ms,
                     client=(scope.get("client") or ("-",))[0],
                 )

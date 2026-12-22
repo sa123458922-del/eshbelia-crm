@@ -2,7 +2,12 @@
  * Thin fetch wrapper for the backend. Requests go to the same-origin proxy (/api/...), so
  * cookies stay first-party and the browser never needs the API's internal address.
  * Errors are RFC 7807 problem+json; `ApiError.code` is translated in the UI (errors.<CODE>).
+ *
+ * Authenticated calls carry the in-memory access token. When it has expired, the request
+ * refreshes the session once and retries, so callers never see TOKEN_EXPIRED.
  */
+
+import { getAccessToken, refreshSession } from "@/lib/auth/session";
 
 export interface FieldError {
   field: string;
@@ -46,36 +51,68 @@ function isProblem(value: unknown): value is Problem {
   );
 }
 
+/** 401 codes that a fresh access token can cure (unlike, say, ACCOUNT_DISABLED). */
+const RENEWABLE = new Set(["TOKEN_EXPIRED", "TOKEN_INVALID", "UNAUTHENTICATED"]);
+const NO_RENEW_PATHS = ["/v1/auth/login", "/v1/auth/refresh", "/v1/auth/logout"];
+
 export interface ApiRequestInit extends Omit<RequestInit, "body"> {
   json?: unknown;
   /** Accept these non-2xx statuses as data instead of throwing (e.g. 503 from /health). */
   acceptStatuses?: number[];
+  /** Query parameters; undefined, null and "" values are skipped. */
+  query?: Record<string, string | number | boolean | null | undefined>;
+}
+
+function buildUrl(path: string, query: ApiRequestInit["query"]): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return `/api${path}${qs ? `?${qs}` : ""}`;
+}
+
+async function readPayload(response: Response): Promise<unknown> {
+  if (response.status === 204) return undefined;
+  return response.json().catch(() => undefined);
 }
 
 export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
-  const { json, acceptStatuses = [], headers, ...rest } = init;
-  const finalHeaders = new Headers(headers);
-  finalHeaders.set("Accept", "application/json, application/problem+json");
-  let body: BodyInit | undefined;
-  if (json !== undefined) {
-    finalHeaders.set("Content-Type", "application/json");
-    body = JSON.stringify(json);
-  }
+  const { json, acceptStatuses = [], headers, query, ...rest } = init;
+  const url = buildUrl(path, query);
+  const body = json === undefined ? undefined : JSON.stringify(json);
 
-  let response: Response;
-  try {
-    response = await fetch(`/api${path}`, { ...rest, headers: finalHeaders, body });
-  } catch {
-    throw new ApiError({
-      type: "about:blank",
-      title: "Network error",
-      status: 0,
-      code: "NETWORK_ERROR",
-    });
-  }
+  const send = async (): Promise<Response> => {
+    const finalHeaders = new Headers(headers);
+    finalHeaders.set("Accept", "application/json, application/problem+json");
+    if (body !== undefined) finalHeaders.set("Content-Type", "application/json");
+    const token = getAccessToken();
+    if (token) finalHeaders.set("Authorization", `Bearer ${token}`);
+    try {
+      return await fetch(url, { ...rest, headers: finalHeaders, body, credentials: "same-origin" });
+    } catch {
+      throw new ApiError({
+        type: "about:blank",
+        title: "Network error",
+        status: 0,
+        code: "NETWORK_ERROR",
+      });
+    }
+  };
 
-  const payload: unknown =
-    response.status === 204 ? undefined : await response.json().catch(() => undefined);
+  let response = await send();
+  let payload = await readPayload(response);
+
+  if (
+    response.status === 401 &&
+    isProblem(payload) &&
+    RENEWABLE.has(payload.code) &&
+    !NO_RENEW_PATHS.some((p) => path.startsWith(p)) &&
+    (await refreshSession())
+  ) {
+    response = await send();
+    payload = await readPayload(response);
+  }
 
   if (response.ok || acceptStatuses.includes(response.status)) {
     return payload as T;

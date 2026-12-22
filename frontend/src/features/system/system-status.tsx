@@ -11,7 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/i18n/routing";
 import { apiFetch } from "@/lib/api/client";
-import type { CheckStatus, HealthReport, MetaInfo } from "@/lib/api/types";
+import type { HealthReport, MetaInfo } from "@/lib/api/types";
+
+type CheckStatus = HealthReport["checks"][string]["status"];
 import { formatDateTime, formatNumber } from "@/lib/format";
 
 const REFRESH_MS = 15_000;

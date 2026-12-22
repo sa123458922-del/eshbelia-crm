@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app.core.config import get_settings
+from app.core.rate_limit import global_rate_limit
+from app.modules.audit.router import router as audit_router
+from app.modules.auth.router import router as auth_router
+from app.modules.settings.router import router as settings_router
+from app.modules.users.router import teams_router, users_router
 
 
 class MetaInfo(BaseModel):
@@ -17,7 +22,7 @@ class MetaInfo(BaseModel):
     timezone: str
 
 
-api_router = APIRouter(prefix="/api/v1")
+api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(global_rate_limit)])
 
 
 @api_router.get("/meta", response_model=MetaInfo, tags=["meta"], summary="Public app metadata")
@@ -31,3 +36,7 @@ async def meta() -> MetaInfo:
         currency=settings.app_currency,
         timezone=settings.app_timezone,
     )
+
+
+for module_router in (auth_router, users_router, teams_router, settings_router, audit_router):
+    api_router.include_router(module_router)

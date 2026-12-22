@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import get_settings
+from app.db import audit, soft_delete  # noqa: F401  - register ORM event listeners
 
 
 @lru_cache

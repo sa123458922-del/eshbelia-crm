@@ -27,6 +27,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.context import get_request_id
@@ -50,6 +52,32 @@ class ErrorCode(StrEnum):
     RATE_LIMITED = "RATE_LIMITED"
     SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE"
     INTERNAL_ERROR = "INTERNAL_ERROR"
+    INVALID_SORT = "INVALID_SORT"
+    VERSION_CONFLICT = "VERSION_CONFLICT"
+
+    # Auth
+    INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
+    ACCOUNT_DISABLED = "ACCOUNT_DISABLED"
+    TOKEN_INVALID = "TOKEN_INVALID"
+    TOKEN_EXPIRED = "TOKEN_EXPIRED"
+    REFRESH_INVALID = "REFRESH_INVALID"
+    REFRESH_REUSED = "REFRESH_REUSED"
+    CSRF_HEADER_MISSING = "CSRF_HEADER_MISSING"
+    PASSWORD_TOO_WEAK = "PASSWORD_TOO_WEAK"
+    PASSWORD_INCORRECT = "PASSWORD_INCORRECT"
+    PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED"
+
+    # Users / teams / settings
+    USER_NOT_FOUND = "USER_NOT_FOUND"
+    EMAIL_TAKEN = "EMAIL_TAKEN"
+    PHONE_INVALID = "PHONE_INVALID"
+    LAST_ADMIN = "LAST_ADMIN"
+    CANNOT_MODIFY_SELF = "CANNOT_MODIFY_SELF"
+    TEAM_NOT_FOUND = "TEAM_NOT_FOUND"
+    TEAM_HAS_MEMBERS = "TEAM_HAS_MEMBERS"
+    TEAM_LEADER_ROLE_INVALID = "TEAM_LEADER_ROLE_INVALID"
+    SETTING_UNKNOWN = "SETTING_UNKNOWN"
+    SETTING_INVALID = "SETTING_INVALID"
 
 
 class FieldError(BaseModel):
@@ -241,6 +269,32 @@ async def _http_exception_handler(request: Request, exc: Exception) -> JSONRespo
     )
 
 
+async def _stale_data_handler(request: Request, exc: Exception) -> JSONResponse:
+    return problem_response(
+        request,
+        status=HTTPStatus.CONFLICT,
+        code=ErrorCode.VERSION_CONFLICT,
+        title="Conflict",
+        detail="This record was changed by someone else. Reload and try again.",
+    )
+
+
+async def _integrity_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    # Services check business rules first; this catches races that only the DB can see
+    # (two requests inserting the same unique value at once).
+    assert isinstance(exc, IntegrityError)
+    constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+    log.warning("integrity_error", constraint=constraint)
+    return problem_response(
+        request,
+        status=HTTPStatus.CONFLICT,
+        code=ErrorCode.CONFLICT,
+        title="Conflict",
+        detail="The change conflicts with existing data.",
+        extra={"constraint": constraint} if constraint else None,
+    )
+
+
 async def _unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     log.exception("unhandled_exception", path=request.url.path, exc_type=type(exc).__name__)
     return problem_response(
@@ -256,4 +310,6 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _app_error_handler)
     app.add_exception_handler(RequestValidationError, _validation_error_handler)
     app.add_exception_handler(StarletteHTTPException, _http_exception_handler)
+    app.add_exception_handler(StaleDataError, _stale_data_handler)
+    app.add_exception_handler(IntegrityError, _integrity_error_handler)
     app.add_exception_handler(Exception, _unhandled_exception_handler)

@@ -13,6 +13,8 @@ services:
       - "6379:6379"
 
   api:
+    ports:
+      - "${API_PORT:-8000}:8000"
     environment:
       API_RELOAD: "true"
       WATCHFILES_FORCE_POLLING: "true"

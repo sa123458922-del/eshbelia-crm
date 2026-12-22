@@ -1,6 +1,7 @@
 # Eshbelia Real Estate CRM: Schema & Structure Proposal
 
 Status: **approved (v2, 2026-12-22)**, with the seven changes listed in §7 folded into the sections below.
+Progress: Phase 0 (scaffold) and Phase 1 (platform core) are done. §8 records what Phase 1 settled that this plan left open.
 
 ---
 
@@ -8,7 +9,8 @@ Status: **approved (v2, 2026-12-22)**, with the seven changes listed in §7 fold
 
 | Concern | Decision |
 |---|---|
-| Primary keys | `uuid` (`gen_random_uuid()`). Avoids guessable IDs in the broker portal and public lead API. `audit_logs` uses `bigint identity` for write speed. |
+| Primary keys | `uuid` (`gen_random_uuid()`, built into PostgreSQL 13+, so no `pgcrypto`). Avoids guessable IDs in the broker portal and public lead API. `audit_logs` uses `bigint identity` for write speed. |
+| Extensions | Only `pg_trgm` (fuzzy search) and `btree_gist` (exclusion constraints). No `citext`: emails are stored lower-case, enforced by a `CHECK`, with a partial unique index. |
 | Common columns (`AuditMixin`) | `created_at`, `updated_at` (timestamptz, stored UTC, shown in Africa/Cairo), `created_by_id`, `updated_by_id` (FK users), `deleted_at`, `deleted_by_id` (soft delete), `version int` (optimistic locking). |
 | Soft delete | Default query filter hides `deleted_at IS NOT NULL`. Every business unique constraint is a **partial unique index** `WHERE deleted_at IS NULL`. |
 | Money | `numeric(14,2)`, currency fixed to EGP (stored in `system_settings`, not per row). |
@@ -30,7 +32,7 @@ The model has about 40 tables, so it is split into six domain diagrams. Lines th
 erDiagram
     users {
         uuid id PK
-        citext email UK
+        string email UK "lower-case, CHECK enforced"
         string phone_e164
         string full_name_ar
         string full_name_en
@@ -761,7 +763,7 @@ erDiagram
         timestamptz occurred_at
         uuid actor_user_id FK
         enum actor_role
-        enum action "create|update|soft_delete|restore|state_change|login|export"
+        enum action "create|update|soft_delete|restore|delete|state_change|login|login_failed|logout|export"
         string entity_type
         uuid entity_id
         jsonb before
@@ -782,7 +784,7 @@ erDiagram
 - **Activities** use explicit nullable FKs (`contact_id`, `lead_id`, `unit_id`) with `CHECK (num_nonnulls(contact_id, lead_id, unit_id) >= 1)` instead of a polymorphic `entity_type`/`entity_id`, which keeps referential integrity.
 - **Timeline** per client or unit is a service-level UNION of activities, stage history, site visits, holds, reservations, contracts, payments and audit entries, sorted by time and paginated. No duplicate storage.
 - **Broker portal:** a broker user's queries are always filtered by `leads.broker_agent_id → broker_company_id`. Broker lead protection: if a broker submits a phone that already belongs to an open lead, the submission is rejected with a neutral message that does not leak the existing owner. The protection window defaults to 90 days, configurable.
-- **Audit** is written automatically from a SQLAlchemy `before_flush` hook that captures attribute history on every model, so nothing depends on developers remembering to log. Sensitive fields (`password_hash`, `*_enc`) are masked. The table is append-only: the app's DB role has no `UPDATE`/`DELETE` grant on it. Monthly partitioning is ready if volume grows. Approval decisions, cancellations, transfers, merges and penalty waivers each write an extra `state_change` entry that carries the business reason.
+- **Audit** is written automatically from a SQLAlchemy `before_flush` hook that captures attribute history on every model, so nothing depends on developers remembering to log. Sensitive fields (`password_hash`, `*_enc`) are masked. The table is append-only: a trigger rejects every `UPDATE` and `DELETE` (built in Phase 1; Phase 11 also removes those grants from the app's DB role). Monthly partitioning is ready if volume grows. Approval decisions, cancellations, transfers, merges and penalty waivers each write an extra `state_change` entry that carries the business reason.
 - **Commissions on cancellation:** commissions that are `pending`, `eligible` or `approved` become `cancelled` automatically. Commissions already `paid` become `clawback_due`. Finance then deducts the amount from the broker's next payout or records a clawback, which moves the status to `clawed_back`.
 - **Main `system_settings` keys**, with per-project overrides in `project_settings (project_id, key, value)` where noted (\*):
   - `hold_duration_minutes`\*
@@ -914,6 +916,7 @@ eshbelia-crm/
 | 7 | Brokers | companies/agents, commission rules + commissions, broker portal |
 | 8 | Contract lifecycle | cancellation + refunds + commission cancel/clawback, transfer (تنازل), handover → delivered |
 | 9 | Notifications | in-app + email, preferences, all triggers |
+| 10 | Dashboards & exports | sales, inventory and finance dashboards per role, Excel exports (right-to-left sheets for Arabic) |
 | 11 | Hardening & docs | seed data, Playwright flows, coverage ≥70% on services, README/ERD/API docs |
 
 ---
@@ -945,3 +948,20 @@ eshbelia-crm/
 | 5 | Lead stages `reservation`, `contract` and `won` set only by sales events. Kanban and API block manual moves into or out of them | §2.3 |
 | 6 | `units.status` kept in sync with `unit_occupancy` by DB triggers, with a guard against direct writes. `sold` = fully paid, new `delivered` status | §2.2, §2.4 |
 | 7 | Duplicate phone becomes a soft stop with attach or merge, plus an explicit shared-number flag enforced by composite FK and partial unique index | §2.3 |
+
+---
+
+## 8. Decisions made while building Phase 1
+
+| Topic | Decision |
+|---|---|
+| Access token | JWT (HS256), 15 minutes, kept in memory by the web app only, never in storage. |
+| Refresh token | Opaque random token, stored hashed, rotated on every use, 14 days (configurable). Reusing an old one revokes the whole session family; a 30-second grace window covers two tabs refreshing at once. |
+| Refresh cookie | `esh_refresh`: httpOnly, `SameSite=Strict`, path `/api/v1/auth`, `Secure` in production. Refresh and logout also need the header `X-Requested-With: eshbelia` (CSRF). |
+| Temporary passwords | Accounts created or reset by an admin get `must_change_password`; the app shows nothing else until it is changed. A reset ends all of that user's sessions. |
+| Passwords | argon2id; at least 10 characters with a letter and a digit. |
+| Rate limits | Redis fixed windows: 120 requests a minute per IP when signed out, 600 per user when signed in; sign-in allows 20 attempts a minute per IP and 5 failures per email in 15 minutes. If Redis is down, limits fail open and a circuit breaker skips Redis for 5 seconds so requests stay fast. |
+| Optimistic locking | Every update sends the `version` it read. A stale one returns 409 `VERSION_CONFLICT`; the UI refreshes the record and asks the user to redo the change. |
+| Database conflicts | Any unique or foreign-key violation that slips past service checks returns 409 `CONFLICT` with the constraint name, never a 500. |
+| Client IP | Taken from `X-Forwarded-For`. The Next.js proxy forwards it, so production must sit behind a reverse proxy that overwrites that header. |
+| Demo data | `make seed` creates 10 staff (admin, sales director, two managers, four agents, finance, viewer) and two Sadat City teams; Phase 2 adds projects and units. |

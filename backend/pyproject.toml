@@ -16,6 +16,10 @@ dependencies = [
     "structlog>=24.4",
     "orjson>=3.10",
     "httpx>=0.28",
+    "argon2-cffi>=23.1",
+    "pyjwt>=2.10",
+    "email-validator>=2.2",
+    "phonenumbers>=8.13",
 ]
 
 [dependency-groups]
@@ -26,6 +30,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "celery-types>=0.22",
+    "fakeredis>=2.26",
 ]
 
 [tool.uv]
@@ -47,11 +52,21 @@ ignore = [
     "PLR2004",  # magic values in comparisons
     "S101",     # assert (used in tests)
     "N818",     # domain errors read better without an Error suffix (NotFound, Conflict)
+    "RUF001",   # Arabic text is intentional, not confusable look-alikes
+    "RUF002",
+    "RUF003",
+    "PLR0917",  # FastAPI endpoints take many injected positional params
+    "PLR0911",  # many returns are clearer than nested branches in converters
 ]
+
+[tool.ruff.lint.pep8-naming]
+classmethod-decorators = ["declared_attr", "sqlalchemy.orm.declared_attr"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "PLR", "N802"]
-"alembic/**" = ["N999"]
+"alembic/**" = ["N999", "T201"]
+"app/core/errors.py" = ["S105"]       # error code names, not secrets
+"app/modules/auth/**" = ["S105"]      # token type labels, revoke reasons
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]
@@ -60,7 +75,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["app", "tests"]
+files = ["app", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
 warn_unreachable = true
 

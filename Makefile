@@ -6,7 +6,7 @@ COMPOSE ?= docker compose
 API     := $(COMPOSE) exec api
 
 .DEFAULT_GOAL := help
-.PHONY: help up up-prod down logs ps build migrate migration seed shell psql \
+.PHONY: help up up-prod down logs ps build migrate migration seed admin shell psql \
         test test-integration lint format typecheck check web-dev web-lint web-typecheck e2e openapi clean
 
 help: ## Show this help
@@ -38,8 +38,11 @@ migrate: ## Apply migrations
 migration: ## Create a migration: make migration m="add units"
 	$(API) alembic revision --autogenerate -m "$(m)"
 
-seed: ## Load demo data (Sadat City projects)
+seed: ## Load demo data (staff per role, teams; projects in later phases)
 	$(API) python -m scripts.seed
+
+admin: ## Create the first admin: make admin EMAIL=you@company.com NAME="الاسم"
+	$(API) python -m scripts.create_admin --email "$(EMAIL)" --name-ar "$(NAME)"
 
 shell: ## Python shell inside the API container
 	$(API) python

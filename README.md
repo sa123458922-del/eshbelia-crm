@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phase 0 (scaffold) is done. See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phase 1 (platform core) is done: sign-in, roles and permissions, users, teams, settings and the audit log. See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -16,11 +16,39 @@ docker compose up --build
 | Service | URL |
 |---|---|
 | Web app | http://localhost:3000 (opens `/ar`) |
-| API docs (OpenAPI) | http://localhost:8000/docs |
-| Health | http://localhost:8000/health |
+| API docs (OpenAPI) | http://localhost:8000/docs (development only) |
+| Health | http://localhost:8000/health (development only) |
 | Mailpit (dev email) | http://localhost:8025 |
 
-`docker-compose.override.yml` is applied automatically in development. It adds API hot reload, exposes Postgres and Redis on localhost, and runs Mailpit. For a production-like run, use `docker compose -f docker-compose.yml up --build`.
+`docker-compose.override.yml` is applied automatically in development. It adds API hot reload, publishes the API on port 8000, exposes Postgres and Redis on localhost, and runs Mailpit. For a production-like run, use `docker compose -f docker-compose.yml up --build`: there the API is reachable only through the web app's `/api` proxy.
+
+The API applies database migrations every time it starts.
+
+### First sign-in
+
+The database starts empty. Either load the demo staff:
+
+```bash
+make seed     # 10 staff on @eshbelia.example and two Sadat City teams
+```
+
+They all share the password in `SEED_USER_PASSWORD` (see `.env.example`); sign in as `admin@eshbelia.example`. The seed refuses to run when `APP_ENV=production`.
+
+Or create a real first administrator. The script asks for a password (or reads `ADMIN_PASSWORD`), and the account must choose a new one at first sign-in:
+
+```bash
+make admin EMAIL=you@company.com NAME="الاسم بالعربية"
+```
+
+## Accounts, roles and sessions
+
+- **Roles:** admin, sales director, sales manager, sales agent, broker, finance, viewer. Permissions are defined in code (`backend/app/core/permissions.py`). The API enforces them on every request, and the web app hides what a role can't use.
+- **Sessions:** a 15-minute access token held only in the page's memory, plus a rotating refresh token in an httpOnly cookie. Reusing an old refresh token signs out that whole session. Signing in or out in one tab updates the user's other tabs.
+- **Temporary passwords:** new accounts and admin resets get one, and the user must replace it before doing anything else. A reset signs the user out everywhere.
+- **Audit:** every create, update, delete, sign-in and failed sign-in is written to an append-only log (a database trigger blocks edits), viewable at `/audit` by admins, the sales director and finance.
+- **Edits never overwrite silently:** each update carries the record's `version`, and a stale one is refused with `VERSION_CONFLICT`.
+
+Details and the reasoning behind each choice: [docs/PLAN.md §8](docs/PLAN.md#8-decisions-made-while-building-phase-1).
 
 ## Architecture
 
@@ -70,7 +98,18 @@ make migration m="..." # autogenerate an Alembic migration
 make web-dev           # Next.js dev server on :3000 (API must be up)
 ```
 
-Backend tooling uses [uv](https://docs.astral.sh/uv/): run `cd backend && uv sync` to set up, then `uv run pytest`.
+Backend tooling uses [uv](https://docs.astral.sh/uv/): run `cd backend && uv sync` to set up, then `uv run pytest`. Integration tests need `INTEGRATION=1` and a `DATABASE_URL`; note that they rebuild that database's schema, so point them at a test database.
+
+### Running the API without Docker on Windows
+
+psycopg's async driver can't use Windows' default event loop, so start uvicorn with the selector loop:
+
+```bash
+cd backend
+uv run uvicorn app.main:app --reload --loop asyncio:SelectorEventLoop
+```
+
+Scripts (`python -m scripts.seed`, `python -m scripts.create_admin`) and the test suite select that loop themselves.
 
 ## Repository layout
 
@@ -91,3 +130,10 @@ docs/       PLAN.md (schema, ERD, phases), architecture notes
     "request_id": "…", "errors": [] }
   ```
 - Every response carries `X-Request-ID`. If you send a well-formed one, it is reused.
+- Lists take `page`, `size` (up to 100) and `sort` (`field`, or `-field` for descending), and return `{items, total, page, size, pages}`. Search with `q` ignores Arabic diacritics and letter variants (أ/إ/آ → ا, ة → ه, ى → ي).
+- Updates are `PATCH` with the `version` you read; a stale version returns 409 `VERSION_CONFLICT`.
+- Sign-in is limited per IP and per email, and all requests are limited per IP (signed out) or per user (signed in). Limits are skipped if Redis is down.
+
+## Deploying
+
+Put a TLS-terminating reverse proxy (Caddy, nginx, a cloud load balancer) in front of the `web` service, and make sure it **replaces** any incoming `X-Forwarded-For` header. The Next.js `/api` proxy passes that header on, and the API uses it for rate limiting and audit IPs. Set a long random `SECRET_KEY` (the API refuses to start in production with a default or short one), and set `APP_ENV=production` so cookies are marked `Secure`.

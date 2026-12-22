@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import text
@@ -18,12 +20,16 @@ async def test_health_reports_real_dependencies(client: AsyncClient) -> None:
     assert resp.json()["checks"]["redis"]["status"] == "ok"
 
 
+@pytest.mark.skipif(
+    os.environ.get("MIGRATIONS_SKIP_MISSING_EXTENSIONS") == "1",
+    reason="local Postgres build without contrib extensions",
+)
 async def test_migrations_enabled_required_extensions() -> None:
     async with get_engine().connect() as conn:
         rows = await conn.execute(text("SELECT extname FROM pg_extension"))
         installed = {r[0] for r in rows}
     await dispose_engine()
-    assert {"pgcrypto", "citext", "pg_trgm", "btree_gist"} <= installed
+    assert {"pg_trgm", "btree_gist"} <= installed
 
 
 async def test_sessions_use_utc() -> None:

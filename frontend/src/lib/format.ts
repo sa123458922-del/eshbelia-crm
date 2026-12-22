@@ -36,3 +36,19 @@ export function formatDateTime(value: string | Date, locale: Locale): string {
     timeStyle: "short",
   }).format(typeof value === "string" ? new Date(value) : value);
 }
+
+/** Cairo's UTC offset on a given instant, e.g. "+02:00" (winter) or "+03:00" (DST). */
+export function cairoOffset(at: Date): string {
+  const name =
+    new Intl.DateTimeFormat("en-US", { timeZone: APP_TIME_ZONE, timeZoneName: "longOffset" })
+      .formatToParts(at)
+      .find((part) => part.type === "timeZoneName")?.value ?? "GMT";
+  const match = /GMT([+-]\d{2}:\d{2})/.exec(name);
+  return match?.[1] ?? "+00:00";
+}
+
+/** "2026-12-22" -> start or end of that calendar day in Cairo, as an ISO timestamp. */
+export function cairoDayBoundary(day: string, edge: "start" | "end"): string {
+  const offset = cairoOffset(new Date(`${day}T12:00:00Z`));
+  return `${day}T${edge === "start" ? "00:00:00" : "23:59:59.999"}${offset}`;
+}

@@ -60,8 +60,9 @@ services:
   api:
     <<: *backend
     command: ["/app/docker/start-api.sh"]
-    ports:
-      - "${API_PORT:-8000}:8000"
+    # No host port in production: the web container proxies /api over the internal
+    # network, so clients can't bypass it (or forge X-Forwarded-For for rate limits).
+    # The dev override publishes 8000 for /docs.
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
       interval: 10s

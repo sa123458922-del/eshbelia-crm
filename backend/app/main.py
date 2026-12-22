@@ -15,6 +15,7 @@ from app.core.errors import Problem, register_error_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.core.redis import close_redis
+from app.db import models as _models  # noqa: F401  - configure every mapper up front
 from app.db.session import dispose_engine
 from app.modules.health.router import router as health_router
 
@@ -23,6 +24,11 @@ log = get_logger(__name__)
 OPENAPI_TAGS = [
     {"name": "health", "description": "Liveness and readiness probes."},
     {"name": "meta", "description": "Public application metadata."},
+    {"name": "auth", "description": "Sign-in, token refresh (rotating cookie), profile."},
+    {"name": "users", "description": "Staff accounts and roles."},
+    {"name": "teams", "description": "Sales teams (round-robin pools)."},
+    {"name": "settings", "description": "Business settings (typed, audited)."},
+    {"name": "audit", "description": "Who changed what, when (append-only)."},
 ]
 
 
