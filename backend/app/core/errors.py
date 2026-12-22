@@ -1,0 +1,259 @@
+"""Consistent error format: RFC 7807 ``application/problem+json``.
+
+Every error response looks like::
+
+    {
+      "type": "https://errors.eshbelia.local/unit-not-available",
+      "title": "Unit is not available",
+      "status": 409,
+      "code": "UNIT_NOT_AVAILABLE",
+      "detail": "Unit A-0304 is already reserved.",
+      "instance": "/api/v1/units/…/reserve",
+      "request_id": "4c0d…",
+      "errors": [{"field": "body.deposit_amount", "message": "…", "code": "greater_than"}]
+    }
+
+``code`` is stable and machine-readable; the frontend translates it (ar/en).
+``detail`` is a human-readable English hint for logs and developers.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from http import HTTPStatus
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.context import get_request_id
+from app.core.logging import get_logger
+
+PROBLEM_JSON = "application/problem+json"
+ERROR_TYPE_BASE = "https://errors.eshbelia.local/"
+
+log = get_logger(__name__)
+
+
+class ErrorCode(StrEnum):
+    # Generic
+    BAD_REQUEST = "BAD_REQUEST"
+    VALIDATION_FAILED = "VALIDATION_FAILED"
+    UNAUTHENTICATED = "UNAUTHENTICATED"
+    PERMISSION_DENIED = "PERMISSION_DENIED"
+    NOT_FOUND = "NOT_FOUND"
+    METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
+    CONFLICT = "CONFLICT"
+    RATE_LIMITED = "RATE_LIMITED"
+    SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
+
+
+class FieldError(BaseModel):
+    field: str
+    message: str
+    code: str
+
+
+class Problem(BaseModel):
+    """OpenAPI schema for error responses."""
+
+    type: str
+    title: str
+    status: int
+    code: str
+    detail: str | None = None
+    instance: str | None = None
+    request_id: str | None = None
+    errors: list[FieldError] = Field(default_factory=list)
+
+
+class AppError(Exception):
+    """Base class for expected, client-facing errors raised by services."""
+
+    status_code: int = HTTPStatus.BAD_REQUEST
+    code: str = ErrorCode.BAD_REQUEST
+    title: str = "Bad request"
+
+    def __init__(
+        self,
+        detail: str | None = None,
+        *,
+        code: str | None = None,
+        title: str | None = None,
+        status_code: int | None = None,
+        errors: list[FieldError] | None = None,
+        extra: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        super().__init__(detail or self.title)
+        self.detail = detail
+        if code is not None:
+            self.code = code
+        if title is not None:
+            self.title = title
+        if status_code is not None:
+            self.status_code = status_code
+        self.errors = errors or []
+        self.extra = extra or {}
+        self.headers = headers
+
+
+class ValidationFailed(AppError):
+    status_code = HTTPStatus.UNPROCESSABLE_ENTITY
+    code = ErrorCode.VALIDATION_FAILED
+    title = "Validation failed"
+
+
+class Unauthenticated(AppError):
+    status_code = HTTPStatus.UNAUTHORIZED
+    code = ErrorCode.UNAUTHENTICATED
+    title = "Authentication required"
+
+
+class PermissionDenied(AppError):
+    status_code = HTTPStatus.FORBIDDEN
+    code = ErrorCode.PERMISSION_DENIED
+    title = "Permission denied"
+
+
+class NotFound(AppError):
+    status_code = HTTPStatus.NOT_FOUND
+    code = ErrorCode.NOT_FOUND
+    title = "Not found"
+
+
+class Conflict(AppError):
+    status_code = HTTPStatus.CONFLICT
+    code = ErrorCode.CONFLICT
+    title = "Conflict"
+
+
+class RateLimited(AppError):
+    status_code = HTTPStatus.TOO_MANY_REQUESTS
+    code = ErrorCode.RATE_LIMITED
+    title = "Too many requests"
+
+
+class ServiceUnavailable(AppError):
+    status_code = HTTPStatus.SERVICE_UNAVAILABLE
+    code = ErrorCode.SERVICE_UNAVAILABLE
+    title = "Service unavailable"
+
+
+def _slug(code: str) -> str:
+    return code.lower().replace("_", "-")
+
+
+def problem_response(
+    request: Request,
+    *,
+    status: int,
+    code: str,
+    title: str,
+    detail: str | None = None,
+    errors: list[FieldError] | None = None,
+    extra: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
+    body: dict[str, Any] = {
+        "type": ERROR_TYPE_BASE + _slug(code),
+        "title": title,
+        "status": status,
+        "code": code,
+        "detail": detail,
+        "instance": request.url.path,
+        "request_id": get_request_id(),
+        "errors": [e.model_dump() for e in errors or []],
+    }
+    if extra:
+        # Extension members (RFC 7807 §3.2), e.g. the existing contact on a duplicate phone.
+        body.update({k: v for k, v in extra.items() if k not in body})
+    return JSONResponse(body, status_code=status, media_type=PROBLEM_JSON, headers=headers)
+
+
+_HTTP_STATUS_CODES: dict[int, ErrorCode] = {
+    400: ErrorCode.BAD_REQUEST,
+    401: ErrorCode.UNAUTHENTICATED,
+    403: ErrorCode.PERMISSION_DENIED,
+    404: ErrorCode.NOT_FOUND,
+    405: ErrorCode.METHOD_NOT_ALLOWED,
+    409: ErrorCode.CONFLICT,
+    429: ErrorCode.RATE_LIMITED,
+    503: ErrorCode.SERVICE_UNAVAILABLE,
+}
+
+
+def _field_path(loc: tuple[int | str, ...]) -> str:
+    return ".".join(str(part) for part in loc)
+
+
+async def _app_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, AppError)
+    if exc.status_code >= 500:
+        log.error("app_error", code=exc.code, detail=exc.detail)
+    return problem_response(
+        request,
+        status=exc.status_code,
+        code=exc.code,
+        title=exc.title,
+        detail=exc.detail,
+        errors=exc.errors,
+        extra=exc.extra,
+        headers=exc.headers,
+    )
+
+
+async def _validation_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, RequestValidationError)
+    errors = [
+        FieldError(field=_field_path(tuple(err["loc"])), message=err["msg"], code=err["type"])
+        for err in exc.errors()
+    ]
+    return problem_response(
+        request,
+        status=HTTPStatus.UNPROCESSABLE_ENTITY,
+        code=ErrorCode.VALIDATION_FAILED,
+        title="Validation failed",
+        detail="The request contains invalid fields.",
+        errors=errors,
+    )
+
+
+async def _http_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, StarletteHTTPException)
+    code = _HTTP_STATUS_CODES.get(exc.status_code, ErrorCode.BAD_REQUEST)
+    try:
+        title = HTTPStatus(exc.status_code).phrase
+    except ValueError:
+        title = "Error"
+    detail = exc.detail if isinstance(exc.detail, str) and exc.detail != title else None
+    return problem_response(
+        request,
+        status=exc.status_code,
+        code=code,
+        title=title,
+        detail=detail,
+        headers=getattr(exc, "headers", None),
+    )
+
+
+async def _unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    log.exception("unhandled_exception", path=request.url.path, exc_type=type(exc).__name__)
+    return problem_response(
+        request,
+        status=HTTPStatus.INTERNAL_SERVER_ERROR,
+        code=ErrorCode.INTERNAL_ERROR,
+        title="Internal server error",
+        detail="An unexpected error occurred. Quote the request_id when reporting it.",
+    )
+
+
+def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(AppError, _app_error_handler)
+    app.add_exception_handler(RequestValidationError, _validation_error_handler)
+    app.add_exception_handler(StarletteHTTPException, _http_exception_handler)
+    app.add_exception_handler(Exception, _unhandled_exception_handler)

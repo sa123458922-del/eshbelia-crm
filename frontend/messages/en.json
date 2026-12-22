@@ -1,0 +1,52 @@
+{
+  "app": {
+    "name": "Eshbelia Real Estate Development",
+    "tagline": "Sales & customer management",
+    "monogram": "E"
+  },
+  "common": {
+    "switchLanguage": "Change language"
+  },
+  "home": {
+    "title": "System status",
+    "description": "This page tracks the readiness of the system's services. The sales dashboard will appear here once sign-in is enabled."
+  },
+  "status": {
+    "services": "Services",
+    "api": "API",
+    "dependency": {
+      "database": "Database",
+      "redis": "Redis (queues and cache)"
+    },
+    "ok": "Operational",
+    "fail": "Down",
+    "unreachable": "Unreachable",
+    "unreachableHint": "The API could not be reached. Make sure the services are running, then retry.",
+    "latency": "{ms} ms",
+    "checking": "Checking…",
+    "lastChecked": "Last checked: {time}",
+    "refresh": "Refresh",
+    "environment": "Environment",
+    "environmentHint": "General settings read from the server.",
+    "version": "Version",
+    "mode": "Mode",
+    "currency": "Currency",
+    "timezone": "Time zone"
+  },
+  "errors": {
+    "NETWORK_ERROR": "Could not reach the server.",
+    "VALIDATION_FAILED": "Some fields are invalid.",
+    "UNAUTHENTICATED": "Please sign in.",
+    "PERMISSION_DENIED": "You don't have permission to do this.",
+    "NOT_FOUND": "The requested item was not found.",
+    "CONFLICT": "This conflicts with existing data.",
+    "RATE_LIMITED": "Too many requests. Try again shortly.",
+    "SERVICE_UNAVAILABLE": "The service is currently unavailable.",
+    "INTERNAL_ERROR": "Something went wrong. Quote the request ID to support."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page may have moved, or the link is incorrect.",
+    "home": "Back to home"
+  }
+}

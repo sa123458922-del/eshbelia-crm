@@ -1,0 +1,103 @@
+# Eshbelia CRM: full stack.
+#   docker compose up --build
+# Works without a .env file (falls back to .env.example). Create .env to override anything.
+# docker-compose.override.yml (dev hot reload + Mailpit) is applied automatically when present;
+# use `docker compose -f docker-compose.yml up` for a production-like run.
+
+name: eshbelia
+
+x-env-files: &env-files
+  env_file:
+    - path: .env.example
+      required: true
+    - path: .env
+      required: false
+
+x-backend: &backend
+  <<: *env-files
+  build:
+    context: ./backend
+    target: runtime
+  image: eshbelia/backend:local
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  volumes:
+    - storage:/app/storage
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-eshbelia}
+      POSTGRES_USER: ${POSTGRES_USER:-eshbelia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eshbelia-dev-password}
+      TZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: ["/app/docker/start-api.sh"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    <<: *env-files
+    build:
+      context: ./frontend
+    image: eshbelia/frontend:local
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:

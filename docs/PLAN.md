@@ -1,0 +1,947 @@
+# Eshbelia Real Estate CRM: Schema & Structure Proposal
+
+Status: **approved (v2, 2026-12-22)**, with the seven changes listed in §7 folded into the sections below.
+
+---
+
+## 1. Conventions that apply to every table
+
+| Concern | Decision |
+|---|---|
+| Primary keys | `uuid` (`gen_random_uuid()`). Avoids guessable IDs in the broker portal and public lead API. `audit_logs` uses `bigint identity` for write speed. |
+| Common columns (`AuditMixin`) | `created_at`, `updated_at` (timestamptz, stored UTC, shown in Africa/Cairo), `created_by_id`, `updated_by_id` (FK users), `deleted_at`, `deleted_by_id` (soft delete), `version int` (optimistic locking). |
+| Soft delete | Default query filter hides `deleted_at IS NOT NULL`. Every business unique constraint is a **partial unique index** `WHERE deleted_at IS NULL`. |
+| Money | `numeric(14,2)`, currency fixed to EGP (stored in `system_settings`, not per row). |
+| Area | `numeric(10,2)` m². |
+| Enums | Postgres native enums created by Alembic; mirrored as Python `StrEnum`. |
+| Bilingual names | `name_ar` (required) + `name_en` (optional) on lookups and master data. |
+| Human numbers | Contract `ESH-C-2026-000123`, reservation `ESH-R-…`, receipts via a `number_sequences` table locked per (kind, year). |
+| Search | `search_vector tsvector` (generated column) on contacts, leads, units, projects; built from Arabic‑normalised text (see §4) + `pg_trgm` GIN index for partial/fuzzy names and phone suffix search. |
+
+---
+
+## 2. ERD
+
+The model has about 40 tables, so it is split into six domain diagrams. Lines that cross domains are noted in each diagram.
+
+### 2.1 Identity, access, teams
+
+```mermaid
+erDiagram
+    users {
+        uuid id PK
+        citext email UK
+        string phone_e164
+        string full_name_ar
+        string full_name_en
+        string password_hash
+        enum role "admin|sales_director|sales_manager|sales_agent|broker|finance|viewer"
+        uuid team_id FK
+        uuid broker_agent_id FK "only for role=broker"
+        bool accepts_leads "in round-robin pool"
+        string locale "ar|en"
+        bool is_active
+        timestamptz last_login_at
+    }
+    teams {
+        uuid id PK
+        string name_ar
+        string name_en
+        uuid manager_id FK
+        uuid director_id FK
+    }
+    team_assignment_cursors {
+        uuid team_id PK,FK
+        uuid last_assigned_user_id FK
+        timestamptz updated_at
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        uuid family_id "rotation + reuse detection"
+        string token_hash UK
+        timestamptz expires_at
+        timestamptz revoked_at
+        string ip
+        string user_agent
+    }
+    api_clients {
+        uuid id PK
+        string name "website, whatsapp-bot"
+        string key_prefix UK
+        string key_hash
+        string hmac_secret_enc
+        string[] scopes
+        timestamptz last_used_at
+        timestamptz revoked_at
+    }
+    teams ||--o{ users : "has members"
+    users ||--o| teams : "manages"
+    teams ||--|| team_assignment_cursors : "round-robin state"
+    users ||--o{ refresh_tokens : ""
+```
+
+RBAC: the seven roles are fixed by the spec, so the role is an enum on `users` and the **permission matrix lives in code** (`core/permissions.py`, e.g. `units:reserve`, `payments:record`), fully unit-tested. Data scope is applied in repositories: an agent sees own leads, a manager sees the team, the director and admin see everything, and a broker sees only leads from their own company.
+
+### 2.2 Projects & inventory
+
+```mermaid
+erDiagram
+    projects {
+        uuid id PK
+        string code UK
+        string name_ar
+        string name_en
+        string city "e.g. Sadat City"
+        string district
+        string address
+        enum status "planning|under_construction|delivering|delivered"
+        date launch_date
+        date expected_delivery_date
+        numeric lat
+        numeric lng
+    }
+    land_owners {
+        uuid id PK
+        string full_name_ar
+        string phone_e164
+        string national_id_enc "encrypted at rest"
+        string notes
+    }
+    plots {
+        uuid id PK
+        uuid project_id FK
+        string code
+        string plot_number
+        numeric area_m2
+        enum ownership "owned|partnership"
+    }
+    plot_partnerships {
+        uuid id PK
+        uuid plot_id FK
+        uuid land_owner_id FK
+        numeric owner_share_pct "of built area/units"
+        date agreement_date
+        uuid agreement_document_id FK
+    }
+    buildings {
+        uuid id PK
+        uuid plot_id FK
+        uuid project_id FK "denormalised"
+        string code
+        string name_ar
+        int floors_above
+        int floors_below
+        enum status "planned|excavation|structure|finishing|delivered"
+        date delivery_date
+    }
+    floors {
+        uuid id PK
+        uuid building_id FK
+        int level "-1 basement, 0 ground, n, roof = top+1"
+        string label_ar
+    }
+    units {
+        uuid id PK
+        uuid project_id FK "denormalised for filters"
+        uuid building_id FK
+        uuid floor_id FK "entry floor"
+        string code "UK per project"
+        enum unit_type "apartment|duplex|penthouse|roof|commercial"
+        smallint floors_span "2 for duplex"
+        numeric area_m2 "gross"
+        numeric net_area_m2
+        numeric garden_or_roof_m2
+        smallint bedrooms
+        smallint bathrooms
+        enum view "street|garden|corner|back|main_road|other"
+        enum finishing "core_shell|semi_finished|fully_finished|super_lux"
+        numeric price_per_m2 "cached from active price list"
+        numeric total_price "cached from active price list"
+        enum status "available|on_hold|reserved|contracted|sold|delivered|owner_share (trigger-managed, see 2.4)"
+        uuid land_owner_id FK "set only if owner_share"
+        timestamptz handed_over_at
+        tsvector search_vector
+    }
+    price_lists {
+        uuid id PK
+        uuid project_id FK
+        int version "UK with project"
+        string name
+        date effective_from
+        date effective_to
+        enum status "draft|active|archived"
+        uuid approved_by_id FK
+        timestamptz approved_at
+    }
+    price_list_items {
+        uuid id PK
+        uuid price_list_id FK
+        uuid unit_id FK
+        numeric price_per_m2
+        numeric total_price
+    }
+    projects ||--o{ plots : ""
+    plots ||--o{ plot_partnerships : ""
+    land_owners ||--o{ plot_partnerships : ""
+    plots ||--o{ buildings : ""
+    buildings ||--o{ floors : ""
+    floors ||--o{ units : ""
+    buildings ||--o{ units : ""
+    land_owners ||--o{ units : "owner share"
+    projects ||--o{ price_lists : ""
+    price_lists ||--o{ price_list_items : ""
+    units ||--o{ price_list_items : ""
+```
+
+Key constraints:
+- `CHECK ((status = 'owner_share') = (land_owner_id IS NOT NULL))`: an owner-share unit can never carry a sales status, and a sales unit can never have an owner.
+- `UNIQUE (project_id, code) WHERE deleted_at IS NULL` on units, and `UNIQUE (building_id, level)` on floors.
+- Price lists: `EXCLUDE USING gist (project_id WITH =, daterange(effective_from, effective_to) WITH &&) WHERE status = 'active'` (btree_gist). Two active lists can never overlap.
+- Pricing workflow: draft a list → "generate from rules" (base price/m² + premiums for floor, view, type) produces per-unit items that can be edited one by one → activate, which refreshes the cached unit prices. Reservations and contracts **snapshot** the price and `price_list_id`, so later list changes never alter a signed deal.
+
+### 2.3 Contacts, leads, pipeline
+
+```mermaid
+erDiagram
+    contacts {
+        uuid id PK
+        string full_name_ar
+        string full_name_en
+        string email
+        string national_id_enc
+        enum nationality
+        string city
+        string occupation
+        enum preferred_language
+        uuid merged_into_id FK "set when merged away (row is soft-deleted)"
+        tsvector search_vector
+    }
+    phone_numbers {
+        string phone_e164 PK
+        bool is_shared "explicit 'shared number' flag"
+        uuid shared_marked_by_id FK
+        string shared_reason
+    }
+    contact_phones {
+        uuid id PK
+        uuid contact_id FK
+        string phone_e164 FK "composite FK (phone_e164, is_shared)"
+        bool is_shared "copied from phone_numbers via ON UPDATE CASCADE"
+        string raw_input
+        enum kind "mobile|whatsapp|landline"
+        bool is_primary
+    }
+    contact_merges {
+        uuid id PK
+        uuid source_contact_id FK "merged away"
+        uuid target_contact_id FK "survivor"
+        jsonb source_snapshot
+        jsonb moved_counts "leads, activities, payments..."
+        uuid merged_by_id FK
+        timestamptz merged_at
+    }
+    leads {
+        uuid id PK
+        uuid contact_id FK
+        enum source "website|whatsapp|facebook_ads|instagram_ads|walk_in|broker|referral|event"
+        jsonb source_meta "utm, campaign, ad_id, event name"
+        string external_ref "idempotency, UK with source"
+        uuid broker_agent_id FK
+        uuid referred_by_contact_id FK
+        uuid team_id FK
+        uuid assigned_to_id FK
+        enum stage "new|contacted|qualified|site_visit|negotiation|reservation|contract|won|lost"
+        timestamptz stage_changed_at
+        int position "kanban order within stage"
+        uuid interest_project_id FK
+        enum[] interest_unit_types
+        numeric budget_min
+        numeric budget_max
+        enum payment_method "cash|installments|either"
+        smallint score "0-100"
+        jsonb score_breakdown
+        enum temperature "hot|warm|cold"
+        uuid lost_reason_id FK
+        string lost_notes
+        date expected_close_date
+        timestamptz won_at
+        uuid unit_id FK "unit being negotiated"
+    }
+    lead_stage_history {
+        uuid id PK
+        uuid lead_id FK
+        enum from_stage
+        enum to_stage
+        uuid changed_by_id FK
+        timestamptz changed_at
+        int seconds_in_prev_stage
+    }
+    lost_reasons {
+        uuid id PK
+        string name_ar
+        string name_en
+        bool is_active
+    }
+    site_visits {
+        uuid id PK
+        uuid lead_id FK
+        uuid project_id FK
+        uuid agent_id FK
+        timestamptz scheduled_at
+        smallint duration_min
+        enum status "scheduled|completed|no_show|cancelled|rescheduled"
+        string outcome_notes
+        timestamptz reminder_24h_sent_at
+        timestamptz reminder_1h_sent_at
+    }
+    contacts ||--o{ contact_phones : ""
+    phone_numbers ||--o{ contact_phones : "1 row unless is_shared"
+    contacts ||--o{ contact_merges : ""
+    contacts ||--o{ leads : "many inquiries over time"
+    leads ||--o{ lead_stage_history : ""
+    lost_reasons ||--o{ leads : ""
+    leads ||--o{ site_visits : ""
+```
+
+- **Phone normalisation:** every phone goes through `normalize_eg_phone()`, which converts Arabic‑Indic digits ٠-٩ to 0-9, strips spaces and dashes, and maps `01x…`, `201x…` and `00201x…` to `+201x…`, validated with `phonenumbers`.
+- **Duplicates are a soft stop, not a hard failure.** Creating a contact whose phone already exists returns `409 CONTACT_PHONE_EXISTS` with the matching contact or contacts, limited to what the caller is allowed to see. The UI then offers three choices:
+  1. **Attach:** open a new lead on the existing contact, which is the default.
+  2. **Merge:** move phones, leads, activities, documents, reservations, contracts and payments into the surviving contact. The other contact is soft-deleted with `merged_into_id` set, a row is written to `contact_merges`, and the whole merge is audited. It needs the `contacts:merge` permission (Sales Manager and above).
+  3. **Mark as shared number,** for example a family landline or an office switchboard. This needs `contacts:share_phone` and a reason.
+- **How the database enforces this, with no triggers:** `phone_numbers` holds one row per number with its `is_shared` flag. `contact_phones` copies the flag through a composite FK `(phone_e164, is_shared) → phone_numbers(phone_e164, is_shared) ON UPDATE CASCADE`. A partial unique index `contact_phones(phone_e164) WHERE NOT is_shared AND deleted_at IS NULL` then allows exactly one contact per number unless it is flagged shared. Clearing the flag fails while more than one contact still uses the number.
+- **Public capture API and WhatsApp bot:** there is no UI there, so a match is auto-attached. If the number is shared and matches several contacts, a new contact is created and flagged for review. If an open lead for the same project exists, the system logs a "re-inquiry" activity on it, raises the score and notifies the owner.
+- **Broker submissions** that match an existing contact get a neutral "already registered" response that does not reveal the contact (90-day protection, §2.6).
+- **Round-robin:** `SELECT … FROM team_assignment_cursors WHERE team_id = :t FOR UPDATE`, then pick the next active `accepts_leads` user by stable order. This is safe under concurrent captures.
+- **Won/Lost:** `CHECK (stage <> 'lost' OR lost_reason_id IS NOT NULL)`.
+- **System-managed stages:** `reservation`, `contract` and `won` are set only by sales services, never by a manual stage change:
+
+  | Sales event | Lead stage |
+  |---|---|
+  | Reservation created | `reservation` |
+  | Contract created (draft or pending approval) | `contract` |
+  | Contract signed | `won` |
+  | Reservation cancelled or expired | back to `negotiation` |
+  | Contract cancelled | `lost`, with the system reason "contract cancelled" |
+
+  The manual stage API (`PATCH /leads/{id}/stage`) rejects these stages as a target *or* a source with `422 STAGE_SYSTEM_MANAGED`. The Kanban renders those columns as drop-disabled: there is no drop target, they are visually locked, and a tooltip explains why. Cards in them cannot be dragged out. A lead in those stages can still be marked `lost` only by cancelling the underlying reservation or contract.
+- `lost_reasons.is_system` marks reasons the system itself sets (such as "contract cancelled"). Users cannot pick them by hand.
+
+### 2.4 Holds, reservations, contracts, approvals, cancellation, transfer
+
+```mermaid
+erDiagram
+    unit_occupancy {
+        uuid unit_id PK,FK "PK = at most one occupant per unit"
+        enum stage "on_hold|reserved|contracted|sold|delivered (mirrors units.status)"
+        uuid lead_id FK
+        uuid contact_id FK "current buyer; changes on transfer"
+        uuid hold_id FK
+        uuid reservation_id FK
+        uuid contract_id FK
+        timestamptz since
+    }
+    unit_holds {
+        uuid id PK
+        uuid unit_id FK
+        uuid lead_id FK
+        uuid held_by_id FK
+        timestamptz expires_at
+        enum status "active|released|expired|converted"
+        string release_reason
+    }
+    reservations {
+        uuid id PK
+        string reservation_number UK
+        uuid unit_id FK
+        uuid lead_id FK
+        uuid contact_id FK
+        uuid hold_id FK
+        uuid price_list_id FK "snapshot"
+        numeric unit_price_snapshot
+        numeric deposit_amount
+        string receipt_number UK
+        uuid deposit_payment_id FK
+        timestamptz reserved_at
+        timestamptz expires_at "deadline to sign contract"
+        enum status "active|converted|cancelled|expired"
+        string cancel_reason
+    }
+    contracts {
+        uuid id PK
+        string contract_number UK
+        uuid unit_id FK
+        uuid contact_id FK "current primary buyer"
+        uuid lead_id FK
+        uuid reservation_id FK "composite FK (reservation_id, unit_id)"
+        date contract_date
+        numeric list_price
+        numeric discount_amount
+        numeric discount_pct "generated: discount / list price"
+        numeric net_price
+        numeric maintenance_deposit
+        enum status "draft|pending_approval|signed|cancellation_pending|cancelled"
+        uuid discount_approval_id FK
+        timestamptz signed_at
+        timestamptz fully_paid_at "set by finance; unit becomes sold"
+        timestamptz handed_over_at "unit becomes delivered"
+        uuid handover_document_id FK
+        uuid signed_document_id FK
+        date delivery_date
+    }
+    contract_parties {
+        uuid id PK
+        uuid contract_id FK
+        uuid contact_id FK
+        numeric share_pct "joint buyers"
+        date valid_from
+        date valid_to "null = current owner"
+        uuid transfer_id FK
+    }
+    approval_requests {
+        uuid id PK
+        enum kind "contract_discount|contract_cancellation|contract_transfer"
+        uuid contract_id FK
+        uuid cancellation_id FK
+        uuid transfer_id FK
+        jsonb payload
+        enum required_role
+        numeric required_discount_pct
+        enum status "pending|approved|rejected|withdrawn"
+        uuid requested_by_id FK
+        timestamptz requested_at
+        uuid decided_by_id FK
+        timestamptz decided_at
+        string decision_notes
+    }
+    cancellation_reasons {
+        uuid id PK
+        string name_ar
+        string name_en
+        bool is_active
+    }
+    contract_cancellations {
+        uuid id PK
+        uuid contract_id FK "one non-rejected per contract"
+        uuid reason_id FK
+        string reason_notes
+        numeric total_paid_snapshot
+        numeric penalty_pct
+        numeric penalty_amount
+        numeric refund_amount "total_paid - penalty"
+        numeric refunded_amount "sum of refund payments"
+        enum status "pending_approval|approved|rejected|refunded"
+        uuid approval_request_id FK
+        timestamptz effective_at
+    }
+    contract_transfers {
+        uuid id PK
+        string transfer_number UK
+        uuid contract_id FK
+        jsonb from_parties_snapshot
+        jsonb to_parties
+        numeric transfer_fee
+        uuid transfer_fee_charge_id FK
+        numeric remaining_balance_snapshot
+        enum status "pending_approval|approved|completed|rejected"
+        uuid approval_request_id FK
+        date effective_date
+        uuid document_id FK "signed tanazul"
+    }
+    documents {
+        uuid id PK
+        enum kind "contract_pdf|receipt|national_id|agreement|transfer|cancellation|handover|other"
+        string storage_key
+        string filename
+        string mime_type
+        bigint size_bytes
+        string sha256
+        uuid contact_id FK
+        uuid contract_id FK
+        uuid reservation_id FK
+        uuid unit_id FK
+    }
+    unit_holds ||--o| reservations : "converts to"
+    reservations ||--o| contracts : "converts to"
+    contracts ||--o{ contract_parties : "ownership history"
+    contracts ||--o{ approval_requests : ""
+    contracts ||--o{ contract_cancellations : ""
+    cancellation_reasons ||--o{ contract_cancellations : ""
+    contracts ||--o{ contract_transfers : ""
+    contract_transfers ||--o{ contract_parties : "starts / ends"
+    contracts ||--o{ documents : ""
+```
+
+#### Unit status is owned by the database (change 6)
+
+`unit_occupancy.stage` is the single source of truth for a unit's sales status, and `units.status` follows it in the same statement and transaction:
+
+- **`trg_occupancy_sync_unit`** runs `AFTER INSERT OR UPDATE OR DELETE ON unit_occupancy`. It sets `units.status` to `NEW.stage`. On delete it sets `available`, or `owner_share` if the unit has a land owner.
+- **`trg_units_status_guard`** runs `BEFORE UPDATE OF status, land_owner_id ON units`. It recomputes the expected status from occupancy and `land_owner_id` and raises `unit_status_inconsistent` if a write disagrees. No ORM call, raw SQL or admin script can desync the two.
+- **`trg_occupancy_owner_share_guard`** runs `BEFORE INSERT ON unit_occupancy` and refuses to occupy a unit that is an owner share.
+- A **migration test** asserts that a direct `UPDATE units SET status='sold'` fails.
+
+| Event | `unit_occupancy` | `units.status` |
+|---|---|---|
+| Hold | insert `on_hold` | `on_hold` |
+| Reservation | insert or update `reserved` | `reserved` |
+| Contract draft / pending approval | stays `reserved`, `contract_id` set | `reserved` |
+| Contract signed | `contracted` | `contracted` |
+| Contract fully paid (same transaction as the final allocation) | `sold` | `sold` |
+| Handover | `delivered` | `delivered` |
+| Hold released or expired, reservation cancelled or expired, contract cancelled | delete | `available` |
+
+- **"Sold" means fully paid.** `delivered` takes precedence: a unit handed over before its last installment shows `delivered`, and whether it is fully paid is read from `contracts.fully_paid_at`.
+- **Reverting a payment:** if a reversal makes a sold contract no longer fully paid, the stage goes back to `contracted` in the same transaction.
+- **Inventory reports** count `contracted + sold + delivered` as "sold inventory".
+
+#### Four layers against double booking
+
+1. **Row lock:** `SELECT … FROM units WHERE id = :id FOR UPDATE NOWAIT` at the start of every hold, reserve, contract, cancel or transfer operation.
+2. **`unit_occupancy` with `unit_id` as PK:** at most one active holder per unit across holds, reservations and contracts.
+3. **Partial unique indexes:**
+   - `unit_holds(unit_id) WHERE status='active'`
+   - `reservations(unit_id) WHERE status='active'`
+   - `contracts(unit_id) WHERE status <> 'cancelled' AND deleted_at IS NULL`
+4. **Composite FK** `contracts(reservation_id, unit_id) → reservations(id, unit_id)`.
+
+A concurrency test fires N parallel reservations at one unit and requires exactly one to succeed. Auto-release runs as a Celery beat task every minute using `FOR UPDATE SKIP LOCKED`. The hold duration comes from `system_settings`, with a per-project override.
+
+#### Discount approval (change 4)
+
+- **Limits:** `system_settings.discount_limits` defaults to `{"sales_agent": 2, "sales_manager": 5, "sales_director": 10, "admin": 100}`, in % of list price.
+- **Over the limit:** if a contract's `discount_pct` exceeds the creator's limit, its status becomes `pending_approval`. An `approval_requests` row (`contract_discount`) records the requested %.
+- **Who can approve:** a user whose role limit is at least the requested %. Requesters can never approve their own request.
+- **After approval:** the contract returns to `draft`, ready to sign.
+- **After rejection:** the contract stays unsignable until its discount is reduced.
+- **Editing after approval:** changing the list price, discount or plan of an approved contract voids the approval and re-evaluates it.
+- **Enforcement:** the service refuses `sign` unless `discount_pct <= signer's limit` or there is an approved request for exactly that %. This is covered by tests.
+- **The unit stays held:** it remains `reserved` the whole time, so nobody can take it while approval is pending.
+
+#### Contract cancellation (change 1). Sales Director approval
+
+1. **Request (agent or manager).** The request gives a reason (`cancellation_reasons`) and notes. The system snapshots `total_paid` (posted receipts on the contract minus reversals) and proposes:
+   - `penalty_pct` from `system_settings.cancellation_penalty_pct`, with a per-project override
+   - `penalty_amount`
+   - `refund_amount = total_paid − penalty_amount`
+
+   The contract becomes `cancellation_pending`. While it is pending, new receipts are blocked and the unit stays occupied.
+2. **Approval.** A Sales Director or Admin (`contracts:approve_cancellation`) may adjust the penalty % or refund before approving. Rejecting returns the contract to `signed`.
+3. **On approval, in one transaction:**
+   - The contract becomes `cancelled`.
+   - Unpaid installments and open charges become `cancelled`.
+   - Commissions that are `pending`, `eligible` or `approved` become `cancelled`. Commissions already `paid` become `clawback_due`, and Finance is notified.
+   - The occupancy row is deleted, so the trigger sets the unit to `available`.
+   - The lead becomes `lost` with the system reason "contract cancelled".
+4. **Refunds.** Finance records refund payments (`kind = refund`, negative amount, `cancellation_id` set). A refund can be split, for example across several cheques. When `refunded_amount = refund_amount` the cancellation becomes `refunded`.
+5. **Unsigned drafts** with no payments allocated can be voided by a Sales Manager without this flow. Their reservation goes back to `active`.
+
+Every step is audited and notifies the requester, Finance and, if a broker is involved, the broker company (status only).
+
+#### Unit transfer, تنازل (change 2)
+
+1. **Request.** The request names the new buyer(s) with shares, the transfer fee and the effective date, and attaches the signed تنازل document. The fee defaults from `system_settings.transfer_fee` (% of net price or a fixed amount, with a per-project override). Preconditions:
+   - the contract is `signed`
+   - no cancellation is pending
+   - no overdue installments, configurable with `transfer_requires_no_arrears`, default `true`
+2. **Approval** by a Sales Director or Admin. This is a default, since the spec didn't name an approver for transfers.
+3. **On completion, in one transaction:**
+   - Current `contract_parties` get `valid_to = effective_date`, and the new parties are inserted with `valid_from = effective_date`.
+   - `contracts.contact_id` and `unit_occupancy.contact_id` move to the new primary buyer.
+   - The transfer fee becomes a `contract_charges` row (`transfer_fee`), due on the effective date.
+   - The remaining installments, payment plan, contract number, broker commission and unit status are unchanged. The new buyer now owes them.
+4. **History is kept in full.** Payments keep their original payer. The client statement shows ownership periods, with payments before the effective date attributed to the previous buyer. Both contacts' timelines show the transfer, and the previous buyer keeps a read-only link to the contract.
+
+### 2.5 Payment plans, installments, charges, payments
+
+```mermaid
+erDiagram
+    payment_plan_templates {
+        uuid id PK
+        uuid project_id FK "null = global"
+        string name_ar
+        enum plan_type "cash|installments|custom"
+        numeric down_payment_pct
+        smallint installments_count
+        enum frequency "monthly|quarterly|semi_annual|annual"
+        smallint first_due_offset_months
+        numeric maintenance_deposit_pct
+        smallint maintenance_due_offset_months
+        bool is_active
+    }
+    payment_plan_template_items {
+        uuid id PK
+        uuid template_id FK
+        smallint seq
+        enum kind "down_payment|installment|delivery|maintenance|other"
+        numeric pct
+        smallint offset_months
+        string label_ar
+    }
+    payment_plans {
+        uuid id PK
+        uuid contract_id FK,UK
+        uuid template_id FK
+        jsonb template_snapshot
+        jsonb penalty_policy "snapshot at signing"
+        numeric total_amount
+        date start_date
+    }
+    installments {
+        uuid id PK
+        uuid payment_plan_id FK
+        uuid contract_id FK "denormalised"
+        smallint seq "UK with plan"
+        enum kind "down_payment|installment|delivery|maintenance|other"
+        date due_date
+        numeric amount
+        numeric paid_amount "CHECK 0 <= paid <= amount"
+        enum status "pending|partially_paid|paid|overdue|waived|cancelled"
+        timestamptz paid_at
+    }
+    contract_charges {
+        uuid id PK
+        uuid contract_id FK
+        enum kind "late_penalty|transfer_fee|admin_fee|other"
+        uuid installment_id FK "late_penalty: UK per installment"
+        uuid transfer_id FK
+        date due_date
+        numeric amount "penalty: recomputed by job"
+        date accrued_through
+        numeric paid_amount
+        numeric waived_amount
+        enum status "open|paid|waived|cancelled"
+        uuid waived_by_id FK
+        timestamptz waived_at
+        string waive_reason
+    }
+    payments {
+        uuid id PK
+        string receipt_number UK
+        enum kind "receipt|refund|reversal"
+        uuid contact_id FK "payer / payee"
+        uuid contract_id FK
+        uuid reservation_id FK "deposit before contract"
+        uuid cancellation_id FK "refunds"
+        numeric amount "signed: receipt > 0, refund < 0"
+        date paid_on
+        enum method "cash|bank_transfer|cheque|card|instapay"
+        string bank_reference
+        string cheque_number
+        string cheque_bank
+        date cheque_due_date
+        enum cheque_status "pending|cleared|bounced"
+        uuid recorded_by_id FK
+        uuid reversal_of_id FK "UK: reversed once"
+    }
+    payment_allocations {
+        uuid id PK
+        uuid payment_id FK
+        uuid installment_id FK
+        uuid charge_id FK "exactly one of installment / charge"
+        numeric amount
+    }
+    payment_plan_templates ||--o{ payment_plan_template_items : ""
+    payment_plan_templates ||--o{ payment_plans : ""
+    payment_plans ||--o{ installments : ""
+    installments ||--o| contract_charges : "late penalty"
+    payments ||--o{ payment_allocations : ""
+    installments ||--o{ payment_allocations : ""
+    contract_charges ||--o{ payment_allocations : ""
+```
+
+- **Schedule generator:** a pure function (`template + net_price + start_date → installments`) with heavy unit tests. Rounding remainders go to the last installment, so the sum always equals `net_price` exactly.
+- **Signed money ledger:**
+  - The sign of `amount` is enforced by `CHECK ((kind='receipt' AND amount>0) OR (kind='refund' AND amount<0) OR kind='reversal')`.
+  - A reversal carries the opposite sign of its original. The original is never edited or deleted.
+  - Collected cash is `SUM(amount)`.
+- **Allocations:**
+  - One payment can be split across installments and charges.
+  - `CHECK (num_nonnulls(installment_id, charge_id) = 1)` makes each allocation target exactly one of them.
+  - The default order is the oldest installment first, then its penalty (`system_settings.allocation_order`, which can be switched to penalties first).
+  - Finance can allocate manually.
+- **The reservation deposit** is a receipt tied to the reservation. It is allocated to the down payment when the contract is signed.
+- **Post-dated cheques** allocate only once `cheque_status = cleared` (configurable).
+
+#### Late payment penalties (change 3)
+
+- **Policy:** `system_settings.late_penalty`, with a per-project override. Example: `{"mode": "pct", "rate": 1.5, "period": "month", "grace_days": 15, "cap_pct_of_installment": 10}`.
+  - `mode` is `pct` (% of the outstanding amount) or `fixed` (EGP).
+  - `period` is `day` or `month`.
+- **Snapshot:** the policy is copied into `payment_plans.penalty_policy` when the contract is signed, so changing the policy later never alters existing contracts.
+- **Daily overdue job:**
+  1. It marks installments `overdue` when they are past `due_date + grace_days` with an outstanding balance.
+  2. For each such installment it **recomputes**, rather than adds to, the single `late_penalty` charge from the outstanding-balance history. That history is built from allocation dates, and accrual starts after the grace period.
+  3. The amount is capped by `cap_pct_of_installment`.
+
+  Because the charge is a pure function of dates and payments, the job is idempotent: rerunning it or back-dating a payment never double-charges. Accrual stops on the date the installment is fully paid.
+- **Waiver:** Finance (`charges:waive`) can waive all or part of a penalty, with a required reason. It sets `waived_amount`, `waived_by_id`, `waived_at` and `waive_reason`, and is audited. The outstanding penalty is `amount − paid_amount − waived_amount`, and recomputation never undoes a waiver.
+
+### 2.6 Brokers, activities, notifications, audit, settings
+
+```mermaid
+erDiagram
+    broker_companies {
+        uuid id PK
+        string name_ar
+        string commercial_register_no
+        string tax_card_no
+        string phone_e164
+        enum status "active|suspended"
+        date agreement_start
+        date agreement_end
+    }
+    broker_agents {
+        uuid id PK
+        uuid broker_company_id FK
+        string full_name_ar
+        string phone_e164
+        string email
+        bool is_active
+    }
+    commission_rules {
+        uuid id PK
+        uuid project_id FK
+        uuid broker_company_id FK "null = default for project"
+        enum unit_type "null = all"
+        numeric rate_pct
+        enum basis "net_price|list_price"
+        numeric eligible_after_collected_pct "e.g. 10 = after 10% collected"
+        date effective_from
+        date effective_to
+    }
+    commissions {
+        uuid id PK
+        uuid contract_id FK
+        uuid broker_company_id FK
+        uuid broker_agent_id FK
+        uuid commission_rule_id FK
+        numeric base_amount
+        numeric rate_pct "snapshot"
+        numeric amount
+        enum status "pending|eligible|approved|paid|cancelled|clawback_due|clawed_back"
+        timestamptz eligible_at
+        timestamptz paid_at
+        string payment_reference
+    }
+    activities {
+        uuid id PK
+        enum type "call|whatsapp|meeting|note|task|email"
+        enum direction "inbound|outbound"
+        string subject
+        text body
+        enum call_outcome "answered|no_answer|busy|wrong_number"
+        int duration_sec
+        uuid contact_id FK
+        uuid lead_id FK
+        uuid unit_id FK
+        uuid assigned_to_id FK
+        timestamptz due_at "tasks"
+        timestamptz completed_at
+        enum priority "low|normal|high"
+    }
+    notifications {
+        uuid id PK
+        uuid user_id FK
+        string type "lead.assigned, hold.expiring, ..."
+        jsonb params "rendered per locale in UI/email"
+        string entity_type
+        uuid entity_id
+        timestamptz read_at
+        timestamptz emailed_at
+    }
+    notification_preferences {
+        uuid user_id PK,FK
+        string type PK
+        bool in_app
+        bool email
+    }
+    audit_logs {
+        bigint id PK
+        timestamptz occurred_at
+        uuid actor_user_id FK
+        enum actor_role
+        enum action "create|update|soft_delete|restore|state_change|login|export"
+        string entity_type
+        uuid entity_id
+        jsonb before
+        jsonb after
+        jsonb changed_fields
+        string request_id
+        inet ip
+    }
+    system_settings {
+        string key PK
+        jsonb value
+    }
+    broker_companies ||--o{ broker_agents : ""
+    broker_companies ||--o{ commission_rules : ""
+    broker_companies ||--o{ commissions : ""
+```
+
+- **Activities** use explicit nullable FKs (`contact_id`, `lead_id`, `unit_id`) with `CHECK (num_nonnulls(contact_id, lead_id, unit_id) >= 1)` instead of a polymorphic `entity_type`/`entity_id`, which keeps referential integrity.
+- **Timeline** per client or unit is a service-level UNION of activities, stage history, site visits, holds, reservations, contracts, payments and audit entries, sorted by time and paginated. No duplicate storage.
+- **Broker portal:** a broker user's queries are always filtered by `leads.broker_agent_id → broker_company_id`. Broker lead protection: if a broker submits a phone that already belongs to an open lead, the submission is rejected with a neutral message that does not leak the existing owner. The protection window defaults to 90 days, configurable.
+- **Audit** is written automatically from a SQLAlchemy `before_flush` hook that captures attribute history on every model, so nothing depends on developers remembering to log. Sensitive fields (`password_hash`, `*_enc`) are masked. The table is append-only: the app's DB role has no `UPDATE`/`DELETE` grant on it. Monthly partitioning is ready if volume grows. Approval decisions, cancellations, transfers, merges and penalty waivers each write an extra `state_change` entry that carries the business reason.
+- **Commissions on cancellation:** commissions that are `pending`, `eligible` or `approved` become `cancelled` automatically. Commissions already `paid` become `clawback_due`. Finance then deducts the amount from the broker's next payout or records a clawback, which moves the status to `clawed_back`.
+- **Main `system_settings` keys**, with per-project overrides in `project_settings (project_id, key, value)` where noted (\*):
+  - `hold_duration_minutes`\*
+  - `reservation_validity_days`\*
+  - `discount_limits`
+  - `cancellation_penalty_pct`\*
+  - `transfer_fee`\*
+  - `transfer_requires_no_arrears`
+  - `late_penalty`\*
+  - `allocation_order`
+  - `overdue_grace_days`
+  - `broker_protection_days`
+  - `lead_scoring_weights`
+  - `cheque_allocate_on`
+
+---
+
+## 3. Folder structure
+
+The backend uses vertical modules, each with the same clean-architecture layers (router → service → repository → models/schemas).
+
+```
+eshbelia-crm/
+├── docker-compose.yml          # api, web, db, redis, worker, beat (+ mailpit in dev profile)
+├── .env.example
+├── Makefile                    # up, down, migrate, seed, test, lint, typecheck, e2e, openapi
+├── README.md
+├── docs/
+│   ├── PLAN.md                 # this file
+│   ├── architecture.md         # Mermaid architecture diagram
+│   ├── erd.md
+│   ├── api.md
+│   └── adr/                    # short architecture decision records
+├── .github/workflows/ci.yml    # ruff, mypy, pytest+coverage, eslint, tsc, playwright
+│
+├── backend/
+│   ├── Dockerfile
+│   ├── pyproject.toml          # uv; ruff, mypy --strict, pytest, coverage
+│   ├── alembic.ini
+│   ├── alembic/versions/
+│   ├── app/
+│   │   ├── main.py             # app factory, middleware, routers, /health
+│   │   ├── api/v1.py           # mounts module routers
+│   │   ├── core/
+│   │   │   ├── config.py       # pydantic-settings
+│   │   │   ├── security.py     # JWT, password hashing (argon2)
+│   │   │   ├── permissions.py  # role → permission matrix, require() dependency
+│   │   │   ├── errors.py       # AppError hierarchy + RFC 7807 problem+json handlers
+│   │   │   ├── logging.py      # structlog JSON, request_id
+│   │   │   ├── rate_limit.py   # Redis token bucket
+│   │   │   ├── pagination.py   # page/size, sort, filter parsing
+│   │   │   ├── phone.py        # Egyptian phone normalisation
+│   │   │   ├── arabic.py       # Arabic text normalisation for search
+│   │   │   └── clock.py        # injectable now(), Africa/Cairo helpers
+│   │   ├── db/
+│   │   │   ├── base.py, session.py, mixins.py
+│   │   │   ├── audit.py        # before_flush audit capture
+│   │   │   └── repository.py   # BaseRepository (soft delete, scoping, paging)
+│   │   ├── modules/
+│   │   │   ├── auth/           # each module: router.py service.py repository.py
+│   │   │   ├── users/          #              models.py schemas.py deps.py
+│   │   │   ├── inventory/      # projects, plots, buildings, floors, units, price lists, land owners
+│   │   │   ├── contacts/
+│   │   │   ├── leads/          # capture API, scoring, assignment, pipeline, site visits
+│   │   │   ├── sales/          # holds, reservations, contracts, occupancy
+│   │   │   ├── finance/        # plan templates, schedules, payments, statements
+│   │   │   ├── brokers/        # companies, agents, commission rules, commissions, portal
+│   │   │   ├── activities/     # activities + timeline
+│   │   │   ├── notifications/
+│   │   │   ├── reports/        # dashboards + Excel export
+│   │   │   ├── documents/      # upload/download, storage backend (local volume, S3-ready)
+│   │   │   └── audit/
+│   │   ├── workers/
+│   │   │   ├── celery_app.py   # + beat schedule
+│   │   │   └── tasks/          # holds.py, installments.py, reminders.py, email.py
+│   │   └── templates/          # Jinja2: PDF statement/receipt, emails (ar/en)
+│   ├── scripts/seed.py         # Sadat City projects, Arabic names, EGP prices
+│   └── tests/
+│       ├── conftest.py         # real Postgres (testcontainers / CI service), transactional fixtures
+│       ├── factories/
+│       ├── unit/               # pure logic: phone, schedules, scoring, permissions
+│       └── integration/        # services + API, concurrency tests
+│
+└── frontend/
+    ├── Dockerfile
+    ├── package.json            # next 14, tanstack-query, next-intl, shadcn, dnd-kit, recharts
+    ├── playwright.config.ts
+    ├── e2e/                    # reservation.spec.ts, payment.spec.ts
+    ├── messages/ar.json, en.json
+    └── src/
+        ├── app/[locale]/
+        │   ├── (auth)/login/
+        │   ├── (app)/          # staff app shell (sidebar, RTL)
+        │   │   ├── dashboard/  projects/  units/  leads/  pipeline/
+        │   │   ├── contacts/  reservations/  contracts/  finance/
+        │   │   ├── brokers/  reports/  settings/  audit/
+        │   └── (broker)/portal/  # limited broker portal
+        ├── components/ui/      # shadcn (RTL-safe, logical props ms-/me-/ps-/pe-)
+        ├── features/<module>/  # hooks (TanStack Query), components, forms (zod)
+        ├── lib/api/            # typed client generated from OpenAPI (openapi-typescript)
+        └── lib/format.ts       # EGP currency, Cairo dates, digits
+```
+
+---
+
+## 4. Notable technical choices
+
+- **Arabic search:** an immutable SQL function `ar_normalize()` strips diacritics and tatweel and unifies أ/إ/آ→ا, ة→ه and ى→ي. Its output feeds a `tsvector` built with Postgres' built-in `arabic` snowball config plus `simple` for names. `pg_trgm` handles partial names and phone suffixes. The same normalisation runs on the query string.
+- **PDFs** (client statement, receipt) use WeasyPrint and HTML templates, because it shapes Arabic and RTL correctly. ReportLab does not.
+- **Excel** uses openpyxl with right-to-left sheet view for Arabic exports.
+- **Error format** is RFC 7807 `application/problem+json` with a stable `code` (e.g. `UNIT_NOT_AVAILABLE`) that the frontend translates.
+- **Lead capture API:** `POST /api/v1/public/leads` takes an API key header and an optional HMAC signature (for the WhatsApp bot). It is idempotent by `(source, external_ref)` and rate limited per client.
+- **Frontend API types** are generated from FastAPI's OpenAPI, so backend and frontend cannot drift.
+- **Extra compose service `beat`** (Celery beat) is needed for auto-release and overdue jobs. Mailpit is added under a `dev` profile so emails are visible locally.
+
+---
+
+## 5. Delivery phases (one commit each, more within large phases)
+
+| # | Phase | Main output |
+|---|---|---|
+| 0 | Scaffold | git init, compose, Makefile, CI skeleton, FastAPI + Next.js shells, /health, logging, error format |
+| 1 | Platform core | users/teams, JWT + refresh rotation, RBAC, audit hook, soft delete, pagination/filter/sort, RTL app shell + login |
+| 2 | Inventory | projects → units, owner share, price lists + versions, availability grid |
+| 3 | Contacts & leads | phone normalisation, duplicates, scoring, round-robin, capture API, Arabic search |
+| 4 | Pipeline & activities | Kanban (dnd-kit), stage history, site visits + reminders, activities, timeline |
+| 5 | Holds, reservations, contracts | locking, occupancy + status triggers, auto-release job, discount approval + `approval_requests`, document upload |
+| 6 | Finance | plan templates, schedule generation, payments/allocations, charges, late penalties + waivers, overdue job, PDF statement |
+| 7 | Brokers | companies/agents, commission rules + commissions, broker portal |
+| 8 | Contract lifecycle | cancellation + refunds + commission cancel/clawback, transfer (تنازل), handover → delivered |
+| 9 | Notifications | in-app + email, preferences, all triggers |
+| 11 | Hardening & docs | seed data, Playwright flows, coverage ≥70% on services, README/ERD/API docs |
+
+---
+
+## 6. Agreed defaults
+
+1. **Digits:** the Arabic UI uses Western digits (0-9), which is common in Egyptian business software. Arabic-Indic (٠-٩) can be a user setting.
+2. **Owner-share units** are fully outside sales. An Admin can "release" one back to inventory, for example when the owner asks Eshbelia to sell it. That action is audited.
+3. **Contracts without a prior reservation** are allowed (direct cash deal) but still go through the same lock and occupancy row.
+4. **Maintenance deposit** (وديعة الصيانة) is part of plan templates as its own installment kind.
+5. **Joint buyers** are supported through `contract_parties`.
+6. **One commission per contract.** Broker lead protection lasts 90 days.
+7. **File storage** is a local Docker volume behind a storage interface, so S3 or MinIO can be swapped in later without code changes.
+8. **Transfer approval** is done by a Sales Director (or Admin), the same as cancellation. A transfer also needs no overdue installments, which is configurable.
+9. **`delivered` takes precedence over `sold`** for unit status. Whether a contract is fully paid is always read from `contracts.fully_paid_at`.
+10. **Payment allocation order** defaults to principal first (oldest installment, then its penalty), configurable.
+11. **Unsigned drafts with no payments** can be voided by a Sales Manager without the cancellation approval flow.
+
+---
+
+## 7. Changes in v2 (approved 2026-12-22)
+
+| # | Change | Where |
+|---|---|---|
+| 1 | Contract cancellation: reason, penalty %, refund amount, refund payments (negative), commission auto-cancel or clawback, unit and occupancy released, Sales Director approval, audited | §2.4, §2.5, §2.6 |
+| 2 | Unit transfer (تنازل): new buyer(s), transfer fee charge, ownership history in `contract_parties`, remaining installments kept | §2.4 |
+| 3 | Late payment penalties: % or fixed per day/month after grace, idempotent recompute by the overdue job, Finance waiver with reason | §2.5 |
+| 4 | Discount approval: per-role limits in `system_settings`, `pending_approval` status, `approval_requests` | §2.4 |
+| 5 | Lead stages `reservation`, `contract` and `won` set only by sales events. Kanban and API block manual moves into or out of them | §2.3 |
+| 6 | `units.status` kept in sync with `unit_occupancy` by DB triggers, with a guard against direct writes. `sold` = fully paid, new `delivered` status | §2.2, §2.4 |
+| 7 | Duplicate phone becomes a soft stop with attach or merge, plus an explicit shared-number flag enforced by composite FK and partial unique index | §2.3 |

@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Neutral surfaces; brand is a deep olive-teal (Eshbelia: Seville's olive groves). */
+    --background: 40 20% 98%;
+    --foreground: 200 18% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 200 18% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 18% 14%;
+    --primary: 172 45% 26%;
+    --primary-foreground: 40 30% 98%;
+    --secondary: 40 18% 93%;
+    --secondary-foreground: 200 18% 18%;
+    --muted: 40 14% 94%;
+    --muted-foreground: 200 8% 42%;
+    --accent: 38 60% 92%;
+    --accent-foreground: 30 50% 22%;
+    --destructive: 0 70% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 55% 32%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 92% 44%;
+    --warning-foreground: 0 0% 100%;
+    --border: 40 12% 88%;
+    --input: 40 12% 84%;
+    --ring: 172 45% 30%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 200 20% 8%;
+    --foreground: 40 20% 94%;
+    --card: 200 18% 11%;
+    --card-foreground: 40 20% 94%;
+    --popover: 200 18% 11%;
+    --popover-foreground: 40 20% 94%;
+    --primary: 172 40% 52%;
+    --primary-foreground: 200 20% 8%;
+    --secondary: 200 14% 18%;
+    --secondary-foreground: 40 20% 94%;
+    --muted: 200 14% 16%;
+    --muted-foreground: 200 8% 64%;
+    --accent: 200 14% 20%;
+    --accent-foreground: 40 20% 94%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 45% 44%;
+    --success-foreground: 200 20% 8%;
+    --warning: 36 85% 52%;
+    --warning-foreground: 200 20% 8%;
+    --border: 200 14% 20%;
+    --input: 200 14% 24%;
+    --ring: 172 40% 52%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "tnum" 1; /* tabular figures: prices and tables line up */
+  }
+
+  /* Arabic glyphs need a little more line height than Latin. */
+  :lang(ar) body {
+    line-height: 1.7;
+  }
+}
