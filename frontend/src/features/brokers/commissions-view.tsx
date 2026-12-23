@@ -164,6 +164,8 @@ export function commissionActions(status: CommissionStatus): DialogKind[] {
       return ["approve", "adjust", "cancel"];
     case "approved":
       return ["pay", "cancel"];
+    case "clawback_due":
+      return ["clawback"];
     default:
       return [];
   }
@@ -267,7 +269,7 @@ export function CommissionDialog({ kind, commission: c, onClose }: { kind: Dialo
     event.preventDefault();
     const next: Record<string, string> = {};
     if (needsReason && notes.trim().length < 5) next.notes = t("validation.reason");
-    if (kind === "pay") {
+    if (kind === "pay" || kind === "clawback") {
       if (!paidOn) next.paidOn = t("validation.date");
       else if (paidOn > cairoToday()) next.paidOn = t("validation.notFuture");
       if (!reference.trim()) next.reference = t("validation.reference");
@@ -280,9 +282,11 @@ export function CommissionDialog({ kind, commission: c, onClose }: { kind: Dialo
         ? { kind, version: c.version, notes: notes.trim() || null }
         : kind === "pay"
           ? { kind, version: c.version, paid_on: paidOn, payment_reference: reference.trim() }
-          : kind === "cancel"
-            ? { kind, version: c.version, reason: notes.trim() }
-            : { kind, version: c.version, rate_pct: moneyValue(rate), basis, reason: notes.trim() };
+          : kind === "clawback"
+            ? { kind, version: c.version, clawed_back_on: paidOn, clawback_reference: reference.trim() }
+            : kind === "cancel"
+              ? { kind, version: c.version, reason: notes.trim() }
+              : { kind, version: c.version, rate_pct: moneyValue(rate), basis, reason: notes.trim() };
     try {
       await act.mutateAsync({ id: c.id, action });
       toast.success(t(`commissions.done.${kind}`, { number: c.contract_number }));
@@ -310,12 +314,12 @@ export function CommissionDialog({ kind, commission: c, onClose }: { kind: Dialo
             <Fact label={t("fields.amount")} strong>{formatEGP(c.amount, locale)} <span className="text-sm font-normal text-muted-foreground">({formatPct(c.rate_pct, locale)})</span></Fact>
             {c.approved_by_name ? <Fact label={t("fields.approvedBy")}>{c.approved_by_name}</Fact> : null}
           </dl>
-          {kind === "pay" ? (
+          {kind === "pay" || kind === "clawback" ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("fields.paidOn")} error={errors.paidOn}>
+              <Field label={kind === "clawback" ? t("fields.clawedBackOn") : t("fields.paidOn")} error={errors.paidOn}>
                 {(f) => <Input {...f} type="date" value={paidOn} max={cairoToday()} onChange={(e) => setPaidOn(e.target.value)} />}
               </Field>
-              <Field label={t("fields.paymentReference")} error={errors.reference}>
+              <Field label={kind === "clawback" ? t("fields.clawbackReference") : t("fields.paymentReference")} error={errors.reference}>
                 {(f) => <Input {...f} value={reference} onChange={(e) => setReference(e.target.value)} dir="ltr" className="text-start" maxLength={100} autoFocus />}
               </Field>
             </div>
@@ -323,7 +327,7 @@ export function CommissionDialog({ kind, commission: c, onClose }: { kind: Dialo
           {kind === "adjust" ? (
             <AdjustFields commission={c} rate={rate} setRate={setRate} basis={basis} setBasis={setBasis} error={errors.rate} locale={locale} />
           ) : null}
-          {kind !== "pay" ? (
+          {kind !== "pay" && kind !== "clawback" ? (
             <Field label={needsReason ? t("fields.reason") : t("fields.notes")} optional={needsReason ? undefined : common("optional")} error={errors.notes}>
               {(f) => <textarea {...f} value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={500} className={cn(inputClassName, "h-auto py-2")} autoFocus={kind !== "adjust"} />}
             </Field>
@@ -396,7 +400,9 @@ export function ContractCommission({ commission: c }: { commission: CommissionOu
         <Fact label={t("fields.rate")}>{formatPct(c.rate_pct, locale)} <span className="text-muted-foreground">· {t(`basis.${c.basis}`)}</span></Fact>
         <Fact label={t("fields.amount")} strong>{formatEGP(c.amount, locale)}</Fact>
         {c.paid_on ? <Fact label={t("fields.paidOn")}>{formatDate(day(c.paid_on), locale)} · <bdi dir="ltr">{c.payment_reference}</bdi></Fact> : null}
+        {c.clawed_back_on ? <Fact label={t("fields.clawedBackOn")}>{formatDate(day(c.clawed_back_on), locale)} · <bdi dir="ltr">{c.clawback_reference}</bdi></Fact> : null}
       </dl>
+      {c.status === "clawback_due" ? <p className="mt-3 rounded-md bg-warning/10 p-3 text-sm">{t("commissions.clawbackDueHint")}</p> : null}
       {c.status === "pending" || c.status === "eligible" ? (
         <div className="mt-3"><Progress value={Number(c.collected_pct)} threshold={Number(c.eligible_after_collected_pct)} locale={locale} /></div>
       ) : null}
@@ -405,7 +411,7 @@ export function ContractCommission({ commission: c }: { commission: CommissionOu
       {actions.length ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {actions.map((kind) => (
-            <Button key={kind} size="sm" variant={kind === "approve" || kind === "pay" ? "default" : "outline"} className={cn(kind === "cancel" && "text-destructive hover:text-destructive")} onClick={() => setDialog(kind)}>
+            <Button key={kind} size="sm" variant={kind === "approve" || kind === "pay" || kind === "clawback" ? "default" : "outline"} className={cn(kind === "cancel" && "text-destructive hover:text-destructive")} onClick={() => setDialog(kind)}>
               {t(`commissions.${kind}`)}
             </Button>
           ))}

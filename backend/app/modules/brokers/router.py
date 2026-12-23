@@ -19,6 +19,7 @@ from app.modules.brokers.schemas import (
     CommissionAdjust,
     CommissionApprove,
     CommissionCancel,
+    CommissionClawback,
     CommissionOut,
     CommissionPay,
     CommissionTotals,
@@ -383,6 +384,23 @@ async def pay_commission(
     service: Commissions,
 ) -> CommissionOut:
     await service.pay(principal, commission_id, body)
+    return await _after(service, principal, commission_id)
+
+
+@commissions_router.post(
+    "/{commission_id}/clawback",
+    response_model=CommissionOut,
+    responses=_ERRORS,
+    summary="Record that the broker paid back a clawed-back commission",
+    description="Only for `clawback_due`: the contract was cancelled after the payout.",
+)
+async def clawback_commission(
+    commission_id: uuid.UUID,
+    body: CommissionClawback,
+    principal: CanManageCommissions,
+    service: Commissions,
+) -> CommissionOut:
+    await service.clawback(principal, commission_id, body)
     return await _after(service, principal, commission_id)
 
 

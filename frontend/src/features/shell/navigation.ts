@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Ban,
   BadgeCheck,
   Banknote,
@@ -12,6 +13,7 @@ import {
   Columns3,
   Contact2,
   FileSignature,
+  FileX2,
   Inbox,
   Webhook,
   LayoutDashboard,
@@ -56,6 +58,8 @@ export const NAVIGATION: NavSection[] = [
       { href: "/reservations", key: "reservations", icon: Receipt, permission: "leads:read" },
       { href: "/contracts", key: "contracts", icon: FileSignature, permission: "contracts:read" },
       { href: "/approvals", key: "approvals", icon: BadgeCheck, permission: "contracts:read" },
+      { href: "/transfers", key: "transfers", icon: ArrowLeftRight, permission: "contracts:read" },
+      { href: "/cancellations", key: "cancellations", icon: FileX2, permission: "contracts:read" },
     ],
   },
   {
@@ -88,6 +92,7 @@ export const NAVIGATION: NavSection[] = [
       { href: "/users", key: "users", icon: Users, permission: "users:read" },
       { href: "/teams", key: "teams", icon: UsersRound, permission: "teams:read" },
       { href: "/lost-reasons", key: "lostReasons", icon: Ban, permission: "settings:manage" },
+      { href: "/cancellation-reasons", key: "cancellationReasons", icon: FileX2, permission: "settings:manage" },
       { href: "/lead-capture", key: "leadCapture", icon: Webhook, permission: "integrations:manage" },
       { href: "/audit", key: "audit", icon: ScrollText, permission: "audit:read" },
     ],

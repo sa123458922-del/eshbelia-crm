@@ -341,6 +341,10 @@ class StatementParty(BaseModel):
     name_en: str | None
     share_pct: Decimal
     national_id_masked: str | None = None
+    # Ownership period (a transfer ends one and starts the next); payments dated before a
+    # former owner's ``valid_to`` were theirs.
+    valid_from: date | None = None
+    valid_to: date | None = None
 
 
 class Statement(BaseModel):
@@ -358,6 +362,7 @@ class Statement(BaseModel):
     client_name_en: str | None
     client_phone: str | None
     parties: list[StatementParty]
+    former_parties: list[StatementParty] = Field(default_factory=list)
     list_price: Decimal
     discount_amount: Decimal
     net_price: Decimal

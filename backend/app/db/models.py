@@ -28,6 +28,7 @@ from app.modules.inventory.models import (
     Unit,
 )
 from app.modules.leads.models import Lead, TeamAssignmentCursor
+from app.modules.lifecycle.models import CancellationReason, ContractCancellation, ContractTransfer
 from app.modules.pipeline.models import LeadStageHistory, LostReason, SiteVisit
 from app.modules.sales.models import (
     ApprovalRequest,
@@ -49,14 +50,17 @@ __all__ = [
     "BrokerAgent",
     "BrokerCompany",
     "Building",
+    "CancellationReason",
     "Commission",
     "CommissionRule",
     "Contact",
     "ContactMerge",
     "ContactPhone",
     "Contract",
+    "ContractCancellation",
     "ContractCharge",
     "ContractParty",
+    "ContractTransfer",
     "Document",
     "Floor",
     "Installment",

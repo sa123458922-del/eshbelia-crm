@@ -64,7 +64,7 @@ class ContractStatus(StrEnum):
     DRAFT = "draft"
     PENDING_APPROVAL = "pending_approval"
     SIGNED = "signed"
-    CANCELLATION_PENDING = "cancellation_pending"  # phase 8
+    CANCELLATION_PENDING = "cancellation_pending"
     CANCELLED = "cancelled"
 
 
@@ -73,8 +73,8 @@ OPEN_CONTRACT_STATUSES = frozenset({ContractStatus.DRAFT, ContractStatus.PENDING
 
 class ApprovalKind(StrEnum):
     CONTRACT_DISCOUNT = "contract_discount"
-    CONTRACT_CANCELLATION = "contract_cancellation"  # phase 8
-    CONTRACT_TRANSFER = "contract_transfer"  # phase 8
+    CONTRACT_CANCELLATION = "contract_cancellation"
+    CONTRACT_TRANSFER = "contract_transfer"
 
 
 class ApprovalStatus(StrEnum):
@@ -292,6 +292,11 @@ class Contract(Entity, Base):
         CheckConstraint(
             "status <> 'cancelled' OR cancel_reason IS NOT NULL", name="cancel_has_reason"
         ),
+        # A handed-over unit stays sold to someone: such a contract can't be cancelled.
+        CheckConstraint(
+            "handed_over_at IS NULL OR (status = 'signed' AND handed_over_by_id IS NOT NULL)",
+            name="handover_signed",
+        ),
     )
 
     contract_number: Mapped[str] = mapped_column(String(30), nullable=False)
@@ -342,7 +347,14 @@ class Contract(Entity, Base):
         UUID(as_uuid=True), ForeignKey("users.id")
     )
     fully_paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # phase 6
-    handed_over_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # phase 8
+    handed_over_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    handed_over_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id")
+    )
+    handover_document_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.id", use_alter=True)
+    )
+    handover_notes: Mapped[str | None] = mapped_column(String(1000))
     signed_document_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("documents.id", use_alter=True)
     )
@@ -358,7 +370,8 @@ class Contract(Entity, Base):
 
 class ContractParty(Entity, Base):
     """A buyer on a contract. Joint buyers split ``share_pct`` (total 100). ``valid_to`` is
-    set when a transfer (Phase 8) ends this party's ownership; null means a current owner."""
+    set when a transfer ends this party's ownership; null means a current owner.
+    ``transfer_id`` is the transfer that made this party an owner."""
 
     __tablename__ = "contract_parties"
     __table_args__ = (
@@ -385,12 +398,14 @@ class ContractParty(Entity, Base):
     )
     valid_from: Mapped[date] = mapped_column(Date, nullable=False)
     valid_to: Mapped[date | None] = mapped_column(Date)
-    transfer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))  # phase 8
+    transfer_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("contract_transfers.id")
+    )
 
 
 class ApprovalRequest(Entity, Base):
-    """Something that needs a more senior person's yes. Phase 5 uses it for discounts over
-    the creator's limit; Phase 8 adds cancellations and transfers."""
+    """Something that needs a more senior person's yes: a discount over the creator's limit,
+    a contract cancellation or a transfer (each points at its own request row)."""
 
     __tablename__ = "approval_requests"
     __table_args__ = (
@@ -407,6 +422,14 @@ class ApprovalRequest(Entity, Base):
             "kind <> 'contract_discount' OR required_discount_pct IS NOT NULL",
             name="discount_has_pct",
         ),
+        CheckConstraint(
+            "(kind = 'contract_cancellation') = (cancellation_id IS NOT NULL)",
+            name="cancellation_has_request",
+        ),
+        CheckConstraint(
+            "(kind = 'contract_transfer') = (transfer_id IS NOT NULL)",
+            name="transfer_has_request",
+        ),
     )
 
     kind: Mapped[ApprovalKind] = mapped_column(
@@ -415,8 +438,12 @@ class ApprovalRequest(Entity, Base):
     contract_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=False
     )
-    cancellation_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))  # phase 8
-    transfer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))  # phase 8
+    cancellation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("contract_cancellations.id")
+    )
+    transfer_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("contract_transfers.id")
+    )
     payload: Mapped[dict[str, Any]] = mapped_column(
         JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
     )

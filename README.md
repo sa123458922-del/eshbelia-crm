@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–7 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–8 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -29,12 +29,14 @@ The API applies database migrations every time it starts.
 The database starts empty. Either load the demo staff:
 
 ```bash
-make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 31 leads, 3 broker companies
+make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 31 leads, 3 broker companies, a transfer, a cancellation and a handover
 ```
 
 The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4). The demo leads come from every source, include a re-inquiry and a family sharing one landline, and are routed D7 → team 1 and D4 → team 2. Each has a believable history (calls, WhatsApp messages, completed visits, stage moves); two were lost, and there are upcoming visits and follow-up tasks, one of them overdue.
 
 The demo brokers are three Sadat City brokerages: one active with two agents, one active with one agent, and one whose agreement has ended. There is a general 2.5% commission rule and a 3% rule for the first company in District 4. The first company has three registered clients; one has signed a contract and paid enough for its commission to be eligible. The broker login `broker1@eshbelia.example` opens the broker portal.
+
+The contract lifecycle demo: one contract was transferred to a new buyer a week ago; one was cancelled for financial hardship with a 10% deduction and half its refund paid by cheque; and the fully paid cash contract has been handed over and has a transfer request waiting for the sales director.
 
 They all share the password in `SEED_USER_PASSWORD` (see `.env.example`); sign in as `admin@eshbelia.example`. The seed refuses to run when `APP_ENV=production`.
 
@@ -124,6 +126,15 @@ Details: [docs/PLAN.md §13](docs/PLAN.md#13-decisions-made-while-building-phase
 - **Commissions** (`/commissions`): created when a broker client's contract is signed, and eligible once enough is collected. Finance approves them, records the payout, or cancels them with a reason, and can adjust the rate before approval. If no rule matched, the rate starts at 0% for Finance to set.
 
 Details: [docs/PLAN.md §14](docs/PLAN.md#14-decisions-made-while-building-phase-7).
+
+## Cancellation, transfer and handover
+
+- **Cancellation:** anyone selling can ask to cancel a signed contract, with a reason and a deduction (a % of what the client has paid, 10% by default per project). Payments pause until the Sales Director decides; they can change the deduction. Approval cancels the unpaid installments, frees the unit, marks the lead lost, and cancels the broker's commission, or flags it for clawback if it was already paid.
+- **Refunds:** Finance pays the refund from the contract page, in one or several payments, by any method. Each is a negative receipt in the ledger. Reasons are kept in `/cancellation-reasons`, and every cancellation is listed in `/cancellations`.
+- **Transfer (تنازل):** moves a signed contract to new buyers from a chosen date, with a transfer fee (% of the net price or fixed, per project). It needs the Sales Director's approval and, by default, no overdue installments. Remaining installments and the payment history stay with the contract; former buyers stay on the record and the statement. All transfers are in `/transfers`.
+- **Handover:** records the day the keys were handed over; the unit becomes *delivered*, and the contract can no longer be cancelled.
+
+Details: [docs/PLAN.md §15](docs/PLAN.md#15-decisions-made-while-building-phase-8).
 
 ## Architecture
 

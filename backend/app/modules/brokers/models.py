@@ -57,7 +57,7 @@ class CommissionStatus(StrEnum):
     APPROVED = "approved"
     PAID = "paid"
     CANCELLED = "cancelled"
-    CLAWBACK_DUE = "clawback_due"  # phase 8: the contract was cancelled after payout
+    CLAWBACK_DUE = "clawback_due"  # the contract was cancelled after payout
     CLAWED_BACK = "clawed_back"
 
 
@@ -198,6 +198,15 @@ class Commission(Entity, Base):
         CheckConstraint(
             "status <> 'cancelled' OR cancel_reason IS NOT NULL", name="cancel_has_reason"
         ),
+        CheckConstraint(
+            "status NOT IN ('clawback_due', 'clawed_back') OR clawback_due_at IS NOT NULL",
+            name="clawback_has_time",
+        ),
+        CheckConstraint(
+            "status <> 'clawed_back' "
+            "OR (clawed_back_on IS NOT NULL AND clawed_back_at IS NOT NULL)",
+            name="clawed_back_has_date",
+        ),
         Index("ix_commissions_status", "status"),
         Index("ix_commissions_company", "broker_company_id"),
     )
@@ -239,6 +248,11 @@ class Commission(Entity, Base):
     payment_reference: Mapped[str | None] = mapped_column(String(120))
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_reason: Mapped[str | None] = mapped_column(String(300))
+    # Paid out, then the contract was cancelled: the broker owes it back.
+    clawback_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    clawed_back_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    clawed_back_on: Mapped[date | None] = mapped_column(Date)
+    clawback_reference: Mapped[str | None] = mapped_column(String(120))
     notes: Mapped[str | None] = mapped_column(String(500))
     version: Mapped[int] = version_column()
 

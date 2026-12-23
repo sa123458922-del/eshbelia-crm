@@ -115,9 +115,11 @@ async def vacate(session: AsyncSession, unit: Unit) -> None:
     await session.refresh(unit, attribute_names=["status"])
 
 
-async def next_number(session: AsyncSession, kind: Literal["R", "C", "P"], at: datetime) -> str:
-    """``ESH-R-2026-000001`` (R reservation, C contract, P payment receipt): gapless per
-    kind and Cairo year (the counter row stays locked until the transaction ends, and a
+async def next_number(
+    session: AsyncSession, kind: Literal["R", "C", "P", "T"], at: datetime
+) -> str:
+    """``ESH-R-2026-000001`` (R reservation, C contract, P payment receipt, T transfer):
+    gapless per kind and Cairo year (the counter row stays locked until the transaction ends, and a
     rollback gives the number back)."""
     year = to_cairo(at).year
     stmt = (

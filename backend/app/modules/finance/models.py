@@ -297,7 +297,9 @@ class ContractCharge(Entity, Base):
     installment_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("installments.id")
     )
-    transfer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))  # phase 8
+    transfer_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("contract_transfers.id")
+    )
     description: Mapped[str | None] = mapped_column(String(300))
     due_date: Mapped[date] = mapped_column(Date, nullable=False)
     amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
@@ -356,6 +358,21 @@ class Payment(Entity, Base):
             "method <> 'cheque' OR kind <> 'receipt' OR cheque_number IS NOT NULL",
             name="cheque_has_number",
         ),
+        # A signed contract's money goes back only through its cancellation; a refund's
+        # reversal keeps the link so the refunded total is one sum.
+        CheckConstraint(
+            "kind <> 'refund' OR contract_id IS NULL OR cancellation_id IS NOT NULL",
+            name="contract_refund_has_cancellation",
+        ),
+        CheckConstraint(
+            "cancellation_id IS NULL OR kind IN ('refund', 'reversal')",
+            name="cancellation_only_refunds",
+        ),
+        Index(
+            "ix_payments_cancellation",
+            "cancellation_id",
+            postgresql_where=text("cancellation_id IS NOT NULL"),
+        ),
     )
 
     receipt_number: Mapped[str] = mapped_column(String(30), nullable=False)
@@ -369,7 +386,9 @@ class Payment(Entity, Base):
     reservation_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("reservations.id")
     )
-    cancellation_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))  # phase 8
+    cancellation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("contract_cancellations.id")
+    )
     amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     paid_on: Mapped[date] = mapped_column(Date, nullable=False)
     method: Mapped[PaymentMethod] = mapped_column(

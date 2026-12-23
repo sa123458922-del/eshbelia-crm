@@ -80,7 +80,7 @@ export function ContractFinance({ contract }: { contract: ContractDetail }) {
       {live ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label={t("totals.paid")} value={formatEGP(totals.paid, locale)} tone="good" hint={t("totals.ofTotal", { total: formatEGP(totals.plan_total, locale) })} />
-          <Stat label={t("totals.outstanding")} value={formatEGP(totals.outstanding, locale)} hint={s.fully_paid_at ? t("totals.fullyPaid") : undefined} />
+          <Stat label={t("totals.outstanding")} value={formatEGP(totals.outstanding, locale)} hint={s.fully_paid_at ? (Number(totals.outstanding) > 0 ? t("totals.pricePaid") : t("totals.fullyPaid")) : undefined} />
           <Stat label={t("totals.overdue")} value={formatEGP(totals.overdue, locale)} tone={Number(totals.overdue) > 0 ? "bad" : undefined} hint={Number(totals.penalties_outstanding) > 0 ? t("totals.penalties", { amount: formatEGP(totals.penalties_outstanding, locale) }) : undefined} />
           <Stat
             label={t("totals.nextDue")}

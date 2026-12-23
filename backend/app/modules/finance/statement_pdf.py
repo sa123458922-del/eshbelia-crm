@@ -53,6 +53,8 @@ LABELS: dict[str, tuple[str, str]] = {
     "status": ("حالة العقد", "Status"),
     "client": ("العميل", "Client"),
     "phone": ("الهاتف", "Phone"),
+    "former": ("المشترون السابقون", "Former buyers"),
+    "until": ("حتى", "until"),
     "unit": ("الوحدة", "Unit"),
     "project": ("المشروع", "Project"),
     "signed": ("تاريخ التوقيع", "Signed"),
@@ -241,6 +243,7 @@ def render(statement: Statement, lang: str = "ar") -> bytes:
                 (w.label("status"), w.enum(s.contract_status.value)),
                 (w.label("client"), w.name(s.client_name_ar, s.client_name_en)),
                 (w.label("phone"), s.client_phone or "—"),
+                *([(w.label("former"), _former(w, s))] if s.former_parties else []),
                 (w.label("project"), w.name(s.project_name_ar, s.project_name_en)),
                 (w.label("unit"), unit),
                 (w.label("signed"), day(s.signed_at)),
@@ -327,6 +330,17 @@ def render(statement: Statement, lang: str = "ar") -> bytes:
     story += [Spacer(1, 6 * mm), w.p(w.label("footer"), w.small)]
     doc.build(story, onFirstPage=_page_number(w), onLaterPages=_page_number(w))
     return buffer.getvalue()
+
+
+def _former(w: Writer, s: Statement) -> str:
+    """Who owned the contract before a transfer, and until when."""
+    until = LABELS["until"][0 if w.ar else 1]
+    names = (
+        f"{((p.name_ar or p.name_en) if w.ar else (p.name_en or p.name_ar)) or '—'} "
+        f"({until} {day(p.valid_to)})"
+        for p in s.former_parties
+    )
+    return w.text(("، " if w.ar else ", ").join(names))
 
 
 def _widths(total: float, shares: Sequence[float]) -> list[float]:

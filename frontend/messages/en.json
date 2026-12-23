@@ -54,7 +54,10 @@
     "sectionBrokers": "Brokers",
     "brokers": "Broker companies",
     "commissions": "Commissions",
-    "commissionRules": "Commission rules"
+    "commissionRules": "Commission rules",
+    "transfers": "Transfers",
+    "cancellations": "Cancellations",
+    "cancellationReasons": "Cancellation reasons"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -73,7 +76,7 @@
       "audit": "Who changed what, and when, across the system.",
       "reservations": "Deposits on units and when they expire.",
       "contracts": "Drafts, approvals and signed contracts.",
-      "approvals": "Discounts waiting for a manager's decision.",
+      "approvals": "Discounts, cancellations and transfers waiting for a decision.",
       "home": "Your start page.",
       "pipeline": "Every open lead by stage, drag to move it on.",
       "leads": "Requests from clients, newest first.",
@@ -89,7 +92,10 @@
       "paymentPlans": "The cash and installment plans offered to clients.",
       "brokers": "Broker companies, their agents and portal logins.",
       "commissions": "What each broker has earned, approved and been paid.",
-      "commissionRules": "Commission rates by company, project and unit type."
+      "commissionRules": "Commission rates by company, project and unit type.",
+      "transfers": "Contracts moved to new buyers.",
+      "cancellations": "Cancelled contracts and their refunds.",
+      "cancellationReasons": "Why contracts are cancelled."
     },
     "comingSoon": "Your day-to-day tools (projects, units, clients and contracts) will appear here as they are enabled in the coming phases.",
     "system": "System status"
@@ -855,8 +861,8 @@
     "PAYMENT_ALREADY_REVERSED": "This payment has already been reversed.",
     "PAYMENT_NOT_REVERSIBLE": "This payment can't be reversed (a pending or bounced cheque, or a reversal itself).",
     "CHEQUE_NOT_PENDING": "This cheque has already been cleared or bounced.",
-    "REFUND_TOO_LARGE": "The refund is more than the deposit still held.",
-    "REFUND_NOT_ALLOWED": "Only the deposit of a cancelled or expired reservation can be refunded.",
+    "REFUND_TOO_LARGE": "The refund is more than what is still owed.",
+    "REFUND_NOT_ALLOWED": "Only a cancelled or expired reservation's deposit, or an approved contract cancellation, can be refunded.",
     "CHARGE_NOT_FOUND": "That charge no longer exists.",
     "CHARGE_NOT_OPEN": "This charge is already paid, waived or cancelled.",
     "WAIVE_TOO_LARGE": "You can't waive more than is still owed.",
@@ -875,7 +881,20 @@
     "COMMISSION_RULE_NOT_FOUND": "That commission rule no longer exists.",
     "COMMISSION_RULE_OVERLAP": "Another rule already covers the same company, project and unit type for these dates.",
     "COMMISSION_NOT_FOUND": "That commission no longer exists.",
-    "COMMISSION_STATUS_INVALID": "The commission's status changed, so this action is no longer available. Reload to see it."
+    "COMMISSION_STATUS_INVALID": "The commission's status changed, so this action is no longer available. Reload to see it.",
+    "CANCELLATION_REASON_NOT_FOUND": "That cancellation reason no longer exists or is turned off.",
+    "CANCELLATION_NOT_FOUND": "This cancellation was not found.",
+    "CANCELLATION_NOT_PENDING": "This cancellation request has already been decided.",
+    "CONTRACT_CANCELLATION_PENDING": "A cancellation request is open on this contract. Decide it first.",
+    "CONTRACT_HANDED_OVER": "The unit has been handed over, so the contract can't be cancelled.",
+    "CHEQUES_PENDING": "Cheques on this contract are still waiting to clear. Clear or bounce them first.",
+    "TRANSFER_NOT_FOUND": "This transfer was not found.",
+    "TRANSFER_PENDING": "A transfer request is open on this contract. Decide it first.",
+    "TRANSFER_NOT_PENDING": "This transfer request has already been decided.",
+    "TRANSFER_ARREARS": "The contract has overdue installments. They must be paid before a transfer.",
+    "TRANSFER_SAME_BUYERS": "The new buyers are the same as the current ones.",
+    "TRANSFER_DATE_INVALID": "The effective date must be between the last ownership change and today.",
+    "APPROVAL_KIND_MISMATCH": "Decide this request from the contract page."
   },
   "notFound": {
     "title": "Page not found",
@@ -1674,7 +1693,7 @@
       "editParties": "Edit buyers",
       "details": "Details",
       "direct": "Direct (no reservation)",
-      "approvals": "Discount approvals",
+      "approvals": "Approvals",
       "requestedBy": "Asked by {who} · {when}",
       "decidedBy": "Decided by {who} · {when}",
       "pendingTitle": "A {pct} discount is waiting for approval",
@@ -1713,17 +1732,20 @@
       "voidHint": "The draft is cancelled and the unit becomes available again.",
       "voidHintReservation": "The draft is cancelled. If its reservation is still valid, the reservation becomes active again; otherwise the unit is freed.",
       "voidConfirm": "Void contract",
-      "voided": "{number} voided"
+      "voided": "{number} voided",
+      "delivered": "Delivered",
+      "cancellationPending": "A cancellation request is waiting for approval. Payments are paused until it is decided.",
+      "formerOwner": "Former buyer, until {date}"
     },
     "approvals": {
       "title": "Approvals",
-      "description": "Discounts above the agent's limit. You can approve up to your own limit, and never your own request.",
-      "descriptionRequester": "Discounts you asked for and what was decided.",
+      "description": "Discounts above the agent's limit, contract cancellations and transfers. You never decide your own request.",
+      "descriptionRequester": "The requests you made and what was decided.",
       "whose": "Requested by",
       "everyone": "Everyone",
       "mine": "My requests",
       "empty": "Nothing here.",
-      "emptyPending": "No discounts waiting for a decision.",
+      "emptyPending": "Nothing waiting for a decision.",
       "pct": "Discount",
       "kind": {
         "contract_discount": "Discount",
@@ -1739,7 +1761,11 @@
       "rejectHint": "The agent sees your reason. The contract can't be signed until the discount changes.",
       "approved": "Discount on {number} approved",
       "rejected": "Discount on {number} rejected",
-      "note": "Note"
+      "note": "Note",
+      "kindLabel": "Request type",
+      "allKinds": "All types",
+      "decideOnContract": "Decide on the contract",
+      "openContract": "Open contract"
     },
     "documents": {
       "title": "Documents",
@@ -1963,7 +1989,8 @@
       "fullyPaid": "Fully paid",
       "overdue": "Overdue",
       "penalties": "+ {amount} penalties",
-      "nextDue": "Next due"
+      "nextDue": "Next due",
+      "pricePaid": "Price paid in full; other charges remain"
     },
     "plan": {
       "title": "Payment plan",
@@ -2107,7 +2134,9 @@
       "approvedBy": "Approved by",
       "paidOn": "Paid on",
       "paymentReference": "Payment reference",
-      "reason": "Reason"
+      "reason": "Reason",
+      "clawedBackOn": "Clawed back on",
+      "clawbackReference": "Clawback reference"
     },
     "validation": {
       "name": "Enter a name of at least 2 letters.",
@@ -2118,7 +2147,7 @@
       "date": "Choose a date.",
       "effectiveTo": "The end date must be on or after the start date.",
       "reason": "Write a reason of at least 5 characters.",
-      "notFuture": "The payment date can't be in the future.",
+      "notFuture": "The date can't be in the future.",
       "reference": "Enter the transfer or cheque reference."
     },
     "companies": {
@@ -2228,29 +2257,35 @@
         "approve": "Commission on {number} approved.",
         "pay": "Payout on {number} recorded.",
         "cancel": "Commission on {number} cancelled.",
-        "adjust": "Commission on {number} adjusted."
+        "adjust": "Commission on {number} adjusted.",
+        "clawback": "Clawback on {number} recorded."
       },
       "titles": {
         "approve": "Approve the commission on {number}",
         "pay": "Record the payout on {number}",
         "cancel": "Cancel the commission on {number}",
-        "adjust": "Adjust the commission on {number}"
+        "adjust": "Adjust the commission on {number}",
+        "clawback": "Record the clawback on {number}"
       },
       "hints": {
         "approve": "Approving releases it for payout. The client has paid enough of the price.",
         "pay": "Record the transfer or cheque that paid the broker.",
         "cancel": "A cancelled commission won't be paid. This can't be undone.",
-        "adjust": "Change the rate before approval. The reason is kept in the audit log."
+        "adjust": "Change the rate before approval. The reason is kept in the audit log.",
+        "clawback": "Record the transfer or cheque the broker returned the commission with."
       },
       "confirm": {
         "approve": "Approve",
         "pay": "Record payout",
         "cancel": "Cancel commission",
-        "adjust": "Save rate"
+        "adjust": "Save rate",
+        "clawback": "Record clawback"
       },
       "newAmount": "New commission: {amount}",
       "cardTitle": "Broker commission",
-      "noRule": "No rule matched this contract, so the rate is 0%. Adjust it before approval."
+      "noRule": "No rule matched this contract, so the rate is 0%. Adjust it before approval.",
+      "clawback": "Record clawback",
+      "clawbackDueHint": "The contract was cancelled after this commission was paid. Recover it from the broker and record it here."
     }
   },
   "portal": {
@@ -2381,6 +2416,187 @@
       "dueHint": "Approved and awaiting payout",
       "empty": "No commissions yet",
       "emptyHint": "A commission appears when one of your clients signs a contract."
+    }
+  },
+  "lifecycle": {
+    "cancellationStatus": {
+      "pending_approval": "Awaiting approval",
+      "approved": "Approved, refund due",
+      "refunded": "Refunded",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "transferStatus": {
+      "pending_approval": "Awaiting approval",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "requestedBy": "Requested by {who} · {when}",
+    "decidedBy": "Decided by {who} · {when}",
+    "reject": "Reject",
+    "withdraw": "Withdraw request",
+    "fields": {
+      "document": "Signed document",
+      "reason": "Reason",
+      "reasonNotes": "Details",
+      "penaltyPct": "Deduction %",
+      "deduction": "Deduction",
+      "totalPaid": "Paid so far",
+      "penalty": "Deduction",
+      "refund": "Refund to the client",
+      "refunded": "Refunded",
+      "decisionNotes": "Note to the requester",
+      "newBuyers": "New buyers",
+      "effectiveDate": "Effective date",
+      "transferFee": "Transfer fee",
+      "remainingBalance": "Still to pay (moves to the new buyer)",
+      "overdue": "Overdue now",
+      "notes": "Notes",
+      "handedOverOn": "Handed over on",
+      "handedOverBy": "Handed over by",
+      "fullyPaid": "Fully paid on",
+      "status": "Status",
+      "project": "Project",
+      "contract": "Contract",
+      "requestedAt": "Requested",
+      "transferNumber": "Transfer",
+      "fromTo": "From → to"
+    },
+    "hints": {
+      "noDocument": "Upload one in Documents on this page, then pick it here. You can also attach it later.",
+      "documentLater": "Attach later",
+      "chooseReason": "Choose a reason",
+      "penaltyPct": "A share of what the client has paid. The default comes from the project's settings.",
+      "newContact": "Not in the list? Add the new buyer under Contacts first.",
+      "feePct": "{pct} of the net price by default.",
+      "feeFixed": "A fixed fee by default."
+    },
+    "validation": {
+      "reason": "Choose a reason.",
+      "pct": "Enter a percentage from 0 to 100.",
+      "refund": "Enter an amount above 0 and up to {max}.",
+      "notFuture": "The date can't be in the future.",
+      "chequeNumber": "Enter the cheque number.",
+      "buyers": "Add at least one new buyer.",
+      "date": "Choose a date.",
+      "beforeContract": "The date can't be before the contract date.",
+      "handoverDate": "Choose a date between the signing date and today."
+    },
+    "list": {
+      "allStatuses": "All statuses",
+      "anyProject": "Any project",
+      "noMatches": "Nothing matches these filters.",
+      "penaltyOf": "{pct} deducted",
+      "refundedSoFar": "{amount} refunded"
+    },
+    "cancellation": {
+      "request": "Cancel contract",
+      "requestTitle": "Cancel contract {number}?",
+      "requestHint": "The request goes to the sales director. Nothing changes until it is approved.",
+      "needsApproval": "While the request is open, no payments can be recorded on this contract.",
+      "requestConfirm": "Send for approval",
+      "requested": "Cancellation of {number} sent for approval.",
+      "cardTitle": "Cancellation",
+      "pastTitle": "Earlier cancellation requests",
+      "awaiting": "Waiting for the sales director's decision.",
+      "owed": "{amount} still to refund",
+      "approve": "Approve cancellation",
+      "approveTitle": "Approve the cancellation of {number}?",
+      "approveHint": "You can change the deduction before approving: as a percentage, or as the refund amount.",
+      "approveEffects": "The contract is cancelled, unpaid installments are closed, the unit becomes available, the lead is marked lost and the broker's commission is cancelled (or flagged for clawback if already paid). This can't be undone.",
+      "approveConfirm": "Approve and cancel the contract",
+      "approved": "Contract {number} cancelled.",
+      "mode": {
+        "pct": "Deduction %",
+        "refund": "Refund amount"
+      },
+      "rejectTitle": "Reject the cancellation of {number}?",
+      "rejectHint": "The contract goes back to signed. The requester sees your reason.",
+      "rejected": "Cancellation of {number} rejected.",
+      "withdrawTitle": "Withdraw the cancellation of {number}?",
+      "withdrawHint": "The contract goes back to signed.",
+      "withdrawn": "Cancellation request for {number} withdrawn.",
+      "listTitle": "Cancellations",
+      "listDescription": "Cancellation requests, the deduction kept and what has been refunded.",
+      "empty": "No contract has been cancelled."
+    },
+    "refund": {
+      "action": "Record refund",
+      "title": "Refund for {number}",
+      "hint": "{owed} is still owed to the client. You can pay it in parts.",
+      "confirm": "Record refund",
+      "recorded": "Refund of {amount} recorded",
+      "listTitle": "Refunds paid"
+    },
+    "transfer": {
+      "request": "Transfer to a new buyer",
+      "requestTitle": "Transfer {number} to a new buyer",
+      "requestHint": "The new buyers take over the contract and the installments still due. The payment history stays with the contract.",
+      "needsApproval": "The transfer applies once the sales director approves it.",
+      "requestConfirm": "Send for approval",
+      "requested": "Transfer of {number} sent for approval.",
+      "currentBuyer": "current buyer",
+      "cardTitle": "Transfers",
+      "to": "to",
+      "summary": "Effective {date} · fee {fee} · {balance} left to pay",
+      "awaiting": "Waiting for the sales director's decision.",
+      "approve": "Approve transfer",
+      "titles": {
+        "approve": "Approve transfer {number}?",
+        "reject": "Reject transfer {number}?",
+        "withdraw": "Withdraw transfer {number}?"
+      },
+      "hints": {
+        "approve": "{buyers} become the buyers now. A {fee} transfer fee is added to the statement.",
+        "reject": "The contract stays with its current buyers. The requester sees your reason.",
+        "withdraw": "The contract stays with its current buyers."
+      },
+      "done": {
+        "approve": "Transfer {number} completed.",
+        "reject": "Transfer {number} rejected.",
+        "withdraw": "Transfer {number} withdrawn."
+      },
+      "listTitle": "Transfers",
+      "listDescription": "Contracts moved to new buyers (tanazul), with their fees.",
+      "empty": "No contract has been transferred."
+    },
+    "handover": {
+      "action": "Hand over unit",
+      "title": "Hand over unit {unit}",
+      "hint": "Record the day the keys were handed over. The unit becomes Delivered.",
+      "confirm": "Record handover",
+      "done": "Unit {unit} handed over.",
+      "cardTitle": "Handover",
+      "notFullyPaid": "Not fully paid yet"
+    },
+    "reasons": {
+      "title": "Cancellation reasons",
+      "description": "The reasons offered when a contract cancellation is requested.",
+      "add": "Add reason",
+      "createTitle": "Add a cancellation reason",
+      "editTitle": "Edit cancellation reason",
+      "created": "Reason added.",
+      "saved": "Reason saved.",
+      "activated": "Reason turned on.",
+      "deactivated": "Reason turned off. Cancellations that used it keep it.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "inactive": "Off",
+      "active": "On",
+      "fields": {
+        "nameAr": "Name (Arabic)",
+        "nameEn": "Name (English)",
+        "sortOrder": "Order",
+        "status": "Status"
+      },
+      "hints": {
+        "sortOrder": "Lower numbers come first."
+      },
+      "validation": {
+        "nameAr": "Enter the Arabic name.",
+        "sortOrder": "A whole number from 0 to 10000."
+      }
     }
   }
 }

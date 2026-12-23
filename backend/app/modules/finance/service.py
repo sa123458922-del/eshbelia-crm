@@ -85,10 +85,12 @@ from app.modules.finance.schemas import (
 from app.modules.inventory.models import Building, Project, Unit
 from app.modules.leads.models import Lead
 from app.modules.leads.scope import lead_clause
+from app.modules.lifecycle.refunds import lock_cancellation, sync_refunded
 from app.modules.sales.core import next_number
 from app.modules.sales.models import (
     OPEN_CONTRACT_STATUSES,
     Contract,
+    ContractStatus,
     Reservation,
     ReservationStatus,
 )
@@ -561,8 +563,21 @@ class FinanceService:
                     name_ar=p.contact_name_ar or "",
                     name_en=p.contact_name_en,
                     share_pct=p.share_pct,
+                    valid_from=p.valid_from,
                 )
                 for p in detail.parties
+                if p.valid_to is None
+            ],
+            former_parties=[
+                StatementParty(
+                    name_ar=p.contact_name_ar or "",
+                    name_en=p.contact_name_en,
+                    share_pct=p.share_pct,
+                    valid_from=p.valid_from,
+                    valid_to=p.valid_to,
+                )
+                for p in detail.parties
+                if p.valid_to is not None
             ],
             list_price=contract.list_price,
             discount_amount=contract.discount_amount,
@@ -576,7 +591,8 @@ class FinanceService:
             as_of=today,
             can_edit_plan=principal.can(Permission.CONTRACTS_MANAGE)
             and contract.status in OPEN_CONTRACT_STATUSES,
-            can_record=principal.can(Permission.PAYMENTS_RECORD) and live,
+            can_record=principal.can(Permission.PAYMENTS_RECORD)
+            and contract.status is ContractStatus.SIGNED,
             can_reverse=principal.can(Permission.PAYMENTS_REVERSE),
             can_waive=principal.can(Permission.CHARGES_WAIVE) and live,
         )
@@ -594,7 +610,12 @@ class FinanceService:
     ) -> Payment:
         await self.sales.visible_contract(principal, contract_id)
         contract, unit, lead = await lock_contract_chain(self.session, contract_id)
-        if contract.status not in LIVE_CONTRACT:
+        if contract.status is ContractStatus.CANCELLATION_PENDING:
+            raise Conflict(
+                "A cancellation is waiting for a decision; no receipts until then",
+                code=ErrorCode.CONTRACT_CANCELLATION_PENDING,
+            )
+        if contract.status is not ContractStatus.SIGNED:
             raise Conflict(
                 "Payments are recorded on signed contracts", code=ErrorCode.CONTRACT_NOT_SIGNED,
                 extra={"status": contract.status.value},
@@ -705,6 +726,16 @@ class FinanceService:
             raise Conflict(
                 "This payment was already reversed", code=ErrorCode.PAYMENT_ALREADY_REVERSED
             )
+        # A cancelled contract's receipts are settled by its refund, not taken back.
+        if (
+            chain is not None
+            and chain[0].status is ContractStatus.CANCELLED
+            and payment.cancellation_id is None
+        ):
+            raise Conflict(
+                "The contract was cancelled; its money is settled through the refund",
+                code=ErrorCode.PAYMENT_NOT_REVERSIBLE, extra={"reason": "contract_cancelled"},
+            )  # fmt: skip
         today = cairo_today()
         reversal = Payment(
             receipt_number=await next_number(self.session, "P", utcnow()),
@@ -718,6 +749,7 @@ class FinanceService:
             bank_reference=payment.bank_reference,
             recorded_by_id=principal.id,
             reversal_of_id=payment.id,
+            cancellation_id=payment.cancellation_id,
             notes=data.reason,
         )
         self.session.add(reversal)
@@ -727,7 +759,10 @@ class FinanceService:
             before={"reversed": False}, after={"reversed": True, "reversal_id": str(reversal.id)},
             reason=data.reason,
         )  # fmt: skip
-        if chain is not None:
+        if payment.cancellation_id is not None:  # a refund: what is owed back reopens
+            cancellation = await lock_cancellation(self.session, payment.cancellation_id)
+            await sync_refunded(self.session, cancellation)
+        elif chain is not None:
             contract, unit, lead = chain
             await self.ledger.unallocate(payment, reversal, today)
             await self.ledger.refresh(contract, unit, lead)

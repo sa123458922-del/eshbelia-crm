@@ -10,7 +10,13 @@ from app.core.errors import Problem
 from app.core.pagination import Page, PageParams, page_params
 from app.core.permissions import Permission
 from app.db.session import committed
-from app.modules.sales.models import ApprovalStatus, ContractStatus, HoldStatus, ReservationStatus
+from app.modules.sales.models import (
+    ApprovalKind,
+    ApprovalStatus,
+    ContractStatus,
+    HoldStatus,
+    ReservationStatus,
+)
 from app.modules.sales.schemas import (
     ApprovalDecision,
     ApprovalOut,
@@ -324,18 +330,23 @@ async def void_contract(
     "",
     response_model=Page[ApprovalOut],
     summary="Approval requests",
-    description="`can_decide` tells whether the caller may approve: not their own request, "
-    "and within their discount limit.",
+    description="Discounts, cancellations and transfers. `can_decide` tells whether the "
+    "caller may decide: not their own request, the kind's approve permission and, for a "
+    "discount, within their limit. Cancellations and transfers are decided on "
+    "`/cancellations/{cancellation_id}` and `/transfers/{transfer_id}`.",
 )
 async def list_approvals(
     principal: CanReadContracts,
     service: Sales,
     pagination: Pagination,
     status_: Annotated[list[ApprovalStatus] | None, Query(alias="status")] = None,
+    kind: Annotated[list[ApprovalKind] | None, Query()] = None,
     mine: Annotated[bool, Query(description="Only requests I made")] = False,
     sort: Annotated[str | None, Query(description="requested_at")] = None,
 ) -> Page[ApprovalOut]:
-    return await service.list_approvals(principal, pagination, sort, status=status_, mine=mine)
+    return await service.list_approvals(
+        principal, pagination, sort, status=status_, kind=kind, mine=mine
+    )
 
 
 @approvals_router.post(

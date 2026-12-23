@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, ShieldCheck, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,13 +17,13 @@ import { ApprovalBadge, ReasonDialog, formatPct } from "@/features/sales/ui";
 import { localName } from "@/features/shell/app-shell";
 import { Link, type Locale } from "@/i18n/routing";
 import { useErrorText } from "@/lib/api/errors";
-import { APPROVAL_STATUSES, type ApprovalOut } from "@/lib/api/types";
+import { APPROVAL_KINDS, APPROVAL_STATUSES, type ApprovalOut } from "@/lib/api/types";
 import { formatDateTime, formatEGP } from "@/lib/format";
 import { useListParams } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
-const KEYS = ["status", "mine"] as const;
+const KEYS = ["status", "mine", "kind"] as const;
 
 export function ApprovalsView() {
   const t = useTranslations("sales");
@@ -38,11 +38,12 @@ export function ApprovalsView() {
   const query = useApprovals({
     status: status === "all" ? undefined : [status],
     mine: values.mine === "true" ? true : undefined,
+    kind: values.kind || undefined,
     page,
     size: PAGE_SIZE,
   });
   const data = query.data;
-  const approver = can("contracts:approve_discount");
+  const approver = can("contracts:approve_discount") || can("contracts:approve_cancellation") || can("contracts:approve_transfer");
 
   return (
     <>
@@ -56,6 +57,10 @@ export function ApprovalsView() {
         <Select value={values.mine} onChange={(e) => update({ mine: e.target.value })} aria-label={t("approvals.whose")} className="w-auto min-w-40">
           <option value="">{t("approvals.everyone")}</option>
           <option value="true">{t("approvals.mine")}</option>
+        </Select>
+        <Select value={values.kind} onChange={(e) => update({ kind: e.target.value })} aria-label={t("approvals.kindLabel")} className="w-auto min-w-40">
+          <option value="">{t("approvals.allKinds")}</option>
+          {APPROVAL_KINDS.map((k) => <option key={k} value={k}>{t(`approvals.kind.${k}`)}</option>)}
         </Select>
       </div>
 
@@ -80,12 +85,16 @@ export function ApprovalsView() {
                     {contactName({ full_name_ar: a.contact_name_ar, full_name_en: a.contact_name_en }, locale)} · <bdi dir="ltr">{a.unit_code}</bdi>
                     {a.project_name_ar ? <span className="text-muted-foreground"> · {localName({ name_ar: a.project_name_ar, name_en: a.project_name_en }, locale)}</span> : null}
                   </p>
+                  {a.kind === "contract_discount" ? (
                   <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
                     <div><dt className="text-xs text-muted-foreground">{t("fields.listPrice")}</dt><dd className="tabular-nums">{a.list_price ? formatEGP(a.list_price, locale) : "—"}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">{t("fields.discount")}</dt><dd className="tabular-nums">{a.discount_amount ? formatEGP(a.discount_amount, locale) : "—"}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">{t("approvals.pct")}</dt><dd className="font-semibold tabular-nums">{a.required_discount_pct ? formatPct(a.required_discount_pct, locale) : "—"}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">{t("fields.netPrice")}</dt><dd className="tabular-nums">{a.net_price ? formatEGP(a.net_price, locale) : "—"}</dd></div>
                   </dl>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("fields.netPrice")}: <span className="tabular-nums text-foreground">{a.net_price ? formatEGP(a.net_price, locale) : "—"}</span></p>
+                  )}
                   <p className="text-xs text-muted-foreground">{t("contract.requestedBy", { who: a.requested_by_name ?? "—", when: formatDateTime(a.requested_at, locale) })}</p>
                   {a.request_notes ? <p className="whitespace-pre-line rounded-md bg-muted/40 p-2 text-sm">{a.request_notes}</p> : null}
                   {a.decided_at ? (
@@ -95,7 +104,11 @@ export function ApprovalsView() {
                     </p>
                   ) : null}
                 </div>
-                {a.status === "pending" && approver ? (
+                {a.status === "pending" && a.kind !== "contract_discount" ? (
+                  <Button asChild variant={a.can_decide ? "default" : "outline"} className="shrink-0">
+                    <Link href={`/contracts/${a.contract_id}`}>{a.can_decide ? t("approvals.decideOnContract") : t("approvals.openContract")}<ArrowUpRight aria-hidden /></Link>
+                  </Button>
+                ) : a.status === "pending" && approver ? (
                   a.can_decide ? (
                     <div className="flex shrink-0 gap-2">
                       <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDeciding({ approval: a, decision: "reject" })}><X aria-hidden />{t("approvals.reject")}</Button>

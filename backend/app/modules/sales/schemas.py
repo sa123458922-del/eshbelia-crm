@@ -216,6 +216,8 @@ class ApprovalBrief(ORMModel):
     kind: ApprovalKind
     status: ApprovalStatus
     required_discount_pct: Decimal | None
+    cancellation_id: uuid.UUID | None = None
+    transfer_id: uuid.UUID | None = None
     requested_by_id: uuid.UUID
     requested_at: datetime
     request_notes: str | None
@@ -246,6 +248,8 @@ class ContractOut(ORMModel, SaleContext):
     signed_at: datetime | None
     signed_by_id: uuid.UUID | None
     signed_document_id: uuid.UUID | None
+    fully_paid_at: datetime | None = None
+    handed_over_at: datetime | None = None
     cancelled_at: datetime | None
     cancel_reason: str | None
     notes: str | None

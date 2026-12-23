@@ -18,9 +18,11 @@ import { useContractCommission } from "@/features/brokers/api";
 import { ContractCommission } from "@/features/brokers/commissions-view";
 import { ContractFinance } from "@/features/finance/contract-finance";
 import { useContacts } from "@/features/leads/api";
+import { useLifecycle } from "@/features/lifecycle/api";
+import { LifecycleButtons, LifecyclePanel } from "@/features/lifecycle/contract-lifecycle";
 import { Phone, contactName } from "@/features/leads/ui";
 import { useContract, useContractAction, useDocuments, useSetSignedDocument, useUpdateContract } from "@/features/sales/api";
-import { ApprovalBadge, ContractBadge, DASH, DocumentsCard, Fact, ReasonDialog, formatPct, isMoney, moneyValue } from "@/features/sales/ui";
+import { ApprovalBadge, ContractBadge, DASH, DocumentsCard, Fact, Pill, ReasonDialog, formatPct, isMoney, moneyValue } from "@/features/sales/ui";
 import { localName } from "@/features/shell/app-shell";
 import { Link, type Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
@@ -31,7 +33,7 @@ import { useDebouncedValue } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
 
 const OPEN = new Set(["draft", "pending_approval"]);
-const CONTRACT_DOC_KINDS: readonly DocumentKind[] = ["contract_pdf", "receipt", "national_id", "other"];
+const CONTRACT_DOC_KINDS: readonly DocumentKind[] = ["contract_pdf", "receipt", "national_id", "transfer", "cancellation", "handover", "other"];
 const day = (iso: string) => `${iso}T12:00:00Z`;
 
 function Section({ title, action, children, className }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
@@ -56,6 +58,7 @@ export function ContractView({ contractId }: { contractId: string }) {
   const commission = useContractCommission(contractId, can("brokers:read"));
   const action = useContractAction();
   const setSigned = useSetSignedDocument();
+  const lifecycle = useLifecycle(contractId, Boolean(query.data) && !OPEN.has(query.data?.status ?? "draft"));
   const [dialog, setDialog] = useState<"edit" | "parties" | "sign" | "void" | null>(null);
   const c = query.data;
   const Back = locale === "ar" ? ArrowRight : ArrowLeft;
@@ -99,6 +102,7 @@ export function ContractView({ contractId }: { contractId: string }) {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight" dir="ltr">{c.contract_number}</h1>
           <ContractBadge status={c.status} />
+          {c.handed_over_at ? <Pill tone="good">{t("contract.delivered")}</Pill> : null}
           <div className="ms-auto flex flex-wrap gap-2">
             {open && canManage ? <Button variant="outline" onClick={() => setDialog("edit")}><Pencil aria-hidden />{t("contract.edit")}</Button> : null}
             {open && can("contracts:void") ? <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDialog("void")}><Ban aria-hidden />{t("contract.void")}</Button> : null}
@@ -107,6 +111,7 @@ export function ContractView({ contractId }: { contractId: string }) {
                 <PenLine aria-hidden />{t("contract.sign")}
               </Button>
             ) : null}
+            <LifecycleButtons contract={c} lifecycle={lifecycle.data} />
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -144,6 +149,11 @@ export function ContractView({ contractId }: { contractId: string }) {
               : blockText ?? c.sign_blocked_reason}
           </p>
         </Card>
+      ) : c.status === "cancellation_pending" ? (
+        <Card className="mb-4 flex gap-3 border-warning/40 bg-warning/5 p-4 text-sm">
+          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+          <p>{t("contract.cancellationPending")}</p>
+        </Card>
       ) : c.status === "cancelled" && c.cancel_reason ? (
         <Card className="mb-4 flex gap-3 border-destructive/30 bg-destructive/5 p-4 text-sm">
           <Ban className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
@@ -178,11 +188,16 @@ export function ContractView({ contractId }: { contractId: string }) {
           >
             <ul className="divide-y">
               {c.parties.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <Link href={`/contacts/${p.contact_id}`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
-                    {p.is_primary ? <Star className="size-3.5 fill-current" aria-label={t("contract.primary")} /> : null}
-                    {contactName({ full_name_ar: p.contact_name_ar, full_name_en: p.contact_name_en }, locale)}
-                  </Link>
+                <li key={p.id} className={cn("flex items-center justify-between gap-3 py-2 text-sm", p.valid_to && "opacity-70")}>
+                  <span className="min-w-0">
+                    <Link href={`/contacts/${p.contact_id}`} className={cn("inline-flex items-center gap-1.5 font-medium hover:underline", p.valid_to ? "text-muted-foreground" : "text-primary")}>
+                      {p.is_primary && !p.valid_to ? <Star className="size-3.5 fill-current" aria-label={t("contract.primary")} /> : null}
+                      {contactName({ full_name_ar: p.contact_name_ar, full_name_en: p.contact_name_en }, locale)}
+                    </Link>
+                    {p.valid_to ? (
+                      <span className="block text-xs text-muted-foreground">{t("contract.formerOwner", { date: formatDate(day(p.valid_to), locale) })}</span>
+                    ) : null}
+                  </span>
                   <span className="tabular-nums text-muted-foreground">{formatPct(p.share_pct, locale)}</span>
                 </li>
               ))}
@@ -233,7 +248,10 @@ export function ContractView({ contractId }: { contractId: string }) {
                 {c.approvals.map((a) => (
                   <li key={a.id} className="space-y-1 text-sm">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium tabular-nums">{a.required_discount_pct ? formatPct(a.required_discount_pct, locale) : "—"}</span>
+                      <span className="font-medium tabular-nums">
+                        {t(`approvals.kind.${a.kind}`)}
+                        {a.required_discount_pct ? ` · ${formatPct(a.required_discount_pct, locale)}` : ""}
+                      </span>
                       <ApprovalBadge status={a.status} />
                     </div>
                     <p className="text-xs text-muted-foreground">{t("contract.requestedBy", { who: a.requested_by_name ?? "—", when: formatDateTime(a.requested_at, locale) })}</p>
@@ -246,6 +264,7 @@ export function ContractView({ contractId }: { contractId: string }) {
             </Section>
           ) : null}
 
+          {lifecycle.data ? <LifecyclePanel lifecycle={lifecycle.data} /> : null}
           {commission.data ? <ContractCommission commission={commission.data} /> : null}
         </div>
       </div>

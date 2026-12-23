@@ -15,6 +15,8 @@ installment with its late penalty, a cheque waiting to clear and a fully paid (s
 Phase 7: three broker offices with agents, a portal login (broker1@, same password),
 commission rules, clients registered through the portal and an eligible commission
 (scripts/seed_brokers.py).
+Phase 8: a completed transfer (تنازل), a cancelled contract with part of its refund paid,
+and a handed-over (delivered) unit whose owner asks to transfer it (scripts/seed_lifecycle.py).
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ from scripts._runner import run, script_session
 from scripts.seed_brokers import seed_brokers
 from scripts.seed_inventory import seed_inventory
 from scripts.seed_leads import seed_leads
+from scripts.seed_lifecycle import seed_lifecycle
 from scripts.seed_sales import seed_sales
 
 log = get_logger("seed")
@@ -135,6 +138,7 @@ async def main() -> int:
         await seed_leads(session)
         await seed_sales(session)
         await seed_brokers(session, password or None)
+        await seed_lifecycle(session)
     return 0
 
 

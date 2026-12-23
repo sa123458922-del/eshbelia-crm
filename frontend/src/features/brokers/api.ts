@@ -204,6 +204,7 @@ export type CommissionAction =
   | { kind: "approve"; version: number; notes?: string | null }
   | { kind: "pay"; version: number; paid_on: string; payment_reference: string }
   | { kind: "cancel"; version: number; reason: string }
+  | { kind: "clawback"; version: number; clawed_back_on: string; clawback_reference: string }
   | { kind: "adjust"; version: number; rate_pct: string; basis?: CommissionBasis | null; reason: string };
 
 export function useCommissionAction() {

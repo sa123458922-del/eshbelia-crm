@@ -35,6 +35,12 @@ from app.modules.inventory.router import (
     units_router,
 )
 from app.modules.leads.router import api_clients_router, leads_router, public_router
+from app.modules.lifecycle.router import (
+    cancellations_router,
+    contract_lifecycle_router,
+    reasons_router,
+    transfers_router,
+)
 from app.modules.pipeline.router import pipeline_router, visits_router
 from app.modules.sales.router import (
     approvals_router,
@@ -109,5 +115,9 @@ for module_router in (
     commissions_router,
     contract_commission_router,
     portal_router,
+    reasons_router,
+    cancellations_router,
+    transfers_router,
+    contract_lifecycle_router,
 ):
     api_router.include_router(module_router)

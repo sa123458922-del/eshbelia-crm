@@ -1045,7 +1045,12 @@ class SalesService:
             select(ContractParty, Contact.full_name_ar, Contact.full_name_en)
             .join(Contact, Contact.id == ContractParty.contact_id)
             .where(ContractParty.contract_id == contract.id)
-            .order_by(ContractParty.is_primary.desc(), ContractParty.created_at)
+            .order_by(
+                ContractParty.valid_to.is_(None).desc(),  # current owners, then former
+                ContractParty.valid_from.desc(),
+                ContractParty.is_primary.desc(),
+                ContractParty.created_at,
+            )
         )
         detail.parties = [
             PartyOut.model_validate(p).model_copy(
@@ -1091,12 +1096,15 @@ class SalesService:
         sort: str | None,
         *,
         status: builtins.list[ApprovalStatus] | None = None,
+        kind: builtins.list[ApprovalKind] | None = None,
         mine: bool = False,
     ) -> Page[ApprovalOut]:
         stmt = self._approval_select()
         stmt = _scoped(stmt, principal)
         if mine:
             stmt = stmt.where(ApprovalRequest.requested_by_id == principal.id)
+        if kind:
+            stmt = stmt.where(ApprovalRequest.kind.in_(kind))
         if status:
             stmt = stmt.where(ApprovalRequest.status.in_(status))
         rows, total = await paginate_rows(self.session, stmt, params, APPROVAL_SORTER.parse(sort))
@@ -1149,11 +1157,20 @@ class SalesService:
     def _approval_out(row: Any, principal: Principal, limit: Decimal) -> ApprovalOut:
         request: ApprovalRequest = row[0]
         number, list_price, discount, net, requested_by, decided_by = row[11:17]
+        needs = {
+            ApprovalKind.CONTRACT_DISCOUNT: Permission.CONTRACTS_APPROVE_DISCOUNT,
+            ApprovalKind.CONTRACT_CANCELLATION: Permission.CONTRACTS_APPROVE_CANCELLATION,
+            ApprovalKind.CONTRACT_TRANSFER: Permission.CONTRACTS_APPROVE_TRANSFER,
+        }[request.kind]
+        within = (
+            request.kind is not ApprovalKind.CONTRACT_DISCOUNT
+            or (request.required_discount_pct or Decimal(0)) <= limit
+        )
         can_decide = (
             request.status is ApprovalStatus.PENDING
-            and principal.can(Permission.CONTRACTS_APPROVE_DISCOUNT)
+            and principal.can(needs)
             and request.requested_by_id != principal.id
-            and (request.required_discount_pct or Decimal(0)) <= limit
+            and within
         )
         return ApprovalOut.model_validate(request).model_copy(
             update={
@@ -1198,6 +1215,12 @@ class SalesService:
         )
         assert request is not None
         check_version(request.version, version)
+        if request.kind is not ApprovalKind.CONTRACT_DISCOUNT:
+            raise Conflict(
+                "Decide this request on its cancellation or transfer",
+                code=ErrorCode.APPROVAL_KIND_MISMATCH,
+                extra={"kind": request.kind.value},
+            )
         if request.status is not ApprovalStatus.PENDING:
             raise Conflict(
                 "This request has already been decided", code=ErrorCode.APPROVAL_NOT_PENDING,

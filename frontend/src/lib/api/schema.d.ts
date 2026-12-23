@@ -1379,7 +1379,7 @@ export interface paths {
         };
         /**
          * Approval requests
-         * @description `can_decide` tells whether the caller may approve: not their own request, and within their discount limit.
+         * @description Discounts, cancellations and transfers. `can_decide` tells whether the caller may decide: not their own request, the kind's approve permission and, for a discount, within their limit. Cancellations and transfers are decided on `/cancellations/{cancellation_id}` and `/transfers/{transfer_id}`.
          */
         get: operations["list_approvals_api_v1_approvals_get"];
         put?: never;
@@ -2121,6 +2121,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/commissions/{commission_id}/clawback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record that the broker paid back a clawed-back commission
+         * @description Only for `clawback_due`: the contract was cancelled after the payout.
+         */
+        post: operations["clawback_commission_api_v1_commissions__commission_id__clawback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/commissions/{commission_id}/cancel": {
         parameters: {
             query?: never;
@@ -2275,6 +2295,357 @@ export interface paths {
         get: operations["portal_commissions_api_v1_portal_commissions_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellation-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List reasons */
+        get: operations["list_reasons_api_v1_cancellation_reasons_get"];
+        put?: never;
+        /** Add */
+        post: operations["create_reason_api_v1_cancellation_reasons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellation-reasons/{reason_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit */
+        patch: operations["update_reason_api_v1_cancellation_reasons__reason_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/cancellations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List cancellations
+         * @description Follows the contracts' data scope.
+         */
+        get: operations["list_cancellations_api_v1_cancellations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellations/{cancellation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one */
+        get: operations["get_cancellation_api_v1_cancellations__cancellation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellations/{cancellation_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve: the contract is cancelled
+         * @description Give `penalty_pct` or `refund_amount` to change the deduction. In one transaction: the contract is cancelled, unpaid installments and open charges are cancelled, the broker commission is cancelled (or `clawback_due` if already paid), the unit is released and the lead is closed as lost. A requester can't approve their own.
+         */
+        post: operations["approve_cancellation_api_v1_cancellations__cancellation_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellations/{cancellation_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject: the contract goes back to signed */
+        post: operations["reject_cancellation_api_v1_cancellations__cancellation_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellations/{cancellation_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a pending request (the requester, or an approver) */
+        post: operations["withdraw_cancellation_api_v1_cancellations__cancellation_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellations/{cancellation_id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a refund payment
+         * @description A negative payment linked to the cancellation; split it across as many payments (or issued cheques) as needed. When the whole refund is out the cancellation becomes `refunded`; reversing a refund reopens it.
+         */
+        post: operations["record_refund_api_v1_cancellations__cancellation_id__refunds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List transfers
+         * @description Follows the contracts' data scope.
+         */
+        get: operations["list_transfers_api_v1_transfers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one */
+        get: operations["get_transfer_api_v1_transfers__transfer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve and apply the transfer
+         * @description Closes the current owners' period on the effective date and opens the new owners'; the contract's and the unit's buyer change, the fee becomes a contract charge, and the plan, remaining installments and commission stay as they are.
+         */
+        post: operations["approve_transfer_api_v1_transfers__transfer_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_transfer_api_v1_transfers__transfer_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a pending request (the requester, or an approver) */
+        post: operations["withdraw_transfer_api_v1_transfers__transfer_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/lifecycle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cancellation, transfers and handover of a contract
+         * @description With what the caller may do next (`can_*`) and, when blocked, why (an error code).
+         */
+        get: operations["contract_lifecycle_api_v1_contracts__contract_id__lifecycle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/cancellation-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What cancelling would refund today */
+        get: operations["cancellation_quote_api_v1_contracts__contract_id__cancellation_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/cancellations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to cancel a signed contract
+         * @description Snapshots the money received (cleared receipts minus reversals) and the deduction (`penalty_pct`, default `cancellation_penalty_pct`). The contract becomes `cancellation_pending` until a Sales Director decides; no receipts are taken meanwhile. Refused while cheques are pending (CHEQUES_PENDING), a transfer is pending (TRANSFER_PENDING) or the unit was handed over (CONTRACT_HANDED_OVER).
+         */
+        post: operations["request_cancellation_api_v1_contracts__contract_id__cancellations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/transfer-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The default transfer fee and what blocks a transfer */
+        get: operations["transfer_quote_api_v1_contracts__contract_id__transfer_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to transfer a signed contract (تنازل) to new buyers
+         * @description The first party is the new primary buyer. `transfer_fee` defaults to the `transfer_fee` setting. Refused while installments are overdue (TRANSFER_ARREARS, when `transfer_requires_no_arrears`), a cancellation is pending or another transfer is.
+         */
+        post: operations["request_transfer_api_v1_contracts__contract_id__transfers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the unit's handover
+         * @description The unit becomes `delivered` (it wins over sold and contracted). Allowed before the last installment; a handed-over contract can't be cancelled.
+         */
+        post: operations["handover_api_v1_contracts__contract_id__handover_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2602,6 +2973,10 @@ export interface components {
             status: components["schemas"]["ApprovalStatus"];
             /** Required Discount Pct */
             required_discount_pct: string | null;
+            /** Cancellation Id */
+            cancellation_id: string | null;
+            /** Transfer Id */
+            transfer_id: string | null;
             /**
              * Requested By Id
              * Format: uuid
@@ -2668,6 +3043,10 @@ export interface components {
             status: components["schemas"]["ApprovalStatus"];
             /** Required Discount Pct */
             required_discount_pct: string | null;
+            /** Cancellation Id */
+            cancellation_id: string | null;
+            /** Transfer Id */
+            transfer_id: string | null;
             /**
              * Requested By Id
              * Format: uuid
@@ -3011,6 +3390,334 @@ export interface components {
          * @enum {string}
          */
         CallOutcome: "answered" | "no_answer" | "busy" | "switched_off" | "wrong_number";
+        /**
+         * CancellationApprove
+         * @description The approver may change the deduction: give either ``penalty_pct`` or
+         *     ``refund_amount`` (not both); leave both out to keep the requested %.
+         */
+        CancellationApprove: {
+            /** Version */
+            version: number;
+            /** Penalty Pct */
+            penalty_pct?: number | string | null;
+            /** Refund Amount */
+            refund_amount?: number | string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** CancellationDetail */
+        CancellationDetail: {
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Number */
+            contract_number: string | null;
+            /**
+             * Reason Id
+             * Format: uuid
+             */
+            reason_id: string;
+            /** Reason Name Ar */
+            reason_name_ar: string | null;
+            /** Reason Name En */
+            reason_name_en: string | null;
+            /** Reason Notes */
+            reason_notes: string | null;
+            /** Total Paid */
+            total_paid: string;
+            /** Penalty Pct */
+            penalty_pct: string;
+            /** Penalty Amount */
+            penalty_amount: string;
+            /** Refund Amount */
+            refund_amount: string;
+            /** Refunded Amount */
+            refunded_amount: string;
+            status: components["schemas"]["CancellationStatus"];
+            /**
+             * Requested By Id
+             * Format: uuid
+             */
+            requested_by_id: string;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Effective At */
+            effective_at: string | null;
+            /** Refunded At */
+            refunded_at: string | null;
+            /** Document Id */
+            document_id: string | null;
+            /** Approval Id */
+            approval_id: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Notes */
+            decision_notes: string | null;
+            /** Version */
+            version: number;
+            /** Refunds */
+            refunds: components["schemas"]["RefundOut"][];
+            /**
+             * Can Decide
+             * @default false
+             */
+            can_decide: boolean;
+            /**
+             * Can Withdraw
+             * @default false
+             */
+            can_withdraw: boolean;
+            /**
+             * Can Refund
+             * @default false
+             */
+            can_refund: boolean;
+        };
+        /** CancellationOut */
+        CancellationOut: {
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Number */
+            contract_number: string | null;
+            /**
+             * Reason Id
+             * Format: uuid
+             */
+            reason_id: string;
+            /** Reason Name Ar */
+            reason_name_ar: string | null;
+            /** Reason Name En */
+            reason_name_en: string | null;
+            /** Reason Notes */
+            reason_notes: string | null;
+            /** Total Paid */
+            total_paid: string;
+            /** Penalty Pct */
+            penalty_pct: string;
+            /** Penalty Amount */
+            penalty_amount: string;
+            /** Refund Amount */
+            refund_amount: string;
+            /** Refunded Amount */
+            refunded_amount: string;
+            status: components["schemas"]["CancellationStatus"];
+            /**
+             * Requested By Id
+             * Format: uuid
+             */
+            requested_by_id: string;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Effective At */
+            effective_at: string | null;
+            /** Refunded At */
+            refunded_at: string | null;
+            /** Document Id */
+            document_id: string | null;
+            /** Approval Id */
+            approval_id: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Notes */
+            decision_notes: string | null;
+            /** Version */
+            version: number;
+        };
+        /**
+         * CancellationQuote
+         * @description What cancelling would mean today: the money received and the default deduction.
+         */
+        CancellationQuote: {
+            /** Total Paid */
+            total_paid: string;
+            /** Penalty Pct */
+            penalty_pct: string;
+            /** Penalty Amount */
+            penalty_amount: string;
+            /** Refund Amount */
+            refund_amount: string;
+            /** Pending Cheques */
+            pending_cheques: number;
+            /** Blocked Reason */
+            blocked_reason?: string | null;
+        };
+        /** CancellationReasonCreate */
+        CancellationReasonCreate: {
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en?: string | null;
+            /**
+             * Sort Order
+             * @default 100
+             */
+            sort_order: number;
+        };
+        /** CancellationReasonOut */
+        CancellationReasonOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string | null;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /** Version */
+            version: number;
+        };
+        /** CancellationReasonUpdate */
+        CancellationReasonUpdate: {
+            /** Version */
+            version: number;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
+        /** CancellationRefundCreate */
+        CancellationRefundCreate: {
+            /**
+             * Paid On
+             * @description Defaults to today (Cairo); not in the future
+             */
+            paid_on?: string | null;
+            method: components["schemas"]["app__modules__finance__models__PaymentMethod"];
+            /** Bank Reference */
+            bank_reference?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Amount
+             * @description How much goes back to the client (positive)
+             */
+            amount: number | string;
+            /**
+             * Cheque Number
+             * @description The cheque we issued, if any
+             */
+            cheque_number?: string | null;
+            /** Cheque Bank */
+            cheque_bank?: string | null;
+        };
+        /** CancellationReject */
+        CancellationReject: {
+            /** Version */
+            version: number;
+            /** Notes */
+            notes: string;
+        };
+        /** CancellationRequest */
+        CancellationRequest: {
+            /** Contract Version */
+            contract_version: number;
+            /**
+             * Reason Id
+             * Format: uuid
+             */
+            reason_id: string;
+            /** Reason Notes */
+            reason_notes?: string | null;
+            /**
+             * Penalty Pct
+             * @description Deduction as % of the money received; defaults to the setting
+             */
+            penalty_pct?: number | string | null;
+            /** Document Id */
+            document_id?: string | null;
+        };
+        /**
+         * CancellationStatus
+         * @enum {string}
+         */
+        CancellationStatus: "pending_approval" | "approved" | "refunded" | "rejected" | "withdrawn";
+        /** CancellationWithdraw */
+        CancellationWithdraw: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason?: string | null;
+        };
         /** CaptureResult */
         CaptureResult: {
             /**
@@ -3276,6 +3983,21 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /**
+         * CommissionClawback
+         * @description The broker paid back a commission whose contract was cancelled after payout.
+         */
+        CommissionClawback: {
+            /** Version */
+            version: number;
+            /**
+             * Clawed Back On
+             * Format: date
+             */
+            clawed_back_on: string;
+            /** Clawback Reference */
+            clawback_reference: string;
+        };
         /** CommissionOut */
         CommissionOut: {
             /**
@@ -3359,6 +4081,12 @@ export interface components {
             cancelled_at: string | null;
             /** Cancel Reason */
             cancel_reason: string | null;
+            /** Clawback Due At */
+            clawback_due_at?: string | null;
+            /** Clawed Back On */
+            clawed_back_on?: string | null;
+            /** Clawback Reference */
+            clawback_reference?: string | null;
             /** Notes */
             notes: string | null;
             /**
@@ -3931,6 +4659,10 @@ export interface components {
             signed_by_id: string | null;
             /** Signed Document Id */
             signed_document_id: string | null;
+            /** Fully Paid At */
+            fully_paid_at: string | null;
+            /** Handed Over At */
+            handed_over_at: string | null;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancel Reason */
@@ -3963,6 +4695,46 @@ export interface components {
             sign_blocked_reason: string | null;
             /** My Discount Limit */
             my_discount_limit: string | null;
+        };
+        /**
+         * ContractLifecycle
+         * @description Everything the contract page shows about cancellation, transfers and handover.
+         */
+        ContractLifecycle: {
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Status */
+            contract_status: string;
+            /** Handed Over At */
+            handed_over_at: string | null;
+            /** Handed Over By Name */
+            handed_over_by_name: string | null;
+            /** Handover Document Id */
+            handover_document_id: string | null;
+            /** Handover Notes */
+            handover_notes: string | null;
+            /** Fully Paid At */
+            fully_paid_at: string | null;
+            cancellation: components["schemas"]["CancellationDetail"] | null;
+            /** Past Cancellations */
+            past_cancellations: components["schemas"]["CancellationOut"][];
+            /** Transfers */
+            transfers: components["schemas"]["TransferOut"][];
+            /** Can Request Cancellation */
+            can_request_cancellation: boolean;
+            /** Can Request Transfer */
+            can_request_transfer: boolean;
+            /** Can Handover */
+            can_handover: boolean;
+            /** Cancellation Blocked Reason */
+            cancellation_blocked_reason?: string | null;
+            /** Transfer Blocked Reason */
+            transfer_blocked_reason?: string | null;
+            /** Handover Blocked Reason */
+            handover_blocked_reason?: string | null;
         };
         /** ContractOut */
         ContractOut: {
@@ -4038,6 +4810,10 @@ export interface components {
             signed_by_id: string | null;
             /** Signed Document Id */
             signed_document_id: string | null;
+            /** Fully Paid At */
+            fully_paid_at: string | null;
+            /** Handed Over At */
+            handed_over_at: string | null;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancel Reason */
@@ -4309,6 +5085,20 @@ export interface components {
             status: components["schemas"]["UnitStatus"];
             /** Total Price */
             total_price: string | null;
+        };
+        /** HandoverCreate */
+        HandoverCreate: {
+            /** Contract Version */
+            contract_version: number;
+            /**
+             * Handed Over On
+             * @description Defaults to today (Cairo)
+             */
+            handed_over_on?: string | null;
+            /** Document Id */
+            document_id?: string | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** HealthReport */
         HealthReport: {
@@ -5181,6 +5971,19 @@ export interface components {
             /** Pages */
             pages: number;
         };
+        /** Page[CancellationOut] */
+        Page_CancellationOut_: {
+            /** Items */
+            items: components["schemas"]["CancellationOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
         /** Page[CollectionRow] */
         Page_CollectionRow_: {
             /** Items */
@@ -5393,6 +6196,19 @@ export interface components {
         Page_TimelineItem_: {
             /** Items */
             items: components["schemas"]["TimelineItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[TransferOut] */
+        Page_TransferOut_: {
+            /** Items */
+            items: components["schemas"]["TransferOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -6769,6 +7585,45 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** RefundOut */
+        RefundOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /** Kind */
+            kind: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            method: components["schemas"]["app__modules__finance__models__PaymentMethod"];
+            /** Bank Reference */
+            bank_reference: string | null;
+            /** Cheque Number */
+            cheque_number: string | null;
+            /** Reversal Of Id */
+            reversal_of_id: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Recorded By Name */
+            recorded_by_name: string | null;
+            /** Reversed By Id */
+            reversed_by_id: string | null;
+            /** Version */
+            version: number;
+        };
         /** ReservationCancel */
         ReservationCancel: {
             /** Version */
@@ -7138,6 +7993,8 @@ export interface components {
             client_phone: string | null;
             /** Parties */
             parties: components["schemas"]["StatementParty"][];
+            /** Former Parties */
+            former_parties?: components["schemas"]["StatementParty"][];
             /** List Price */
             list_price: string;
             /** Discount Amount */
@@ -7190,6 +8047,10 @@ export interface components {
             share_pct: string;
             /** National Id Masked */
             national_id_masked?: string | null;
+            /** Valid From */
+            valid_from?: string | null;
+            /** Valid To */
+            valid_to?: string | null;
         };
         /** StatementTotals */
         StatementTotals: {
@@ -7549,6 +8410,169 @@ export interface components {
             expires_in: number;
             user: components["schemas"]["MeOut"];
         };
+        /** TransferDecision */
+        TransferDecision: {
+            /** Version */
+            version: number;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** TransferOut */
+        TransferOut: {
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Transfer Number */
+            transfer_number: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Number */
+            contract_number: string | null;
+            /** From Parties */
+            from_parties: components["schemas"]["TransferParty"][];
+            /** To Parties */
+            to_parties: components["schemas"]["TransferParty"][];
+            /** Transfer Fee */
+            transfer_fee: string;
+            /** Remaining Balance */
+            remaining_balance: string;
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /** Document Id */
+            document_id: string | null;
+            status: components["schemas"]["TransferStatus"];
+            /**
+             * Requested By Id
+             * Format: uuid
+             */
+            requested_by_id: string;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Approval Id */
+            approval_id: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Notes */
+            decision_notes: string | null;
+            /**
+             * Can Decide
+             * @default false
+             */
+            can_decide: boolean;
+            /**
+             * Can Withdraw
+             * @default false
+             */
+            can_withdraw: boolean;
+            /** Version */
+            version: number;
+        };
+        /** TransferParty */
+        TransferParty: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Share Pct */
+            share_pct: string;
+            /** Is Primary */
+            is_primary: boolean;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Name En */
+            name_en?: string | null;
+        };
+        /** TransferQuote */
+        TransferQuote: {
+            /** Transfer Fee */
+            transfer_fee: string;
+            /** Fee Mode */
+            fee_mode: string;
+            /** Fee Value */
+            fee_value: string;
+            /** Remaining Balance */
+            remaining_balance: string;
+            /** Overdue Amount */
+            overdue_amount: string;
+            /** Blocked Reason */
+            blocked_reason?: string | null;
+        };
+        /** TransferReject */
+        TransferReject: {
+            /** Version */
+            version: number;
+            /** Notes */
+            notes: string;
+        };
+        /** TransferRequest */
+        TransferRequest: {
+            /** Contract Version */
+            contract_version: number;
+            /**
+             * Parties
+             * @description New buyers; the first is the primary buyer
+             */
+            parties: components["schemas"]["PartyIn"][];
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /**
+             * Transfer Fee
+             * @description Defaults to the transfer_fee setting
+             */
+            transfer_fee?: number | string | null;
+            /** Document Id */
+            document_id?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * TransferStatus
+         * @enum {string}
+         */
+        TransferStatus: "pending_approval" | "completed" | "rejected" | "withdrawn";
         /** UnitCreate */
         UnitCreate: {
             /** @default apartment */
@@ -15895,6 +16919,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: components["schemas"]["ApprovalStatus"][] | null;
+                kind?: components["schemas"]["ApprovalKind"][] | null;
                 /** @description Only requests I made */
                 mine?: boolean;
                 /** @description requested_at */
@@ -19127,6 +20152,77 @@ export interface operations {
             };
         };
     };
+    clawback_commission_api_v1_commissions__commission_id__clawback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionClawback"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     cancel_commission_api_v1_commissions__commission_id__cancel_post: {
         parameters: {
             query?: never;
@@ -19663,6 +20759,1325 @@ export interface operations {
                 };
             };
             /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_reasons_api_v1_cancellation_reasons_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationReasonOut"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_reason_api_v1_cancellation_reasons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationReasonCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationReasonOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_reason_api_v1_cancellation_reasons__reason_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reason_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationReasonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationReasonOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_cancellations_api_v1_cancellations_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CancellationStatus"][] | null;
+                project_id?: string | null;
+                /** @description requested_at, effective_at, refund_amount */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CancellationOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_cancellation_api_v1_cancellations__cancellation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approve_cancellation_api_v1_cancellations__cancellation_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reject_cancellation_api_v1_cancellations__cancellation_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationReject"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    withdraw_cancellation_api_v1_cancellations__cancellation_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationWithdraw"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_refund_api_v1_cancellations__cancellation_id__refunds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRefundCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_transfers_api_v1_transfers_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["TransferStatus"][] | null;
+                project_id?: string | null;
+                /** @description requested_at, effective_date, transfer_number */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TransferOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_transfer_api_v1_transfers__transfer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approve_transfer_api_v1_transfers__transfer_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reject_transfer_api_v1_transfers__transfer_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferReject"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    withdraw_transfer_api_v1_transfers__transfer_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    contract_lifecycle_api_v1_contracts__contract_id__lifecycle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractLifecycle"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cancellation_quote_api_v1_contracts__contract_id__cancellation_quote_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationQuote"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    request_cancellation_api_v1_contracts__contract_id__cancellations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    transfer_quote_api_v1_contracts__contract_id__transfer_quote_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferQuote"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    request_transfer_api_v1_contracts__contract_id__transfers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    handover_api_v1_contracts__contract_id__handover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractLifecycle"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;

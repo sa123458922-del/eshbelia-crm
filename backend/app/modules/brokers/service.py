@@ -50,6 +50,7 @@ from app.modules.brokers.schemas import (
     CommissionAdjust,
     CommissionApprove,
     CommissionCancel,
+    CommissionClawback,
     CommissionOut,
     CommissionPay,
     CommissionTotals,
@@ -820,6 +821,9 @@ class CommissionService:
             payment_reference=c.payment_reference,
             cancelled_at=c.cancelled_at,
             cancel_reason=c.cancel_reason,
+            clawback_due_at=c.clawback_due_at,
+            clawed_back_on=c.clawed_back_on,
+            clawback_reference=c.clawback_reference,
             notes=c.notes,
             created_at=c.created_at,
             version=c.version,
@@ -978,6 +982,23 @@ class CommissionService:
         commission.cancelled_at = utcnow()
         commission.cancel_reason = data.reason
         self._audit(commission, before, data.reason)
+        await self.session.flush()
+
+    async def clawback(
+        self, principal: Principal, commission_id: uuid.UUID, data: CommissionClawback
+    ) -> None:
+        commission = await self._lock(principal, commission_id)
+        check_version(commission.version, data.version)
+        if commission.status is not CommissionStatus.CLAWBACK_DUE:
+            raise _status_invalid(commission, "clawed back")
+        if data.clawed_back_on > cairo_today():
+            raise ValidationFailed("This date is in the future", extra={"field": "clawed_back_on"})
+        before = commission.status
+        commission.status = CommissionStatus.CLAWED_BACK
+        commission.clawed_back_at = utcnow()
+        commission.clawed_back_on = data.clawed_back_on
+        commission.clawback_reference = data.clawback_reference
+        self._audit(commission, before)
         await self.session.flush()
 
     async def adjust(

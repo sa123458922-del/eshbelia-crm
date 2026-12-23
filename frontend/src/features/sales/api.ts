@@ -223,7 +223,7 @@ export function useSetSignedDocument() {
 
 // ---------------- approvals ----------------
 
-export function useApprovals(filters: { status?: string[]; mine?: boolean; page?: number; size?: number }) {
+export function useApprovals(filters: { status?: string[]; mine?: boolean; kind?: string; page?: number; size?: number }) {
   return useQuery({
     queryKey: salesKeys.approvals(filters),
     queryFn: ({ signal }) =>

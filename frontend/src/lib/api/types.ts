@@ -344,6 +344,46 @@ export const COMMISSION_STATUSES = [
   "clawed_back",
 ] as const satisfies readonly CommissionStatus[];
 
+// Contract lifecycle: cancellation, transfer (tanazul), handover (Phase 8)
+export type CancellationReasonOut = Schemas["CancellationReasonOut"];
+export type CancellationReasonCreate = Schemas["CancellationReasonCreate"];
+export type CancellationReasonUpdate = Schemas["CancellationReasonUpdate"];
+export type CancellationQuote = Schemas["CancellationQuote"];
+export type CancellationRequest = Schemas["CancellationRequest"];
+export type CancellationApprove = Schemas["CancellationApprove"];
+export type CancellationOut = Schemas["CancellationOut"];
+export type CancellationDetail = Schemas["CancellationDetail"];
+export type CancellationStatus = CancellationOut["status"];
+export type CancellationRefundCreate = Schemas["CancellationRefundCreate"];
+export type RefundOut = Schemas["RefundOut"];
+export type TransferQuote = Schemas["TransferQuote"];
+export type TransferRequest = Schemas["TransferRequest"];
+export type TransferOut = Schemas["TransferOut"];
+export type TransferParty = Schemas["TransferParty"];
+export type TransferStatus = TransferOut["status"];
+export type HandoverCreate = Schemas["HandoverCreate"];
+export type ContractLifecycle = Schemas["ContractLifecycle"];
+export type ApprovalKind = ApprovalOut["kind"];
+
+export const CANCELLATION_STATUSES = [
+  "pending_approval",
+  "approved",
+  "refunded",
+  "rejected",
+  "withdrawn",
+] as const satisfies readonly CancellationStatus[];
+export const TRANSFER_STATUSES = [
+  "pending_approval",
+  "completed",
+  "rejected",
+  "withdrawn",
+] as const satisfies readonly TransferStatus[];
+export const APPROVAL_KINDS = [
+  "contract_discount",
+  "contract_cancellation",
+  "contract_transfer",
+] as const satisfies readonly ApprovalKind[];
+
 export type Role = UserOut["role"];
 export type Locale = UserOut["locale"];
 
@@ -400,6 +440,11 @@ export type Permission =
   | "contracts:manage"
   | "contracts:approve_discount"
   | "contracts:void"
+  | "contracts:request_cancellation"
+  | "contracts:approve_cancellation"
+  | "contracts:request_transfer"
+  | "contracts:approve_transfer"
+  | "contracts:handover"
   | "plans:manage"
   | "payments:read"
   | "payments:record"

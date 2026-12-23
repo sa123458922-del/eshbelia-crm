@@ -248,6 +248,9 @@ class CommissionOut(BaseModel):
     payment_reference: str | None
     cancelled_at: datetime | None
     cancel_reason: str | None
+    clawback_due_at: datetime | None = None
+    clawed_back_on: date | None = None
+    clawback_reference: str | None = None
     notes: str | None
     created_at: datetime
     version: int
@@ -268,6 +271,14 @@ class CommissionPay(BaseModel):
     version: int
     paid_on: date
     payment_reference: Ref
+
+
+class CommissionClawback(BaseModel):
+    """The broker paid back a commission whose contract was cancelled after payout."""
+
+    version: int
+    clawed_back_on: date
+    clawback_reference: Ref
 
 
 class CommissionCancel(BaseModel):
