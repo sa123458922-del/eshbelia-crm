@@ -3,8 +3,6 @@ and pooled async connections can't cross loops."""
 
 from __future__ import annotations
 
-import asyncio
-
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -16,6 +14,7 @@ from app.db import audit, soft_delete  # noqa: F401  - register ORM event listen
 from app.db.audit import Actor, set_actor
 from app.modules.pipeline.reminders import send_visit_reminders
 from app.workers.celery_app import celery_app
+from app.workers.runner import run_async
 
 log = get_logger(__name__)
 
@@ -36,7 +35,7 @@ async def _visit_reminders() -> int:
 
 @celery_app.task(name="pipeline.visit_reminders")
 def visit_reminders() -> int:
-    sent = asyncio.run(_visit_reminders())
+    sent = run_async(_visit_reminders())
     if sent:
         log.info("visit_reminders_sent", count=sent)
     return sent

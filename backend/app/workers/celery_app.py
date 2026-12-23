@@ -4,12 +4,13 @@ Scheduled jobs:
   - site-visit reminders                 every 5 minutes (phase 4)
   - release expired holds/reservations   every minute (phase 5)
   - mark overdue installments/penalties  daily 01:00 Cairo (phase 6)
-  - installment reminders                daily (phase 6)
+  - installment reminders                daily (phase 9, notifications)
 """
 
 from __future__ import annotations
 
 from celery import Celery
+from celery.schedules import crontab
 from celery.signals import setup_logging
 
 from app.core.config import get_settings
@@ -25,6 +26,7 @@ celery_app = Celery(
         "app.workers.tasks.system",
         "app.workers.tasks.reminders",
         "app.workers.tasks.sales",
+        "app.workers.tasks.finance",
     ],
 )
 
@@ -56,6 +58,11 @@ celery_app.conf.update(
             "task": "sales.expire_holds_and_reservations",
             "schedule": 60.0,
             "options": {"expires": 55},
+        },
+        # Cairo time (``timezone`` above). Idempotent, so a late or repeated run is harmless.
+        "overdue-and-penalties": {
+            "task": "finance.overdue_and_penalties",
+            "schedule": crontab(hour=1, minute=0),
         },
     },
 )

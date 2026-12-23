@@ -19,10 +19,14 @@ import { formatPct, isMoney, moneyValue } from "@/features/sales/ui";
 import { useRouter, type Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
 import { useErrorText } from "@/lib/api/errors";
-import type { ReservationOut } from "@/lib/api/types";
+import type { PaymentChannel, ReservationOut } from "@/lib/api/types";
 import { formatEGP, fromCairoInput, toCairoInput } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
+
+/** A deposit is paid on the spot: no cheques (they would hold the unit before clearing). */
+type DepositMethod = Exclude<PaymentChannel, "cheque">;
+const DEPOSIT_METHODS: readonly DepositMethod[] = ["cash", "bank_transfer", "card", "instapay"];
 
 export type SaleMode = "hold" | "reserve" | "contract";
 
@@ -147,6 +151,7 @@ export function SaleDialog({
   reservation?: ReservationOut;
 }) {
   const t = useTranslations("sales");
+  const fin = useTranslations("finance");
   const common = useTranslations("common");
   const locale = useLocale() as Locale;
   const errorText = useErrorText();
@@ -160,6 +165,8 @@ export function SaleDialog({
   const [price, setPrice] = useState<string | null>(null);
   const [deposit, setDeposit] = useState("");
   const [receipt, setReceipt] = useState("");
+  const [depositMethod, setDepositMethod] = useState<DepositMethod>("cash");
+  const [depositReference, setDepositReference] = useState("");
   const [when, setWhen] = useState("");
   const [discount, setDiscount] = useState("");
   const [maintenance, setMaintenance] = useState("");
@@ -177,6 +184,8 @@ export function SaleDialog({
     setPrice(reservation?.unit_price_snapshot ?? unit?.total_price ?? null);
     setDeposit("");
     setReceipt("");
+    setDepositMethod("cash");
+    setDepositReference("");
     setWhen(toCairoInput(new Date()));
     setDiscount("");
     setMaintenance("");
@@ -233,6 +242,8 @@ export function SaleDialog({
           lead_id: leadId,
           deposit_amount: moneyValue(deposit),
           receipt_number: receipt.trim() || null,
+          deposit_method: depositMethod,
+          deposit_reference: depositMethod === "cash" ? null : depositReference.trim() || null,
           reserved_at: when ? fromCairoInput(when) : null,
           notes: notes.trim() || null,
         });
@@ -254,6 +265,7 @@ export function SaleDialog({
       const field: Record<string, string> = {
         deposit_amount: "deposit",
         receipt_number: "receipt",
+        deposit_reference: "depositReference",
         reserved_at: "when",
         discount_amount: "discount",
         maintenance_deposit: "maintenance",
@@ -315,6 +327,18 @@ export function SaleDialog({
               <Field label={t("fields.receipt")} optional={common("optional")} error={errors.receipt || undefined}>
                 {(c) => <Input {...c} value={receipt} onChange={(e) => setReceipt(e.target.value)} dir="ltr" className="text-start" maxLength={40} />}
               </Field>
+              <Field label={fin("fields.method")}>
+                {(c) => (
+                  <Select {...c} value={depositMethod} onChange={(e) => setDepositMethod(e.target.value as DepositMethod)}>
+                    {DEPOSIT_METHODS.map((m) => <option key={m} value={m}>{fin(`method.${m}`)}</option>)}
+                  </Select>
+                )}
+              </Field>
+              {depositMethod !== "cash" ? (
+                <Field label={fin("fields.reference")} optional={common("optional")} error={errors.depositReference || undefined}>
+                  {(c) => <Input {...c} value={depositReference} onChange={(e) => setDepositReference(e.target.value)} dir="ltr" className="text-start" maxLength={80} />}
+                </Field>
+              ) : <div className="hidden sm:block" />}
               <Field label={t("fields.reservedAt")} error={errors.when || undefined} className="sm:col-span-2">
                 {(c) => <Input {...c} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} dir="ltr" className="text-start" />}
               </Field>

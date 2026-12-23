@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–5 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–6 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -101,6 +101,18 @@ Details: [docs/PLAN.md §11](docs/PLAN.md#11-decisions-made-while-building-phase
 
 Details: [docs/PLAN.md §12](docs/PLAN.md#12-decisions-made-while-building-phase-5).
 
+## Payments and collections
+
+- **Payment plans** (`/payment-plans`): cash, installments (down payment %, count, frequency, first due date) or a custom list of lines, each with a maintenance-deposit %. A plan can be offered in every project or in one.
+- **Schedule:** a contract can't be signed without a plan. Choosing one on the contract page builds the installments from the net price and the maintenance deposit; the schedule is fixed at signing.
+- **Deposit:** the reservation deposit is recorded as a receipt (`ESH-P-…`) when the unit is reserved, and pays the first installments when the contract is signed. A cancelled or expired reservation's deposit can be refunded from `/reservations`.
+- **Payments:** Finance records cash, transfers, cards, InstaPay or cheques on the contract page; each payment settles the oldest open lines first. A cheque counts once it clears; a bounce reopens what it paid. Mistakes are fixed with a reversal receipt, never by editing or deleting.
+- **Late penalties:** after the grace period, a % or fixed amount per day or month (setting `late_penalty`, copied into the plan at signing). Finance can waive part or all of a penalty with a reason.
+- **Sold:** a contract whose installments are all paid moves the unit to *sold*.
+- **Statements:** download the client statement as a PDF in Arabic or English from the contract page. `/collections` lists what is due and overdue.
+
+Details: [docs/PLAN.md §13](docs/PLAN.md#13-decisions-made-while-building-phase-6).
+
 ## Architecture
 
 ```mermaid
@@ -133,7 +145,7 @@ flowchart LR
 
 - **Backend** (`backend/`): FastAPI on Python 3.12, async SQLAlchemy 2 with the psycopg 3 driver, and Alembic. Code is organised as vertical modules under `app/modules/<module>/`, each with `router`, `service`, `repository`, `models` and `schemas`. Errors use RFC 7807 `application/problem+json` with a stable `code`. Logs are structured JSON with a request id.
 - **Frontend** (`frontend/`): Next.js 14 App Router, TypeScript, Tailwind and shadcn/ui, TanStack Query and next-intl. Every route is under `/[locale]` (`ar` by default, `en`). The browser talks only to `/api/*`, which the Next.js server forwards to the API.
-- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes and expires holds and reservations every minute. Overdue installments and penalties are added in Phase 6.
+- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes and expires holds and reservations every minute. At 01:00 Cairo time it marks late installments overdue and recalculates late penalties (Finance can also run it from `/collections`).
 
 ## Development
 

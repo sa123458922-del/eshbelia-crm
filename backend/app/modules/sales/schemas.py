@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
@@ -26,6 +26,8 @@ PositiveMoney = Annotated[
 NonNegativeMoney = Annotated[
     Decimal, Field(ge=0, le=Decimal("999999999999.99"), max_digits=14, decimal_places=2)
 ]
+# Cheques for a deposit are recorded after signing, as contract payments.
+DepositMethod = Literal["cash", "bank_transfer", "card", "instapay"]
 Share = Annotated[Decimal, Field(gt=0, le=100, max_digits=5, decimal_places=2)]
 
 
@@ -82,7 +84,13 @@ class ReservationCreate(BaseModel):
     unit_id: uuid.UUID
     lead_id: uuid.UUID
     deposit_amount: PositiveMoney
-    receipt_number: Receipt | None = None
+    deposit_method: DepositMethod = Field(
+        "cash", description="How the deposit was paid; it is recorded as a payment receipt"
+    )
+    deposit_reference: Receipt | None = Field(
+        None, description="Bank transfer, card or InstaPay reference"
+    )
+    receipt_number: Receipt | None = Field(None, description="The paper receipt's number")
     reserved_at: datetime | None = Field(None, description="Defaults to now; not in the future")
     notes: Notes | None = None
 
@@ -120,6 +128,9 @@ class ReservationOut(ORMModel, SaleContext):
     created_by_id: uuid.UUID | None
     version: int
     contract_id: uuid.UUID | None = None
+    deposit_payment_id: uuid.UUID | None = None
+    deposit_receipt_number: str | None = None
+    deposit_refunded: Decimal = Decimal(0)
 
 
 # ---------------- contracts ----------------

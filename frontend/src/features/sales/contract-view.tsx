@@ -14,6 +14,7 @@ import { Field } from "@/components/ui/field";
 import { Input, Select, inputClassName } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCan } from "@/features/auth/use-session";
+import { ContractFinance } from "@/features/finance/contract-finance";
 import { useContacts } from "@/features/leads/api";
 import { Phone, contactName } from "@/features/leads/ui";
 import { useContract, useContractAction, useDocuments, useSetSignedDocument, useUpdateContract } from "@/features/sales/api";
@@ -166,7 +167,6 @@ export function ContractView({ contractId }: { contractId: string }) {
               ) : null}
               {Number(c.maintenance_deposit) > 0 ? <Fact label={t("fields.maintenance")}>{formatEGP(c.maintenance_deposit, locale)}</Fact> : null}
             </dl>
-            <p className="mt-3 text-xs text-muted-foreground">{t("contract.planLater")}</p>
           </Section>
 
           <Section
@@ -244,6 +244,8 @@ export function ContractView({ contractId }: { contractId: string }) {
           ) : null}
         </div>
       </div>
+
+      {can("payments:read") ? <div className="mt-4"><ContractFinance contract={c} /></div> : null}
 
       <ContractEditDialog contract={c} open={dialog === "edit"} onOpenChange={(o) => setDialog(o ? "edit" : null)} />
       <PartiesDialog contract={c} open={dialog === "parties"} onOpenChange={(o) => setDialog(o ? "parties" : null)} />

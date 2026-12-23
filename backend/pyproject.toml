@@ -22,6 +22,9 @@ dependencies = [
     "phonenumbers>=8.13",
     "cryptography>=44",
     "python-multipart>=0.0.20",
+    "reportlab>=4.2",
+    "arabic-reshaper>=3.0",
+    "python-bidi>=0.6",
 ]
 
 [dependency-groups]
@@ -82,7 +85,7 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "kombu.*"]
+module = ["celery.*", "kombu.*", "reportlab.*", "arabic_reshaper.*", "bidi.*"]
 ignore_missing_imports = true
 
 # ---------------- pytest ----------------

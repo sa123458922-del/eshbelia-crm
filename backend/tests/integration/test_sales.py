@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -74,6 +75,20 @@ async def _unit(crm: Api, user: User, unit_id: str) -> Any:
 
 async def _lead_detail(crm: Api, user: User, lead_id: str) -> Any:
     return await crm.ok(user, "GET", f"/leads/{lead_id}")
+
+
+async def with_plan(crm: Api, user: User, contract: Any, template_id: str | None = None) -> Any:
+    """Give a draft its payment plan (a contract is signed with one): a template, or a single
+    line for the whole price. Returns the contract as it is now."""
+    today = cairo_today().isoformat()
+    body: dict[str, Any] = {"version": contract["version"], "start_date": today}
+    if template_id is not None:
+        body["template_id"] = template_id
+    else:
+        total = Decimal(contract["net_price"]) + Decimal(contract["maintenance_deposit"])
+        body["lines"] = [{"kind": "down_payment", "due_date": today, "amount": str(total)}]
+    await crm.ok(user, "PUT", f"/contracts/{contract['id']}/payment-plan", json=body)
+    return await crm.ok(user, "GET", f"/contracts/{contract['id']}")
 
 
 async def _reserve(crm: Api, user: User, unit: Any, lead: Any, **kw: Any) -> Any:
@@ -404,7 +419,14 @@ async def test_contract_from_reservation_to_signature(
     assert contract["discount_pct"] == "1.0000"
     assert contract["net_price"] == "1188000.00"
     assert contract["reservation_number"] == reservation["reservation_number"]
-    assert contract["can_sign"] is True
+    # Signing needs the payment plan (phase 6).
+    assert contract["can_sign"] is False
+    assert contract["sign_blocked_reason"] == "PLAN_REQUIRED"
+    code = await _err(
+        crm, agent, "POST", f"/contracts/{contract['id']}/sign", 409,
+        json={"version": contract["version"]},
+    )  # fmt: skip
+    assert code == "PLAN_REQUIRED"
     assert [p["share_pct"] for p in contract["parties"]] == ["100.00"]
     assert (await _unit(crm, admin, unit["id"]))["status"] == "reserved"
     assert (await _lead_detail(crm, agent, lead["id"]))["stage"] == "contract"
@@ -436,6 +458,8 @@ async def test_contract_from_reservation_to_signature(
     by_spouse = await crm.ok(agent, "GET", "/contracts", params={"contact_id": spouse["id"]})
     assert by_spouse["total"] == 1
 
+    contract = await with_plan(crm, agent, contract)
+    assert contract["can_sign"] is True
     future = (datetime.now(UTC) + timedelta(days=2)).isoformat()
     code = await _err(
         crm, agent, "POST", f"/contracts/{contract['id']}/sign", 422,
@@ -546,6 +570,11 @@ async def test_discount_above_the_limit_needs_approval(
         agent, "POST", "/contracts", 201,
         json={"reservation_id": reservation["id"], "discount_amount": "36000"},
     )  # fmt: skip
+    # A template plan follows the discount changes below.
+    cash = await crm.ok(
+        admin, "POST", "/payment-plans", 201, json={"name_ar": "كاش", "plan_type": "cash"}
+    )
+    contract = await with_plan(crm, agent, contract, cash["id"])
     assert contract["status"] == "pending_approval"
     assert contract["can_sign"] is False
     assert contract["sign_blocked_reason"] == "DISCOUNT_NOT_APPROVED"
@@ -703,6 +732,7 @@ async def test_documents_follow_their_record(
     await _err(crm, teams["viewer"], "POST", "/documents", 403, **upload(PDF, "x.pdf"))
 
     # Attached as the signed scan, it can't be deleted until detached.
+    contract = await with_plan(crm, agent, contract)
     signed = await crm.ok(
         agent, "POST", f"/contracts/{contract['id']}/sign",
         json={"version": contract["version"], "signed_document_id": doc["id"]},

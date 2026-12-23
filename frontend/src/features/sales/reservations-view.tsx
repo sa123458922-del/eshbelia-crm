@@ -17,6 +17,7 @@ import { Input, Select, inputClassName } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCan } from "@/features/auth/use-session";
+import { RefundDialog } from "@/features/finance/dialogs";
 import { useProjects } from "@/features/inventory/api";
 import { Phone, contactName } from "@/features/leads/ui";
 import { useCancelReservation, useReservations, useUpdateReservation } from "@/features/sales/api";
@@ -52,6 +53,7 @@ export function ReservationsView() {
   const [editing, setEditing] = useState<ReservationOut | null>(null);
   const [cancelling, setCancelling] = useState<ReservationOut | null>(null);
   const [contracting, setContracting] = useState<ReservationOut | null>(null);
+  const [refunding, setRefunding] = useState<ReservationOut | null>(null);
 
   // "" = active only (the working view); "all" = every status.
   const status = values.status || "active";
@@ -133,6 +135,8 @@ export function ReservationsView() {
                           <TableCell className="whitespace-nowrap text-sm tabular-nums">
                             {formatEGP(r.deposit_amount, locale)}
                             <p className="text-xs text-muted-foreground">{t("reservations.ofPrice", { price: formatEGP(r.unit_price_snapshot, locale) })}</p>
+                            {r.deposit_receipt_number ? <p className="text-xs text-muted-foreground" dir="ltr">{r.deposit_receipt_number}</p> : null}
+                            {Number(r.deposit_refunded) > 0 ? <p className="text-xs text-warning">{t("reservations.refunded", { amount: formatEGP(r.deposit_refunded, locale) })}</p> : null}
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{formatDate(r.reserved_at, locale)}</TableCell>
                           <TableCell className={cn("whitespace-nowrap text-sm", soon ? "font-medium text-warning" : "text-muted-foreground")} title={formatDateTime(r.expires_at, locale)}>
@@ -143,6 +147,9 @@ export function ReservationsView() {
                             {r.contract_id ? <Link href={`/contracts/${r.contract_id}`} className="ms-2 text-xs text-primary hover:underline">{t("reservations.openContract")}</Link> : null}
                           </TableCell>
                           <TableCell className="text-end">
+                            {!live && (r.status === "cancelled" || r.status === "expired") && can("payments:record") && Number(r.deposit_refunded) < Number(r.deposit_amount) ? (
+                              <Button variant="ghost" size="sm" onClick={() => setRefunding(r)}>{t("reservations.refund")}</Button>
+                            ) : null}
                             {live && (canManage || can("contracts:manage")) ? (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -181,6 +188,7 @@ export function ReservationsView() {
           toast.success(t("reservations.cancelled", { number: cancelling.reservation_number }));
         }}
       />
+      <RefundDialog reservation={refunding} onClose={() => setRefunding(null)} />
       {contracting ? (
         <SaleDialog mode="contract" open onOpenChange={(open) => !open && setContracting(null)} reservation={contracting} />
       ) : null}

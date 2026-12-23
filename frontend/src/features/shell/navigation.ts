@@ -1,6 +1,9 @@
 import {
   Ban,
   BadgeCheck,
+  Banknote,
+  CalendarRange,
+  ClipboardList,
   Building2,
   CalendarClock,
   Columns3,
@@ -34,7 +37,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Finance, Brokers, Reports.
+// Later phases add Brokers, Reports.
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
@@ -50,6 +53,14 @@ export const NAVIGATION: NavSection[] = [
       { href: "/reservations", key: "reservations", icon: Receipt, permission: "leads:read" },
       { href: "/contracts", key: "contracts", icon: FileSignature, permission: "contracts:read" },
       { href: "/approvals", key: "approvals", icon: BadgeCheck, permission: "contracts:read" },
+    ],
+  },
+  {
+    key: "sectionFinance",
+    items: [
+      { href: "/collections", key: "collections", icon: ClipboardList, permission: "payments:read" },
+      { href: "/payments", key: "payments", icon: Banknote, permission: "payments:read" },
+      { href: "/payment-plans", key: "paymentPlans", icon: CalendarRange, permission: "contracts:read" },
     ],
   },
   {

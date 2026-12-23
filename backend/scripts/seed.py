@@ -9,7 +9,9 @@ Phase 2: two Sadat City projects with plots, a land-owner partner, buildings, un
 owner shares, an active price list and a draft for the next one (scripts/seed_inventory.py).
 Phase 3: contacts and leads from every channel, routing, a re-inquiry and a shared family
 landline (scripts/seed_leads.py).
-Later phases add the pipeline and contracts.
+Phase 4-5: pipeline history, site visits, holds, reservations and contracts.
+Phase 6: payment plan templates, plans on the demo contracts, receipts, an overdue
+installment with its late penalty, a cheque waiting to clear and a fully paid (sold) unit.
 """
 
 from __future__ import annotations

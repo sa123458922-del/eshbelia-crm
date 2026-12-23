@@ -27,6 +27,11 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     TZ=UTC
 
+# DejaVu covers Arabic glyphs for the client statement PDF (reportlab embeds it).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --system app && useradd --system --gid app --home /app app \
     && mkdir -p /app/storage && chown app:app /app/storage
 

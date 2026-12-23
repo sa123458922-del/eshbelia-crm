@@ -251,6 +251,61 @@ export const DOCUMENT_KINDS = [
   "other",
 ] as const satisfies readonly DocumentKind[];
 
+// Payment plans, payments, charges, statements (Phase 6)
+export type TemplateOut = Schemas["TemplateOut"];
+export type TemplateCreate = Schemas["TemplateCreate"];
+export type TemplateUpdate = Schemas["TemplateUpdate"];
+export type TemplateItemIn = Schemas["TemplateItemIn"];
+export type PlanType = TemplateOut["plan_type"];
+export type Frequency = NonNullable<TemplateOut["frequency"]>;
+export type PlanPreviewOut = Schemas["PlanPreviewOut"];
+export type PlanSet = Schemas["PlanSet"];
+export type LineIn = Schemas["LineIn"];
+export type Statement = Schemas["Statement"];
+export type InstallmentOut = Schemas["InstallmentOut"];
+export type InstallmentKind = InstallmentOut["kind"];
+export type InstallmentStatus = InstallmentOut["status"];
+export type ChargeOut = Schemas["ChargeOut"];
+export type ChargeStatus = ChargeOut["status"];
+export type ChargeKind = ChargeOut["kind"];
+export type PaymentOut = Schemas["PaymentOut"];
+export type PaymentDetail = Schemas["PaymentDetail"];
+export type PaymentCreate = Schemas["PaymentCreate"];
+export type PaymentKind = PaymentOut["kind"];
+/** How money moved (named apart from the lead's PaymentMethod preference). */
+export type PaymentChannel = PaymentOut["method"];
+export type ChequeStatus = NonNullable<PaymentOut["cheque_status"]>;
+export type CollectionRow = Schemas["CollectionRow"];
+export type CollectionsSummary = Schemas["CollectionsSummary"];
+export type OverdueRunOut = Schemas["OverdueRunOut"];
+
+export const PLAN_TYPES = ["cash", "installments", "custom"] as const satisfies readonly PlanType[];
+export const FREQUENCIES = ["monthly", "quarterly", "semi_annual", "annual"] as const satisfies readonly Frequency[];
+export const INSTALLMENT_KINDS = [
+  "down_payment",
+  "installment",
+  "delivery",
+  "maintenance",
+  "other",
+] as const satisfies readonly InstallmentKind[];
+export const INSTALLMENT_STATUSES = [
+  "pending",
+  "partially_paid",
+  "overdue",
+  "paid",
+  "waived",
+  "cancelled",
+] as const satisfies readonly InstallmentStatus[];
+export const PAYMENT_KINDS = ["receipt", "refund", "reversal"] as const satisfies readonly PaymentKind[];
+export const PAYMENT_CHANNELS = [
+  "cash",
+  "bank_transfer",
+  "cheque",
+  "card",
+  "instapay",
+] as const satisfies readonly PaymentChannel[];
+export const CHEQUE_STATUSES = ["pending", "cleared", "bounced"] as const satisfies readonly ChequeStatus[];
+
 export type Role = UserOut["role"];
 export type Locale = UserOut["locale"];
 
@@ -307,4 +362,9 @@ export type Permission =
   | "contracts:manage"
   | "contracts:approve_discount"
   | "contracts:void"
+  | "plans:manage"
+  | "payments:read"
+  | "payments:record"
+  | "payments:reverse"
+  | "charges:waive"
   | (string & {});

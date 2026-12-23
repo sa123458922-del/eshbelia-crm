@@ -1556,6 +1556,339 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payment-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payment plan templates */
+        get: operations["list_templates_api_v1_payment_plans_get"];
+        put?: never;
+        /**
+         * Create a payment plan template
+         * @description Cash, N equal installments after a down payment, or custom lines (shares of the net price that add up to 100%). The template is checked by generating a sample schedule.
+         */
+        post: operations["create_template_api_v1_payment_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-plans/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a template */
+        get: operations["get_template_api_v1_payment_plans__template_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a template */
+        delete: operations["delete_template_api_v1_payment_plans__template_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a template
+         * @description Contracts keep the copy they were made with; changes apply to new plans.
+         */
+        patch: operations["update_template_api_v1_payment_plans__template_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/payment-plans/{template_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview a template's schedule for a price */
+        post: operations["preview_template_api_v1_payment_plans__template_id__preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The contract's statement: plan, installments, payments, charges and totals */
+        get: operations["get_statement_api_v1_contracts__contract_id__statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/statement.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the client statement as a PDF */
+        get: operations["get_statement_pdf_api_v1_contracts__contract_id__statement_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/payment-plan/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview a template's schedule for this contract */
+        post: operations["preview_plan_api_v1_contracts__contract_id__payment_plan_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/payment-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the contract's payment plan (unsigned contracts)
+         * @description From a template and a start date, or explicit lines that add up to the net price plus the maintenance deposit. A template plan follows later price changes on the draft; the plan is frozen at signing, with the late-penalty policy then in force.
+         */
+        put: operations["set_plan_api_v1_contracts__contract_id__payment_plan_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a payment on a signed contract
+         * @description Allocated to the oldest open installments (and charges, per `allocation_order`). A cheque is allocated when it clears unless `cheque_allocate_on` is `received`. Paying the last installment marks the unit sold. Locks the contract's unit with NOWAIT (like every sale operation): when someone else is working on it the call answers 409 UNIT_LOCKED at once.
+         */
+        post: operations["record_payment_api_v1_contracts__contract_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a charge (admin fee or other) to a signed contract */
+        post: operations["add_charge_api_v1_contracts__contract_id__charges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payments */
+        get: operations["list_payments_api_v1_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a payment */
+        get: operations["get_payment_api_v1_payments__payment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reverse a payment recorded by mistake
+         * @description Adds a mirror entry dated today that takes back what the payment paid for; both stay in the ledger. Returns the reversal. Locks the contract's unit with NOWAIT (like every sale operation): when someone else is working on it the call answers 409 UNIT_LOCKED at once.
+         */
+        post: operations["reverse_payment_api_v1_payments__payment_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}/cheque": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a cheque cleared or bounced
+         * @description Clearing allocates the cheque (when it wasn't already); a bounce takes back whatever it paid for, dated the bounce day, so late penalties pick up from there. Locks the contract's unit with NOWAIT (like every sale operation): when someone else is working on it the call answers 409 UNIT_LOCKED at once.
+         */
+        post: operations["cheque_action_api_v1_payments__payment_id__cheque_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charges/{charge_id}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Waive (part of) a penalty or charge
+         * @description Finance only, with a reason; audited. A penalty keeps accruing while its installment stays unpaid, but what was waived is never charged again.
+         */
+        post: operations["waive_charge_api_v1_charges__charge_id__waive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unpaid installments due or overdue */
+        get: operations["list_collections_api_v1_collections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collection totals */
+        get: operations["collections_summary_api_v1_collections_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collections/run-overdue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run the overdue job now
+         * @description The same job the scheduler runs every day at 01:00 Cairo: marks late installments overdue and recomputes late penalties. Safe to run any time.
+         */
+        post: operations["run_overdue_now_api_v1_collections_run_overdue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservation_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refund the deposit of a cancelled or expired reservation */
+        post: operations["refund_deposit_api_v1_reservations__reservation_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1698,6 +2031,23 @@ export interface components {
              * @description Tasks: mark done (true) or reopen
              */
             completed?: boolean | null;
+        };
+        /** AllocationOut */
+        AllocationOut: {
+            /** Installment Id */
+            installment_id: string | null;
+            /** Installment Seq */
+            installment_seq: number | null;
+            /** Charge Id */
+            charge_id: string | null;
+            charge_kind: components["schemas"]["ChargeKind"] | null;
+            /** Amount */
+            amount: string;
+            /**
+             * Allocated On
+             * Format: date
+             */
+            allocated_on: string;
         };
         /** ApiClientCreate */
         ApiClientCreate: {
@@ -2217,6 +2567,192 @@ export interface components {
             assigned_from_name?: string | null;
             /** Assigned To Name */
             assigned_to_name?: string | null;
+        };
+        /** ChargeCreate */
+        ChargeCreate: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "admin_fee" | "other";
+            /** Amount */
+            amount: number | string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Description */
+            description: string;
+        };
+        /**
+         * ChargeKind
+         * @enum {string}
+         */
+        ChargeKind: "late_penalty" | "transfer_fee" | "admin_fee" | "other";
+        /** ChargeOut */
+        ChargeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            kind: components["schemas"]["ChargeKind"];
+            /** Installment Id */
+            installment_id: string | null;
+            /** Installment Seq */
+            installment_seq: number | null;
+            /** Description */
+            description: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Amount */
+            amount: string;
+            /** Accrued Through */
+            accrued_through: string | null;
+            /** Paid Amount */
+            paid_amount: string;
+            /** Waived Amount */
+            waived_amount: string;
+            /** Outstanding */
+            outstanding: string;
+            status: components["schemas"]["ChargeStatus"];
+            /** Waived By Id */
+            waived_by_id: string | null;
+            /** Waived By Name */
+            waived_by_name: string | null;
+            /** Waived At */
+            waived_at: string | null;
+            /** Waive Reason */
+            waive_reason: string | null;
+            /** Version */
+            version: number;
+        };
+        /**
+         * ChargeStatus
+         * @enum {string}
+         */
+        ChargeStatus: "open" | "paid" | "waived" | "cancelled";
+        /** ChargeWaive */
+        ChargeWaive: {
+            /** Version */
+            version: number;
+            /**
+             * Amount
+             * @description Empty = everything still owed
+             */
+            amount?: number | string | null;
+            /** Reason */
+            reason: string;
+        };
+        /** ChequeAction */
+        ChequeAction: {
+            /** Version */
+            version: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "clear" | "bounce";
+            /**
+             * On
+             * @description Defaults to today (Cairo)
+             */
+            on?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * ChequeStatus
+         * @enum {string}
+         */
+        ChequeStatus: "pending" | "cleared" | "bounced";
+        /** CollectionRow */
+        CollectionRow: {
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Seq */
+            seq: number;
+            kind: components["schemas"]["InstallmentKind"];
+            /** Label */
+            label: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Amount */
+            amount: string;
+            /** Paid Amount */
+            paid_amount: string;
+            status: components["schemas"]["InstallmentStatus"];
+            /** Paid At */
+            paid_at: string | null;
+            /**
+             * Penalty Outstanding
+             * @default 0
+             */
+            penalty_outstanding: string;
+            /** Contract Number */
+            contract_number: string;
+            /**
+             * Days Overdue
+             * @default 0
+             */
+            days_overdue: number;
+        };
+        /** CollectionsSummary */
+        CollectionsSummary: {
+            /** Overdue Count */
+            overdue_count: number;
+            /** Overdue Amount */
+            overdue_amount: string;
+            /** Due Next 30 Days */
+            due_next_30_days: string;
+            /** Penalties Outstanding */
+            penalties_outstanding: string;
+            /** Pending Cheques Count */
+            pending_cheques_count: number;
+            /** Pending Cheques Amount */
+            pending_cheques_amount: string;
+            /** Collected This Month */
+            collected_this_month: string;
         };
         /** ContactBrief */
         ContactBrief: {
@@ -2857,6 +3393,11 @@ export interface components {
             /** Label En */
             label_en?: string | null;
         };
+        /**
+         * Frequency
+         * @enum {string}
+         */
+        Frequency: "monthly" | "quarterly" | "semi_annual" | "annual";
         /** GenerateRequest */
         GenerateRequest: {
             /**
@@ -3042,6 +3583,51 @@ export interface components {
          * @enum {string}
          */
         HoldStatus: "active" | "released" | "expired" | "converted";
+        /**
+         * InstallmentKind
+         * @enum {string}
+         */
+        InstallmentKind: "down_payment" | "installment" | "delivery" | "maintenance" | "other";
+        /** InstallmentOut */
+        InstallmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Seq */
+            seq: number;
+            kind: components["schemas"]["InstallmentKind"];
+            /** Label */
+            label: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Amount */
+            amount: string;
+            /** Paid Amount */
+            paid_amount: string;
+            status: components["schemas"]["InstallmentStatus"];
+            /** Paid At */
+            paid_at: string | null;
+            /**
+             * Penalty Outstanding
+             * @default 0
+             */
+            penalty_outstanding: string;
+        };
+        /**
+         * InstallmentStatus
+         * @enum {string}
+         */
+        InstallmentStatus: "pending" | "partially_paid" | "paid" | "overdue" | "waived" | "cancelled";
         /** ItemUpdate */
         ItemUpdate: {
             /** Price Per M2 */
@@ -3167,7 +3753,7 @@ export interface components {
             budget_min?: number | string | null;
             /** Budget Max */
             budget_max?: number | string | null;
-            payment_method?: components["schemas"]["PaymentMethod"] | null;
+            payment_method?: components["schemas"]["app__modules__leads__models__PaymentMethod"] | null;
             /** Preferred Language */
             preferred_language?: ("ar" | "en") | null;
             /** Message */
@@ -3196,7 +3782,7 @@ export interface components {
             budget_min?: number | string | null;
             /** Budget Max */
             budget_max?: number | string | null;
-            payment_method?: components["schemas"]["PaymentMethod"] | null;
+            payment_method?: components["schemas"]["app__modules__leads__models__PaymentMethod"] | null;
             /** Expected Close Date */
             expected_close_date?: string | null;
             /** Notes */
@@ -3252,7 +3838,7 @@ export interface components {
             budget_min: string | null;
             /** Budget Max */
             budget_max: string | null;
-            payment_method: components["schemas"]["PaymentMethod"] | null;
+            payment_method: components["schemas"]["app__modules__leads__models__PaymentMethod"] | null;
             /** Score */
             score: number;
             /** Score Breakdown */
@@ -3408,13 +3994,42 @@ export interface components {
             budget_min?: number | string | null;
             /** Budget Max */
             budget_max?: number | string | null;
-            payment_method?: components["schemas"]["PaymentMethod"] | null;
+            payment_method?: components["schemas"]["app__modules__leads__models__PaymentMethod"] | null;
             /** Expected Close Date */
             expected_close_date?: string | null;
             /** Notes */
             notes?: string | null;
             /** Referred By Contact Id */
             referred_by_contact_id?: string | null;
+        };
+        /** LineIn */
+        LineIn: {
+            /** @default installment */
+            kind: components["schemas"]["InstallmentKind"];
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Amount */
+            amount: number | string;
+            /** Label */
+            label?: string | null;
+        };
+        /** LineOut */
+        LineOut: {
+            /** Seq */
+            seq: number;
+            kind: components["schemas"]["InstallmentKind"];
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Amount */
+            amount: string;
+            /** Label */
+            label?: string | null;
         };
         /** LivenessReport */
         LivenessReport: {
@@ -3620,6 +4235,15 @@ export interface components {
             reservation?: components["schemas"]["ReservationOut"] | null;
             contract?: components["schemas"]["ContractOut"] | null;
         };
+        /** OverdueRunOut */
+        OverdueRunOut: {
+            /** Contracts */
+            contracts: number;
+            /** Installments Overdue */
+            installments_overdue: number;
+            /** Penalties Changed */
+            penalties_changed: number;
+        };
         /** OwnerShareAssign */
         OwnerShareAssign: {
             /**
@@ -3673,6 +4297,19 @@ export interface components {
         Page_AuditLogOut_: {
             /** Items */
             items: components["schemas"]["AuditLogOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[CollectionRow] */
+        Page_CollectionRow_: {
+            /** Items */
+            items: components["schemas"]["CollectionRow"][];
             /** Total */
             total: number;
             /** Page */
@@ -3747,6 +4384,19 @@ export interface components {
             /** Pages */
             pages: number;
         };
+        /** Page[PaymentOut] */
+        Page_PaymentOut_: {
+            /** Items */
+            items: components["schemas"]["PaymentOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
         /** Page[ProjectSummary] */
         Page_ProjectSummary_: {
             /** Items */
@@ -3777,6 +4427,19 @@ export interface components {
         Page_TeamOut_: {
             /** Items */
             items: components["schemas"]["TeamOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[TemplateOut] */
+        Page_TemplateOut_: {
+            /** Items */
+            items: components["schemas"]["TemplateOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -3950,11 +4613,211 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** PaymentCreate */
+        PaymentCreate: {
+            /**
+             * Paid On
+             * @description Defaults to today (Cairo); not in the future
+             */
+            paid_on?: string | null;
+            method: components["schemas"]["app__modules__finance__models__PaymentMethod"];
+            /** Bank Reference */
+            bank_reference?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Amount */
+            amount: number | string;
+            /** Cheque Number */
+            cheque_number?: string | null;
+            /** Cheque Bank */
+            cheque_bank?: string | null;
+            /** Cheque Due Date */
+            cheque_due_date?: string | null;
+        };
+        /** PaymentDetail */
+        PaymentDetail: {
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            kind: components["schemas"]["PaymentKind"];
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Contract Id */
+            contract_id: string | null;
+            /** Contract Number */
+            contract_number: string | null;
+            /** Reservation Id */
+            reservation_id: string | null;
+            /** Reservation Number */
+            reservation_number: string | null;
+            /** Amount */
+            amount: string;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            method: components["schemas"]["app__modules__finance__models__PaymentMethod"];
+            /** Bank Reference */
+            bank_reference: string | null;
+            /** Cheque Number */
+            cheque_number: string | null;
+            /** Cheque Bank */
+            cheque_bank: string | null;
+            /** Cheque Due Date */
+            cheque_due_date: string | null;
+            cheque_status: components["schemas"]["ChequeStatus"] | null;
+            /** Cheque Settled On */
+            cheque_settled_on: string | null;
+            /** Reversal Of Id */
+            reversal_of_id: string | null;
+            /** Reversed By Id */
+            reversed_by_id: string | null;
+            /** Recorded By Id */
+            recorded_by_id: string | null;
+            /** Recorded By Name */
+            recorded_by_name: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Allocated
+             * @default 0
+             */
+            allocated: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            /** Allocations */
+            allocations: components["schemas"]["AllocationOut"][];
+        };
         /**
-         * PaymentMethod
+         * PaymentKind
          * @enum {string}
          */
-        PaymentMethod: "cash" | "installments" | "either";
+        PaymentKind: "receipt" | "refund" | "reversal";
+        /** PaymentOut */
+        PaymentOut: {
+            /** Contact Name Ar */
+            contact_name_ar: string | null;
+            /** Contact Name En */
+            contact_name_en: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Receipt Number */
+            receipt_number: string;
+            kind: components["schemas"]["PaymentKind"];
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Contract Id */
+            contract_id: string | null;
+            /** Contract Number */
+            contract_number: string | null;
+            /** Reservation Id */
+            reservation_id: string | null;
+            /** Reservation Number */
+            reservation_number: string | null;
+            /** Amount */
+            amount: string;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            method: components["schemas"]["app__modules__finance__models__PaymentMethod"];
+            /** Bank Reference */
+            bank_reference: string | null;
+            /** Cheque Number */
+            cheque_number: string | null;
+            /** Cheque Bank */
+            cheque_bank: string | null;
+            /** Cheque Due Date */
+            cheque_due_date: string | null;
+            cheque_status: components["schemas"]["ChequeStatus"] | null;
+            /** Cheque Settled On */
+            cheque_settled_on: string | null;
+            /** Reversal Of Id */
+            reversal_of_id: string | null;
+            /** Reversed By Id */
+            reversed_by_id: string | null;
+            /** Recorded By Id */
+            recorded_by_id: string | null;
+            /** Recorded By Name */
+            recorded_by_name: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Allocated
+             * @default 0
+             */
+            allocated: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** PaymentReverse */
+        PaymentReverse: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason: string;
+        };
         /** PersonBrief */
         PersonBrief: {
             /**
@@ -4057,6 +4920,89 @@ export interface components {
              */
             is_primary?: true | null;
         };
+        /** PlanOut */
+        PlanOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Template Id */
+            template_id: string | null;
+            /** Template Name Ar */
+            template_name_ar: string | null;
+            /** Template Name En */
+            template_name_en: string | null;
+            plan_type: components["schemas"]["PlanType"];
+            /** Penalty Policy */
+            penalty_policy: {
+                [key: string]: unknown;
+            } | null;
+            /** Total Amount */
+            total_amount: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Version */
+            version: number;
+        };
+        /** PlanPreview */
+        PlanPreview: {
+            /**
+             * Template Id
+             * Format: uuid
+             */
+            template_id: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+        };
+        /** PlanPreviewOut */
+        PlanPreviewOut: {
+            /** Net Price */
+            net_price: string;
+            /** Maintenance */
+            maintenance: string;
+            /** Total */
+            total: string;
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+        };
+        /**
+         * PlanSet
+         * @description Choose the contract's plan: a template from a start date, or explicit lines that add
+         *     up to the net price plus the maintenance deposit.
+         */
+        PlanSet: {
+            /**
+             * Version
+             * @description The contract's version
+             */
+            version: number;
+            /** Template Id */
+            template_id?: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Lines */
+            lines?: components["schemas"]["LineIn"][] | null;
+        };
+        /**
+         * PlanType
+         * @enum {string}
+         */
+        PlanType: "cash" | "installments" | "custom";
         /** PlotCreate */
         PlotCreate: {
             /** Code */
@@ -4571,6 +5517,26 @@ export interface components {
             /** Lng */
             lng?: number | string | null;
         };
+        /** RefundCreate */
+        RefundCreate: {
+            /**
+             * Paid On
+             * @description Defaults to today (Cairo); not in the future
+             */
+            paid_on?: string | null;
+            method: components["schemas"]["app__modules__finance__models__PaymentMethod"];
+            /** Bank Reference */
+            bank_reference?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Amount
+             * @description How much goes back to the client (positive)
+             */
+            amount: number | string;
+            /** Reason */
+            reason: string;
+        };
         /** ReservationCancel */
         ReservationCancel: {
             /** Version */
@@ -4596,7 +5562,22 @@ export interface components {
             lead_id: string;
             /** Deposit Amount */
             deposit_amount: number | string;
-            /** Receipt Number */
+            /**
+             * Deposit Method
+             * @description How the deposit was paid; it is recorded as a payment receipt
+             * @default cash
+             * @enum {string}
+             */
+            deposit_method: "cash" | "bank_transfer" | "card" | "instapay";
+            /**
+             * Deposit Reference
+             * @description Bank transfer, card or InstaPay reference
+             */
+            deposit_reference?: string | null;
+            /**
+             * Receipt Number
+             * @description The paper receipt's number
+             */
             receipt_number?: string | null;
             /**
              * Reserved At
@@ -4688,6 +5669,15 @@ export interface components {
             version: number;
             /** Contract Id */
             contract_id: string | null;
+            /** Deposit Payment Id */
+            deposit_payment_id: string | null;
+            /** Deposit Receipt Number */
+            deposit_receipt_number: string | null;
+            /**
+             * Deposit Refunded
+             * @default 0
+             */
+            deposit_refunded: string;
         };
         /**
          * ReservationStatus
@@ -4773,6 +5763,120 @@ export interface components {
             note: string | null;
             /** Is System */
             is_system: boolean;
+        };
+        /** Statement */
+        Statement: {
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Number */
+            contract_number: string;
+            contract_status: components["schemas"]["ContractStatus"];
+            /**
+             * Contract Date
+             * Format: date
+             */
+            contract_date: string;
+            /** Signed At */
+            signed_at: string | null;
+            /** Fully Paid At */
+            fully_paid_at: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Building Code */
+            building_code: string | null;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Client Name Ar */
+            client_name_ar: string | null;
+            /** Client Name En */
+            client_name_en: string | null;
+            /** Client Phone */
+            client_phone: string | null;
+            /** Parties */
+            parties: components["schemas"]["StatementParty"][];
+            /** List Price */
+            list_price: string;
+            /** Discount Amount */
+            discount_amount: string;
+            /** Net Price */
+            net_price: string;
+            /** Maintenance Deposit */
+            maintenance_deposit: string;
+            plan: components["schemas"]["PlanOut"] | null;
+            /** Installments */
+            installments: components["schemas"]["InstallmentOut"][];
+            /** Charges */
+            charges: components["schemas"]["ChargeOut"][];
+            /** Payments */
+            payments: components["schemas"]["PaymentOut"][];
+            totals: components["schemas"]["StatementTotals"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Can Edit Plan
+             * @default false
+             */
+            can_edit_plan: boolean;
+            /**
+             * Can Record
+             * @default false
+             */
+            can_record: boolean;
+            /**
+             * Can Reverse
+             * @default false
+             */
+            can_reverse: boolean;
+            /**
+             * Can Waive
+             * @default false
+             */
+            can_waive: boolean;
+        };
+        /** StatementParty */
+        StatementParty: {
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** Share Pct */
+            share_pct: string;
+            /** National Id Masked */
+            national_id_masked?: string | null;
+        };
+        /** StatementTotals */
+        StatementTotals: {
+            /** Plan Total */
+            plan_total: string;
+            /** Paid */
+            paid: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Overdue */
+            overdue: string;
+            /** Penalties Outstanding */
+            penalties_outstanding: string;
+            /** Charges Outstanding */
+            charges_outstanding: string;
+            /**
+             * Credit
+             * @description Money received but not allocated to anything
+             */
+            credit: string;
+            /** Pending Cheques */
+            pending_cheques: string;
+            /** Next Due Date */
+            next_due_date: string | null;
+            /** Next Due Amount */
+            next_due_amount: string | null;
         };
         /** StatusCounts */
         StatusCounts: {
@@ -4903,6 +6007,169 @@ export interface components {
          * @enum {string}
          */
         Temperature: "hot" | "warm" | "cold";
+        /** TemplateCreate */
+        TemplateCreate: {
+            /**
+             * Down Payment Pct
+             * @default 0
+             */
+            down_payment_pct: number | string;
+            /**
+             * Installments Count
+             * @default 0
+             */
+            installments_count: number;
+            frequency?: components["schemas"]["Frequency"] | null;
+            /**
+             * First Due Offset Months
+             * @default 1
+             */
+            first_due_offset_months: number;
+            /**
+             * Maintenance Deposit Pct
+             * @default 0
+             */
+            maintenance_deposit_pct: number | string;
+            /**
+             * Maintenance Due Offset Months
+             * @default 0
+             */
+            maintenance_due_offset_months: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Project Id
+             * @description Empty = offered in every project
+             */
+            project_id?: string | null;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en?: string | null;
+            plan_type: components["schemas"]["PlanType"];
+            /** Items */
+            items?: components["schemas"]["TemplateItemIn"][];
+        };
+        /** TemplateItemIn */
+        TemplateItemIn: {
+            kind: components["schemas"]["InstallmentKind"];
+            /** Pct */
+            pct: number | string;
+            /** Offset Months */
+            offset_months: number;
+            /** Label Ar */
+            label_ar?: string | null;
+            /** Label En */
+            label_en?: string | null;
+        };
+        /** TemplateItemOut */
+        TemplateItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Seq */
+            seq: number;
+            kind: components["schemas"]["InstallmentKind"];
+            /** Pct */
+            pct: string;
+            /** Offset Months */
+            offset_months: number;
+            /** Label Ar */
+            label_ar: string | null;
+            /** Label En */
+            label_en: string | null;
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            plan_type: components["schemas"]["PlanType"];
+            /** Down Payment Pct */
+            down_payment_pct: string;
+            /** Installments Count */
+            installments_count: number;
+            frequency: components["schemas"]["Frequency"] | null;
+            /** First Due Offset Months */
+            first_due_offset_months: number;
+            /** Maintenance Deposit Pct */
+            maintenance_deposit_pct: string;
+            /** Maintenance Due Offset Months */
+            maintenance_due_offset_months: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Notes */
+            notes: string | null;
+            /** Items */
+            items: components["schemas"]["TemplateItemOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** TemplatePreview */
+        TemplatePreview: {
+            /** Net Price */
+            net_price: number | string;
+            /**
+             * Maintenance
+             * @default 0
+             */
+            maintenance: number | string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+        };
+        /** TemplateUpdate */
+        TemplateUpdate: {
+            /** Version */
+            version: number;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Down Payment Pct */
+            down_payment_pct?: number | string | null;
+            /** Installments Count */
+            installments_count?: number | null;
+            frequency?: components["schemas"]["Frequency"] | null;
+            /** First Due Offset Months */
+            first_due_offset_months?: number | null;
+            /** Maintenance Deposit Pct */
+            maintenance_deposit_pct?: number | string | null;
+            /** Maintenance Due Offset Months */
+            maintenance_due_offset_months?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+            /** Items */
+            items?: components["schemas"]["TemplateItemIn"][] | null;
+        };
         /** TimelineItem */
         TimelineItem: {
             /**
@@ -5421,6 +6688,16 @@ export interface components {
              */
             allow_overlap: boolean;
         };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        app__modules__finance__models__PaymentMethod: "cash" | "bank_transfer" | "cheque" | "card" | "instapay";
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        app__modules__leads__models__PaymentMethod: "cash" | "installments" | "either";
     };
     responses: never;
     parameters: never;
@@ -13928,6 +15205,1355 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_payment_plans_get: {
+        parameters: {
+            query?: {
+                /** @description Plans a contract in this project can use */
+                project_id?: string | null;
+                active?: boolean | null;
+                q?: string | null;
+                /** @description name, created_at */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TemplateOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_template_api_v1_payment_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_template_api_v1_payment_plans__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_template_api_v1_payment_plans__template_id__delete: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_template_api_v1_payment_plans__template_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preview_template_api_v1_payment_plans__template_id__preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplatePreview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPreviewOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_statement_api_v1_contracts__contract_id__statement_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_statement_pdf_api_v1_contracts__contract_id__statement_pdf_get: {
+        parameters: {
+            query?: {
+                lang?: "ar" | "en";
+            };
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preview_plan_api_v1_contracts__contract_id__payment_plan_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPreview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPreviewOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_plan_api_v1_contracts__contract_id__payment_plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanSet"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    record_payment_api_v1_contracts__contract_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_charge_api_v1_contracts__contract_id__charges_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_payments_api_v1_payments_get: {
+        parameters: {
+            query?: {
+                /** @description Receipt, contract or cheque number, or client name */
+                q?: string | null;
+                kind?: components["schemas"]["PaymentKind"][] | null;
+                method?: components["schemas"]["app__modules__finance__models__PaymentMethod"][] | null;
+                cheque_status?: components["schemas"]["ChequeStatus"][] | null;
+                project_id?: string | null;
+                contract_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                /** @description paid_on, created_at, amount, receipt_number, cheque_due_date */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PaymentOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_payment_api_v1_payments__payment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reverse_payment_api_v1_payments__payment_id__reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentReverse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cheque_action_api_v1_payments__payment_id__cheque_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChequeAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    waive_charge_api_v1_charges__charge_id__waive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                charge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeWaive"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_collections_api_v1_collections_get: {
+        parameters: {
+            query?: {
+                /** @description Contract number or client name */
+                q?: string | null;
+                status?: components["schemas"]["InstallmentStatus"][] | null;
+                kind?: components["schemas"]["InstallmentKind"][] | null;
+                project_id?: string | null;
+                due_from?: string | null;
+                due_to?: string | null;
+                /** @description due_date, amount, outstanding */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CollectionRow_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    collections_summary_api_v1_collections_summary_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionsSummary"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    run_overdue_now_api_v1_collections_run_overdue_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverdueRunOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    refund_deposit_api_v1_reservations__reservation_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

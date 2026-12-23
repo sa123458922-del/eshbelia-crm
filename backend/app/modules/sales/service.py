@@ -13,13 +13,13 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any, cast
 
-from sqlalchemy import Select, and_, exists, or_, select
+from sqlalchemy import Select, and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.api.deps import Principal
 from app.core.arabic import ar_normalize, like_pattern
-from app.core.clock import cairo_today, utcnow
+from app.core.clock import cairo_today, to_cairo, utcnow
 from app.core.editing import check_version, soft_delete
 from app.core.errors import Conflict, ErrorCode, NotFound, PermissionDenied, ValidationFailed
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
@@ -28,6 +28,8 @@ from app.db.audit import record
 from app.modules.audit.models import AuditAction
 from app.modules.contacts.models import Contact, ContactPhone
 from app.modules.documents.models import Document, DocumentKind
+from app.modules.finance import plans
+from app.modules.finance.models import Payment, PaymentKind, PaymentMethod
 from app.modules.inventory.models import Building, Project, Unit, UnitStatus
 from app.modules.leads.models import CLOSED_STAGES, Lead, LeadStage
 from app.modules.leads.scope import lead_clause
@@ -402,6 +404,21 @@ class SalesService:
         )
         self.session.add(reservation)
         await self.session.flush()
+        deposit = Payment(
+            receipt_number=await next_number(self.session, "P", reserved_at),
+            kind=PaymentKind.RECEIPT,
+            contact_id=lead.contact_id,
+            reservation_id=reservation.id,
+            amount=data.deposit_amount,
+            paid_on=to_cairo(reserved_at).date(),
+            method=PaymentMethod(data.deposit_method),
+            bank_reference=data.deposit_reference,
+            recorded_by_id=principal.id,
+            notes=reservation.reservation_number,
+        )
+        self.session.add(deposit)
+        await self.session.flush()
+        reservation.deposit_payment_id = deposit.id
         await occupy(
             self.session, unit, UnitStatus.RESERVED, lead,
             hold_id=reservation.hold_id, reservation_id=reservation.id,
@@ -538,12 +555,38 @@ class SalesService:
             .correlate(Reservation)
             .scalar_subquery()
         )
-        return _context_select(Reservation, Reservation.contact_id).add_columns(live_contract)
+        deposit_receipt = (
+            select(Payment.receipt_number)
+            .where(Payment.id == Reservation.deposit_payment_id)
+            .correlate(Reservation)
+            .scalar_subquery()
+        )
+        # Refunds are negative; a reversed refund comes back as a positive reversal.
+        refunded = (
+            select(func.coalesce(-func.sum(Payment.amount), 0))
+            .where(
+                Payment.reservation_id == Reservation.id,
+                or_(
+                    Payment.kind == PaymentKind.REFUND,
+                    and_(Payment.kind == PaymentKind.REVERSAL, Payment.amount > 0),
+                ),
+            )
+            .correlate(Reservation)
+            .scalar_subquery()
+        )
+        return _context_select(Reservation, Reservation.contact_id).add_columns(
+            live_contract, deposit_receipt, refunded
+        )
 
     @staticmethod
     def reservation_out(row: Any) -> ReservationOut:
         return ReservationOut.model_validate(row[0]).model_copy(
-            update={**_context(row[:11]), "contract_id": row[11]}
+            update={
+                **_context(row[:11]),
+                "contract_id": row[11],
+                "deposit_receipt_number": row[12],
+                "deposit_refunded": row[13],
+            }
         )
 
     async def list_reservations(
@@ -790,6 +833,9 @@ class SalesService:
             contract.discount_amount = data.discount_amount
             await self._review_discount(principal, contract, data.approval_notes)
         await self.session.flush()
+        if fields & {"discount_amount", "maintenance_deposit"}:
+            await self.session.refresh(contract, attribute_names=["net_price"])
+            await plans.refresh_draft_plan(self.session, contract)
         return contract
 
     async def _approval(self, approval_id: uuid.UUID | None) -> ApprovalRequest | None:
@@ -809,11 +855,12 @@ class SalesService:
         matches = decision is not None and decision.required_discount_pct == pct
         if matches and decision is not None and decision.status is ApprovalStatus.REJECTED:
             return ErrorCode.DISCOUNT_NOT_APPROVED.value
-        if pct <= await discount_limit(self.session, principal):
-            return None
-        if matches and decision is not None and decision.status is ApprovalStatus.APPROVED:
-            return None
-        return ErrorCode.DISCOUNT_NOT_APPROVED.value
+        within_limit = pct <= await discount_limit(self.session, principal)
+        approved = matches and decision is not None and decision.status is ApprovalStatus.APPROVED
+        if not (within_limit or approved):
+            return ErrorCode.DISCOUNT_NOT_APPROVED.value
+        # A contract is signed with its payment plan (phase 6).
+        return await plans.sign_problem(self.session, contract)
 
     async def sign_contract(
         self, principal: Principal, contract_id: uuid.UUID, data: ContractSign
@@ -826,6 +873,13 @@ class SalesService:
         blocker = await self.sign_blocker(contract, principal)
         if blocker == ErrorCode.CONTRACT_NOT_DRAFT.value:
             self._ensure_open(contract)
+        if blocker == ErrorCode.PLAN_REQUIRED.value:
+            raise Conflict("Choose the payment plan before signing", code=ErrorCode.PLAN_REQUIRED)
+        if blocker == ErrorCode.PLAN_OUT_OF_DATE.value:
+            raise Conflict(
+                "The payment plan no longer adds up to the contract's price: set it again",
+                code=ErrorCode.PLAN_OUT_OF_DATE,
+            )
         if blocker is not None:
             raise Conflict(
                 "The discount on this contract needs an approval first",
@@ -855,6 +909,7 @@ class SalesService:
             )  # fmt: skip
         lead.won_at = signed_at
         await self.session.flush()
+        await plans.on_signed(self.session, contract, unit, lead)
         return contract
 
     async def _signed_document(self, contract: Contract, document_id: uuid.UUID) -> Document:

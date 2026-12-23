@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 
 // ---------------- statuses ----------------
 
-const TONE = {
+export const TONE = {
   info: "bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100",
   warn: "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-100",
   good: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100",
@@ -70,7 +70,7 @@ const APPROVAL_TONE: Record<ApprovalStatus, keyof typeof TONE> = {
   withdrawn: "done",
 };
 
-function Pill({ tone, children }: { tone: keyof typeof TONE; children: ReactNode }) {
+export function Pill({ tone, children }: { tone: keyof typeof TONE; children: ReactNode }) {
   return (
     <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", TONE[tone])}>
       {children}

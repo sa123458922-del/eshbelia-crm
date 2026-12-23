@@ -12,6 +12,14 @@ from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.contacts.router import router as contacts_router
 from app.modules.documents.router import documents_router
+from app.modules.finance.router import (
+    charges_router,
+    collections_router,
+    contract_finance_router,
+    finance_links_router,
+    payments_router,
+    plans_router,
+)
 from app.modules.inventory.router import (
     land_owners_router,
     price_lists_router,
@@ -81,5 +89,11 @@ for module_router in (
     sales_links_router,
     documents_router,
     project_settings_router,
+    plans_router,
+    contract_finance_router,
+    payments_router,
+    charges_router,
+    collections_router,
+    finance_links_router,
 ):
     api_router.include_router(module_router)

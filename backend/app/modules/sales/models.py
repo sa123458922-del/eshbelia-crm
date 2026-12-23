@@ -239,7 +239,11 @@ class Reservation(Entity, Base):
     deposit_amount: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     # The paper receipt handed to the client; the deposit payment row arrives in Phase 6.
     receipt_number: Mapped[str | None] = mapped_column(String(40))
-    deposit_payment_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # The receipt recorded for the deposit (phase 6): a payments row, allocated to the
+    # contract's first installments when the contract is signed.
+    deposit_payment_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("payments.id", use_alter=True)
+    )
     reserved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[ReservationStatus] = mapped_column(

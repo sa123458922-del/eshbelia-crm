@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
-
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -13,6 +11,7 @@ from app.db import audit, soft_delete  # noqa: F401  - register ORM event listen
 from app.db.audit import Actor, set_actor
 from app.modules.sales.expiry import expire_due
 from app.workers.celery_app import celery_app
+from app.workers.runner import run_async
 
 
 async def _expire() -> int:
@@ -32,4 +31,4 @@ async def _expire() -> int:
 
 @celery_app.task(name="sales.expire_holds_and_reservations")
 def expire_holds_and_reservations() -> int:
-    return asyncio.run(_expire())
+    return run_async(_expire())

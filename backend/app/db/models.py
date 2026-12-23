@@ -5,6 +5,15 @@ from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
 from app.modules.contacts.models import Contact, ContactMerge, ContactPhone, PhoneNumber
 from app.modules.documents.models import Document
+from app.modules.finance.models import (
+    ContractCharge,
+    Installment,
+    Payment,
+    PaymentAllocation,
+    PaymentPlan,
+    PaymentPlanTemplate,
+    PaymentPlanTemplateItem,
+)
 from app.modules.integrations.models import ApiClient
 from app.modules.inventory.models import (
     Building,
@@ -41,14 +50,21 @@ __all__ = [
     "ContactMerge",
     "ContactPhone",
     "Contract",
+    "ContractCharge",
     "ContractParty",
     "Document",
     "Floor",
+    "Installment",
     "LandOwner",
     "Lead",
     "LeadStageHistory",
     "LostReason",
     "NumberSequence",
+    "Payment",
+    "PaymentAllocation",
+    "PaymentPlan",
+    "PaymentPlanTemplate",
+    "PaymentPlanTemplateItem",
     "PhoneNumber",
     "Plot",
     "PlotPartnership",
