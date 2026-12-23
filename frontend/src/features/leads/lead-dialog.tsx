@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from "@/components/ui/field";
 import { Checkbox, Input, Select, inputClassName } from "@/components/ui/input";
 import { useCan } from "@/features/auth/use-session";
+import { useBrokerOptions } from "@/features/brokers/api";
 import { PhoneMatches, isBlocking, usePhoneMatches, type ShareChoice } from "@/features/contacts/phone-matches";
 import { useProjects } from "@/features/inventory/api";
 import { useAssignees, useCreateLead } from "@/features/leads/api";
@@ -25,7 +26,7 @@ import { applyServerErrors, useErrorText } from "@/lib/api/errors";
 import { LEAD_SOURCES, PAYMENT_METHODS, UNIT_TYPES, type DuplicateMatch, type LeadCreate, type PaymentMethod, type UnitType } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
-const FIELDS = ["phone", "full_name_ar", "full_name_en", "email", "budget_min", "budget_max", "bedrooms_min", "notes"] as const;
+const FIELDS = ["phone", "full_name_ar", "full_name_en", "email", "budget_min", "budget_max", "bedrooms_min", "notes", "broker_company_id", "broker_agent_id"] as const;
 const money = (v: string) => toWestern(v).replace(/[,\s٬]/g, "");
 
 type Attached = Pick<DuplicateMatch, "contact_id" | "full_name_ar" | "full_name_en">;
@@ -42,6 +43,7 @@ export function LeadDialog({ open, contact, onOpenChange }: { open: boolean; con
   const canAssign = can("leads:assign");
   const projects = useProjects({ size: 100, sort: "name_ar" });
   const assignees = useAssignees(open && canAssign);
+  const brokers = useBrokerOptions(open && can("brokers:read"));
   const [attached, setAttached] = useState<Attached | null>(null);
   const [choice, setChoice] = useState<ShareChoice>({ share: false, reason: "" });
   const [existingLead, setExistingLead] = useState<string | null>(null);
@@ -61,6 +63,8 @@ export function LeadDialog({ open, contact, onOpenChange }: { open: boolean; con
       budget_max: number,
       payment_method: z.string(),
       assigned_to_id: z.string(),
+      broker_company_id: z.string(),
+      broker_agent_id: z.string(),
       notes: z.string().max(2000),
     })
     .superRefine((v, ctx) => {
@@ -74,10 +78,13 @@ export function LeadDialog({ open, contact, onOpenChange }: { open: boolean; con
   const { errors, isSubmitting } = form.formState;
   const phone = form.watch("phone") ?? "";
   const check = usePhoneMatches(attached ? "" : phone);
+  const source = form.watch("source");
+  const brokerCompanyId = form.watch("broker_company_id") ?? "";
+  const brokerAgents = brokers.data?.find((b) => b.id === brokerCompanyId)?.agents ?? [];
 
   useEffect(() => {
     if (!open) return;
-    form.reset({ phone: "", full_name_ar: "", full_name_en: "", email: "", source: "walk_in", interest_project_id: "", unit_types: [], bedrooms_min: "", budget_min: "", budget_max: "", payment_method: "", assigned_to_id: "", notes: "" });
+    form.reset({ phone: "", full_name_ar: "", full_name_en: "", email: "", source: "walk_in", interest_project_id: "", unit_types: [], bedrooms_min: "", budget_min: "", budget_max: "", payment_method: "", assigned_to_id: "", broker_company_id: "", broker_agent_id: "", notes: "" });
     setAttached(contact ?? null);
     setChoice({ share: false, reason: "" });
     setExistingLead(null);
@@ -102,6 +109,8 @@ export function LeadDialog({ open, contact, onOpenChange }: { open: boolean; con
       payment_method: (v.payment_method || null) as PaymentMethod | null,
       notes: v.notes.trim() || null,
       assigned_to_id: v.assigned_to_id || null,
+      broker_company_id: v.source === "broker" ? v.broker_company_id || null : null,
+      broker_agent_id: v.source === "broker" && v.broker_company_id ? v.broker_agent_id || null : null,
       ...(attached?.contact_id
         ? { contact_id: attached.contact_id }
         : {
@@ -130,7 +139,14 @@ export function LeadDialog({ open, contact, onOpenChange }: { open: boolean; con
         form.setError("root", { message: errorText(error) });
         return;
       }
-      if (!applyServerErrors(error, form.setError, FIELDS, errorText, { PHONE_INVALID: "phone", CONTACT_PHONE_EXISTS: "phone" })) form.setError("root", { message: errorText(error) });
+      if (!applyServerErrors(error, form.setError, FIELDS, errorText, {
+        PHONE_INVALID: "phone",
+        CONTACT_PHONE_EXISTS: "phone",
+        BROKER_SUSPENDED: "broker_company_id",
+        BROKER_COMPANY_NOT_FOUND: "broker_company_id",
+        BROKER_AGENT_NOT_FOUND: "broker_agent_id",
+        BROKER_AGENT_INACTIVE: "broker_agent_id",
+      })) form.setError("root", { message: errorText(error) });
     }
   });
 
@@ -207,6 +223,26 @@ export function LeadDialog({ open, contact, onOpenChange }: { open: boolean; con
                 )}
               </Field>
             </div>
+            {source === "broker" ? (
+              <div className="grid gap-4 rounded-lg border bg-muted/30 p-3 sm:grid-cols-2">
+                <Field label={t("fields.brokerCompany")} hint={t("hints.brokerCompany")} error={errors.broker_company_id?.message}>
+                  {(c) => (
+                    <Select {...c} {...register("broker_company_id", { onChange: () => form.setValue("broker_agent_id", "") })}>
+                      <option value="">{t("new.noBroker")}</option>
+                      {brokers.data?.map((b) => <option key={b.id} value={b.id}>{localName(b, locale)}</option>)}
+                    </Select>
+                  )}
+                </Field>
+                <Field label={t("fields.brokerAgent")} optional={common("optional")} error={errors.broker_agent_id?.message}>
+                  {(c) => (
+                    <Select {...c} {...register("broker_agent_id")} disabled={!brokerCompanyId}>
+                      <option value="">{t("new.anyAgent")}</option>
+                      {brokerAgents.map((a) => <option key={a.id} value={a.id}>{displayName(a, locale)}</option>)}
+                    </Select>
+                  )}
+                </Field>
+              </div>
+            ) : null}
             <div role="group" aria-labelledby="lead-unit-types" className="space-y-2">
               <p id="lead-unit-types" className="text-sm font-medium">
                 {t("fields.unitTypes")} <span className="text-xs font-normal text-muted-foreground">{common("optional")}</span>

@@ -60,6 +60,10 @@ class LeadCreate(InterestFields):
     source: LeadSource
     source_meta: dict[str, Any] = Field(default_factory=dict)
     referred_by_contact_id: uuid.UUID | None = None
+    broker_company_id: uuid.UUID | None = Field(
+        None, description="The broker company that brought the client (source broker)"
+    )
+    broker_agent_id: uuid.UUID | None = None
     assigned_to_id: uuid.UUID | None = Field(
         None,
         description="Leave empty: agents get the lead themselves, managers route it to "
@@ -85,6 +89,10 @@ class LeadUpdate(BaseModel):
     expected_close_date: date | None = None
     notes: Notes | None = None
     referred_by_contact_id: uuid.UUID | None = None
+    broker_company_id: uuid.UUID | None = Field(
+        None, description="Broker leads only; fixed once the commission exists"
+    )
+    broker_agent_id: uuid.UUID | None = None
 
 
 class LeadAssign(BaseModel):
@@ -113,6 +121,12 @@ class ProjectBrief(BaseModel):
     name_en: str | None
 
 
+class CompanyBrief(BaseModel):
+    id: uuid.UUID
+    name_ar: str
+    name_en: str | None
+
+
 class ContactBrief(BaseModel):
     id: uuid.UUID
     full_name_ar: str | None
@@ -137,6 +151,9 @@ class LeadListItem(BaseModel):
     assigned_to_id: uuid.UUID | None
     assigned_to_name: str | None
     team_id: uuid.UUID | None
+    broker_company_id: uuid.UUID | None = None
+    broker_company_name_ar: str | None = None
+    broker_company_name_en: str | None = None
     budget_max: Decimal | None
     inquiry_count: int
     last_inquiry_at: datetime
@@ -176,6 +193,9 @@ class LeadOut(ORMModel):
     assigned_at: datetime | None
     team_id: uuid.UUID | None
     referred_by_contact_id: uuid.UUID | None
+    broker_company_id: uuid.UUID | None
+    broker_agent_id: uuid.UUID | None
+    broker_registered_at: datetime | None
     created_at: datetime
     version: int
 
@@ -195,6 +215,11 @@ class LeadDetail(LeadOut):
     created_by_name: str | None = None
     api_client_name: str | None = None
     lost_reason: LostReasonBrief | None = None
+    broker_company: CompanyBrief | None = None
+    broker_agent: PersonBrief | None = None
+    broker_protected_until: datetime | None = Field(
+        None, description="Until when the broker's registration protects this client"
+    )
 
 
 class AssigneeOption(BaseModel):

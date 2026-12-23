@@ -18,7 +18,7 @@ import { signOut } from "@/lib/auth/session";
 import { AppShell, displayName } from "./app-shell";
 import { NAVIGATION } from "./navigation";
 
-function Splash() {
+export function Splash() {
   const t = useTranslations("common");
   return (
     <div className="grid min-h-dvh place-items-center" role="status" aria-live="polite">
@@ -28,7 +28,7 @@ function Splash() {
   );
 }
 
-function ForcedPasswordChange({ user }: { user: Me }) {
+export function ForcedPasswordChange({ user }: { user: Me }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   return (
@@ -97,7 +97,13 @@ export function AppGate({ children }: { children: ReactNode }) {
     router.replace(here === "/" ? "/login" : `/login?next=${encodeURIComponent(here)}`);
   }, [status, pathname, search, router]);
 
-  if (status !== "authenticated" || !user) return <Splash />;
+  // Broker logins only have the portal; send them there from any staff page.
+  const isBroker = user?.role === "broker";
+  useEffect(() => {
+    if (status === "authenticated" && isBroker) router.replace("/portal");
+  }, [status, isBroker, router]);
+
+  if (status !== "authenticated" || !user || isBroker) return <Splash />;
   if (user.must_change_password) return <ForcedPasswordChange user={user} />;
   return (
     <AppShell>

@@ -54,6 +54,7 @@ class UserOut(ORMModel):
     full_name_en: str | None
     role: Role
     team_id: uuid.UUID | None
+    broker_agent_id: uuid.UUID | None = Field(None, description="Broker users only")
     accepts_leads: bool
     locale: Locale
     is_active: bool
@@ -70,6 +71,9 @@ class UserCreate(BaseModel):
     phone: Phone = None
     role: Role
     team_id: uuid.UUID | None = None
+    broker_agent_id: uuid.UUID | None = Field(
+        None, description="Required for the broker role: the agent this user logs in as"
+    )
     accepts_leads: bool = False
     locale: Locale = "ar"
     password: str = Field(min_length=1, max_length=256, description="Temporary password")
@@ -83,6 +87,7 @@ class UserUpdate(BaseModel):
     phone: Phone = None
     role: Role | None = None
     team_id: uuid.UUID | None = None
+    broker_agent_id: uuid.UUID | None = None
     accepts_leads: bool | None = None
     locale: Locale | None = None
     is_active: bool | None = None

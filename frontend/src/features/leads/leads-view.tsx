@@ -13,6 +13,7 @@ import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCan, useSession } from "@/features/auth/use-session";
+import { useBrokerOptions } from "@/features/brokers/api";
 import { useProjects } from "@/features/inventory/api";
 import { useLeads, type LeadFilters } from "@/features/leads/api";
 import { LeadDialog } from "@/features/leads/lead-dialog";
@@ -26,7 +27,7 @@ import { useDebouncedValue, useListParams } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
-const KEYS = ["q", "stage", "temperature", "source", "project_id", "owner", "sort"] as const;
+const KEYS = ["q", "stage", "temperature", "source", "project_id", "owner", "broker_company_id", "sort"] as const;
 
 export function LeadsView() {
   const t = useTranslations("leads");
@@ -45,6 +46,8 @@ export function LeadsView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- react to typing only
   }, [debounced]);
   const projects = useProjects({ size: 100, sort: "name_ar" });
+  const showBrokers = values.source === "broker" || Boolean(values.broker_company_id);
+  const brokers = useBrokerOptions(showBrokers && can("brokers:read"));
 
   // "" = open leads only (the working view); "all" = every stage; otherwise one stage.
   const filters: LeadFilters = {
@@ -54,6 +57,7 @@ export function LeadsView() {
     temperature: values.temperature ? [values.temperature] : undefined,
     source: values.source ? [values.source] : undefined,
     project_id: values.project_id,
+    broker_company_id: values.broker_company_id || undefined,
     assigned_to_id: values.owner === "mine" ? user?.id : undefined,
     unassigned: values.owner === "unassigned" ? "true" : undefined,
     sort: values.sort || undefined,
@@ -88,10 +92,19 @@ export function LeadsView() {
               <option value="">{t("list.anyTemperature")}</option>
               {TEMPERATURES.map((s) => <option key={s} value={s}>{t(`temperature.${s}`)}</option>)}
             </Select>
-            <Select value={values.source} onChange={(e) => update({ source: e.target.value })} aria-label={t("fields.source")} className="lg:w-40">
+            <Select value={values.source} onChange={(e) => update({ source: e.target.value, ...(e.target.value !== "broker" ? { broker_company_id: null } : {}) })} aria-label={t("fields.source")} className="lg:w-40">
               <option value="">{t("list.anySource")}</option>
               {LEAD_SOURCES.map((s) => <option key={s} value={s}>{t(`source.${s}`)}</option>)}
             </Select>
+            {showBrokers ? (
+              <Select value={values.broker_company_id} onChange={(e) => update({ broker_company_id: e.target.value })} aria-label={t("fields.brokerCompany")} className="lg:w-48">
+                <option value="">{t("list.anyBroker")}</option>
+                {values.broker_company_id && brokers.data && !brokers.data.some((b) => b.id === values.broker_company_id) ? (
+                  <option value={values.broker_company_id}>{t("list.thisBroker")}</option>
+                ) : null}
+                {brokers.data?.map((b) => <option key={b.id} value={b.id}>{localName(b, locale)}</option>)}
+              </Select>
+            ) : null}
             <Select value={values.project_id} onChange={(e) => update({ project_id: e.target.value })} aria-label={t("fields.project")} className="lg:w-44">
               <option value="">{t("list.anyProject")}</option>
               {projects.data?.items.map((p) => <option key={p.id} value={p.id}>{localName(p, locale)}</option>)}
@@ -138,7 +151,7 @@ export function LeadsView() {
                         </TableCell>
                         <TableCell className="text-sm">
                           {l.project_name_ar ? localName({ name_ar: l.project_name_ar, name_en: l.project_name_en }, locale) : <span className="text-muted-foreground">—</span>}
-                          <p className="text-xs text-muted-foreground">{t(`source.${l.source}`)}{l.inquiry_count > 1 ? ` · ${t("list.inquiries", { count: l.inquiry_count })}` : ""}</p>
+                          <p className="text-xs text-muted-foreground">{t(`source.${l.source}`)}{l.broker_company_name_ar ? ` · ${localName({ name_ar: l.broker_company_name_ar, name_en: l.broker_company_name_en ?? null }, locale)}` : ""}{l.inquiry_count > 1 ? ` · ${t("list.inquiries", { count: l.inquiry_count })}` : ""}</p>
                         </TableCell>
                         <TableCell><StageBadge stage={l.stage} /></TableCell>
                         <TableCell><TemperatureBadge temperature={l.temperature} score={l.score} /></TableCell>

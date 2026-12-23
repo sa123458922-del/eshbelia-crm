@@ -21,6 +21,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     SmallInteger,
@@ -102,6 +103,22 @@ class Lead(Entity, Base):
             "assigned_to_id IS NULL OR assigned_at IS NOT NULL", name="assigned_has_time"
         ),
         CheckConstraint("stage <> 'lost' OR lost_reason_id IS NOT NULL", name="lost_has_reason"),
+        # Broker attribution (Phase 7): the agent must belong to the company, a company
+        # implies the broker source, and the registration time drives lead protection.
+        ForeignKeyConstraint(
+            ["broker_agent_id", "broker_company_id"],
+            ["broker_agents.id", "broker_agents.broker_company_id"],
+            name="fk_leads_broker_agent_company",
+        ),
+        CheckConstraint(
+            "broker_agent_id IS NULL OR broker_company_id IS NOT NULL", name="broker_agent_company"
+        ),
+        CheckConstraint("broker_company_id IS NULL OR source = 'broker'", name="broker_source"),
+        CheckConstraint(
+            "(broker_company_id IS NULL) = (broker_registered_at IS NULL)",
+            name="broker_registered_time",
+        ),
+        Index("ix_leads_broker_company", "broker_company_id"),
         Index("ix_leads_stage", "stage", postgresql_where=text("deleted_at IS NULL")),
         Index("ix_leads_created_at", "created_at"),
     )
@@ -118,6 +135,12 @@ class Lead(Entity, Base):
     api_client_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("api_clients.id")
     )
+    broker_company_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("broker_companies.id")
+    )
+    broker_agent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # When the broker registered the client: protection runs ``broker_protection_days`` on.
+    broker_registered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     referred_by_contact_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("contacts.id"), index=True
     )

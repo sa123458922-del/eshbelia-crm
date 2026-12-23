@@ -5,8 +5,9 @@ overdue job. Callers lock in the sales order (lead → unit → contract, see
 :func:`lock_contract_chain`) before touching a contract's money, so two payments on one
 contract are applied one after the other and the fully-paid → sold move is race-free.
 
-After any change call :meth:`Ledger.refresh`: it brings installment statuses, late penalties
-and ``contracts.fully_paid_at`` (and with it the unit's ``sold`` status) up to date.
+After any change call :meth:`Ledger.refresh`: it brings installment statuses, late penalties,
+the broker commission's eligibility and ``contracts.fully_paid_at`` (and with it the unit's
+``sold`` status) up to date.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import cairo_today, utcnow
 from app.core.errors import ErrorCode, NotFound
+from app.modules.brokers.commissions import sync_commission
 from app.modules.finance.models import (
     ChargeKind,
     ChargeStatus,
@@ -377,6 +379,7 @@ class Ledger:
                 inst.status = status
         await self.session.flush()
         changed = await self.recompute_penalties(contract, plan, installments, today)
+        await sync_commission(self.session, contract)  # pending <-> eligible (phase 7)
         if unit is not None and lead is not None:
             await self._fully_paid(contract, unit, lead, installments, now)
         return changed

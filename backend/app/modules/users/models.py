@@ -75,6 +75,16 @@ class User(Entity, Base):
         ),
         Index("ix_users_team_id", "team_id"),
         Index("ix_users_role", "role"),
+        # A broker user logs in as exactly one broker agent, and only broker users do.
+        CheckConstraint(
+            "(role = 'broker') = (broker_agent_id IS NOT NULL)", name="broker_has_agent"
+        ),
+        Index(
+            "uq_users_broker_agent",
+            "broker_agent_id",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL AND broker_agent_id IS NOT NULL"),
+        ),
     )
 
     email: Mapped[str] = mapped_column(String(254), nullable=False)
@@ -85,6 +95,10 @@ class User(Entity, Base):
     role: Mapped[Role] = mapped_column(role_enum, nullable=False)
     team_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("teams.id", name="fk_users_team_id")
+    )
+    broker_agent_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("broker_agents.id", use_alter=True, name="fk_users_broker_agent_id"),
     )
     accepts_leads: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")

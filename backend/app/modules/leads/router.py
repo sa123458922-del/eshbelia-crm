@@ -84,6 +84,9 @@ async def list_leads(
     assigned_to_id: uuid.UUID | None = None,
     unassigned: bool | None = None,
     team_id: uuid.UUID | None = None,
+    broker_company_id: Annotated[
+        uuid.UUID | None, Query(description="Leads brought by this broker company")
+    ] = None,
     open_only: bool = False,
     created_from: date | None = None,
     created_to: date | None = None,
@@ -100,6 +103,7 @@ async def list_leads(
         assigned_to_id=assigned_to_id,
         unassigned=unassigned,
         team_id=team_id,
+        broker_company_id=broker_company_id,
         open_only=open_only,
         created_from=created_from,
         created_to=created_to,

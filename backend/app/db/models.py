@@ -3,6 +3,7 @@
 from app.modules.activities.models import Activity
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import RefreshToken
+from app.modules.brokers.models import BrokerAgent, BrokerCompany, Commission, CommissionRule
 from app.modules.contacts.models import Contact, ContactMerge, ContactPhone, PhoneNumber
 from app.modules.documents.models import Document
 from app.modules.finance.models import (
@@ -45,7 +46,11 @@ __all__ = [
     "ApiClient",
     "ApprovalRequest",
     "AuditLog",
+    "BrokerAgent",
+    "BrokerCompany",
     "Building",
+    "Commission",
+    "CommissionRule",
     "Contact",
     "ContactMerge",
     "ContactPhone",

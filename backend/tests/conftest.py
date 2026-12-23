@@ -22,6 +22,7 @@ from app.core.redis import redis_dependency
 from app.core.security import create_access_token, hash_password
 from app.db.session import get_session
 from app.main import create_app
+from app.modules.brokers.models import BrokerAgent, BrokerCompany
 from app.modules.users.models import User
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -157,6 +158,17 @@ def make_user(db_session: AsyncSession) -> UserFactory:
 
     async def _make(role: Role = Role.SALES_AGENT, **fields: Any) -> User:
         n = next(counter)
+        if role is Role.BROKER and "broker_agent_id" not in fields:
+            # A broker user always logs in as an agent of a broker company.
+            company = BrokerCompany(name_ar=f"شركة وساطة {n}")
+            db_session.add(company)
+            await db_session.flush()
+            agent = BrokerAgent(
+                broker_company_id=company.id, full_name_ar=f"وسيط {n}", phone_e164=f"+2012{n:08d}"
+            )
+            db_session.add(agent)
+            await db_session.flush()
+            fields["broker_agent_id"] = agent.id
         user = User(
             email=fields.pop("email", f"user{n}@example.com"),
             full_name_ar=fields.pop("full_name_ar", f"مستخدم {n}"),

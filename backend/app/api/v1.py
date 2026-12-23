@@ -10,6 +10,14 @@ from app.core.rate_limit import global_rate_limit
 from app.modules.activities.router import activities_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.brokers.router import (
+    agents_router,
+    commissions_router,
+    companies_router,
+    contract_commission_router,
+    portal_router,
+    rules_router,
+)
 from app.modules.contacts.router import router as contacts_router
 from app.modules.documents.router import documents_router
 from app.modules.finance.router import (
@@ -95,5 +103,11 @@ for module_router in (
     charges_router,
     collections_router,
     finance_links_router,
+    companies_router,
+    agents_router,
+    rules_router,
+    commissions_router,
+    contract_commission_router,
+    portal_router,
 ):
     api_router.include_router(module_router)

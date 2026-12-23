@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 import { isActive, NAVIGATION } from "./navigation";
 
-function Brand() {
+export function Brand() {
   const app = useTranslations("app");
   return (
     <div className="flex h-14 items-center gap-2.5 border-b px-4">
@@ -110,7 +110,7 @@ export function localName(item: { name_ar: string; name_en?: string | null }, lo
   return locale === "en" && item.name_en ? item.name_en : item.name_ar;
 }
 
-function UserMenu({ user }: { user: Me }) {
+export function UserMenu({ user }: { user: Me }) {
   const t = useTranslations("shell");
   const roles = useTranslations("roles");
   const auth = useTranslations("auth");

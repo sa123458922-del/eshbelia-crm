@@ -26,6 +26,7 @@ from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_ro
 from app.core.permissions import Permission
 from app.db.audit import record
 from app.modules.audit.models import AuditAction
+from app.modules.brokers.commissions import create_for_contract
 from app.modules.contacts.models import Contact, ContactPhone
 from app.modules.documents.models import Document, DocumentKind
 from app.modules.finance import plans
@@ -909,6 +910,8 @@ class SalesService:
             )  # fmt: skip
         lead.won_at = signed_at
         await self.session.flush()
+        # The broker's commission first, so the deposit allocated below can make it eligible.
+        await create_for_contract(self.session, contract, lead, unit.unit_type)
         await plans.on_signed(self.session, contract, unit, lead)
         return contract
 

@@ -6,12 +6,14 @@
 - deactivation, role change and password reset revoke every session of that user
 - only sales roles can be in the lead round-robin (accepts_leads)
 - team leaders must hold a leading role
+- a broker user logs in as exactly one broker agent (one login per agent) and has no team
 """
 
 from __future__ import annotations
 
 import uuid
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
@@ -25,6 +27,7 @@ from app.core.permissions import (
 )
 from app.core.security import hash_password, validate_password_strength
 from app.modules.auth.service import AuthService, RevokeReason
+from app.modules.brokers.models import BrokerAgent
 from app.modules.users.models import Team, User
 from app.modules.users.repository import TeamRepository, UserRepository
 from app.modules.users.schemas import (
@@ -89,12 +92,56 @@ class UserService:
                 extra={"field": "accepts_leads"},
             )
 
+    async def _broker_agent(
+        self,
+        role: Role,
+        agent_id: uuid.UUID | None,
+        team_id: uuid.UUID | None,
+        user_id: uuid.UUID | None = None,
+    ) -> uuid.UUID | None:
+        """The broker agent a user logs in as: required for brokers, refused for others."""
+        if role is not Role.BROKER:
+            if agent_id is not None:
+                raise ValidationFailed(
+                    "Only broker users are linked to a broker agent",
+                    extra={"field": "broker_agent_id"},
+                )
+            return None
+        if team_id is not None:
+            raise ValidationFailed(
+                "Broker users don't belong to a sales team", extra={"field": "team_id"}
+            )
+        if agent_id is None:
+            raise ValidationFailed(
+                "Choose the broker agent this user logs in as",
+                code=ErrorCode.BROKER_AGENT_REQUIRED,
+                extra={"field": "broker_agent_id"},
+            )
+        agent = await self.session.scalar(select(BrokerAgent).where(BrokerAgent.id == agent_id))
+        if agent is None:
+            raise ValidationFailed(
+                "Broker agent not found",
+                code=ErrorCode.BROKER_AGENT_NOT_FOUND,
+                extra={"field": "broker_agent_id"},
+            )
+        taken = select(User.id).where(User.broker_agent_id == agent_id)
+        if user_id is not None:
+            taken = taken.where(User.id != user_id)
+        if await self.session.scalar(taken.limit(1)) is not None:
+            raise Conflict(
+                "This broker agent already has a login",
+                code=ErrorCode.BROKER_AGENT_HAS_LOGIN,
+                extra={"field": "broker_agent_id"},
+            )
+        return agent.id
+
     async def create(self, data: UserCreate) -> User:
         if await self.users.email_taken(data.email):
             raise Conflict("Email already in use", code=ErrorCode.EMAIL_TAKEN)
         validate_password_strength(data.password, email=data.email)
         await self._ensure_team(data.team_id)
         self._check_lead_pool(data.role, data.accepts_leads)
+        agent_id = await self._broker_agent(data.role, data.broker_agent_id, data.team_id)
         user = User(
             email=data.email,
             full_name_ar=data.full_name_ar,
@@ -102,6 +149,7 @@ class UserService:
             phone_e164=data.phone,
             role=data.role,
             team_id=data.team_id,
+            broker_agent_id=agent_id,
             accepts_leads=data.accepts_leads,
             locale=data.locale,
             password_hash=hash_password(data.password),
@@ -146,8 +194,19 @@ class UserService:
         if "phone" in fields:
             user.phone_e164 = data.phone
         self._check_lead_pool(new_role, user.accepts_leads)
+        wanted_agent = (
+            data.broker_agent_id
+            if "broker_agent_id" in fields
+            else (user.broker_agent_id if new_role is Role.BROKER else None)
+        )
+        new_agent = await self._broker_agent(new_role, wanted_agent, user.team_id, user.id)
 
-        sessions_invalid = new_role != user.role or new_active != user.is_active
+        sessions_invalid = (
+            new_role != user.role
+            or new_active != user.is_active
+            or new_agent != user.broker_agent_id
+        )
+        user.broker_agent_id = new_agent
         user.role = new_role
         user.is_active = bool(new_active)
         if sessions_invalid:

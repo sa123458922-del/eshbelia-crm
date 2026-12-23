@@ -5,6 +5,9 @@ import {
   CalendarRange,
   ClipboardList,
   Building2,
+  Coins,
+  Handshake,
+  Percent,
   CalendarClock,
   Columns3,
   Contact2,
@@ -37,7 +40,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Brokers, Reports.
+// Later phases add Reports. Broker users get the portal's own menu (portal/navigation).
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
@@ -61,6 +64,14 @@ export const NAVIGATION: NavSection[] = [
       { href: "/collections", key: "collections", icon: ClipboardList, permission: "payments:read" },
       { href: "/payments", key: "payments", icon: Banknote, permission: "payments:read" },
       { href: "/payment-plans", key: "paymentPlans", icon: CalendarRange, permission: "contracts:read" },
+    ],
+  },
+  {
+    key: "sectionBrokers",
+    items: [
+      { href: "/brokers", key: "brokers", icon: Handshake, permission: "brokers:read" },
+      { href: "/commissions", key: "commissions", icon: Coins, permission: "brokers:read" },
+      { href: "/commission-rules", key: "commissionRules", icon: Percent, permission: "brokers:read" },
     ],
   },
   {

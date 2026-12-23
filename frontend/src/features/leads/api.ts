@@ -191,6 +191,7 @@ export interface LeadFilters {
   source?: string[];
   temperature?: string[];
   project_id?: string;
+  broker_company_id?: string;
   assigned_to_id?: string;
   team_id?: string;
   unassigned?: string;

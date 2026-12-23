@@ -12,6 +12,9 @@ landline (scripts/seed_leads.py).
 Phase 4-5: pipeline history, site visits, holds, reservations and contracts.
 Phase 6: payment plan templates, plans on the demo contracts, receipts, an overdue
 installment with its late penalty, a cheque waiting to clear and a fully paid (sold) unit.
+Phase 7: three broker offices with agents, a portal login (broker1@, same password),
+commission rules, clients registered through the portal and an eligible commission
+(scripts/seed_brokers.py).
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ from app.core.permissions import Role
 from app.core.security import hash_password, validate_password_strength
 from app.modules.users.models import Team, User
 from scripts._runner import run, script_session
+from scripts.seed_brokers import seed_brokers
 from scripts.seed_inventory import seed_inventory
 from scripts.seed_leads import seed_leads
 from scripts.seed_sales import seed_sales
@@ -130,6 +134,7 @@ async def main() -> int:
         await seed_inventory(session, admin_id)
         await seed_leads(session)
         await seed_sales(session)
+        await seed_brokers(session, password or None)
     return 0
 
 

@@ -11,13 +11,16 @@ Rules:
 - the score is recomputed whenever the inputs change (``lead_scoring`` setting)
 - stages change only through the pipeline (``app.modules.pipeline.stages``): by hand on the
   board, or by sales events
+- a broker credit (company, optionally agent) needs the broker source and an active company;
+  it is fixed once the contract's commission exists (``BROKER_LOCKED``). Setting or changing
+  the company restarts the broker's protection window
 """
 
 from __future__ import annotations
 
 import builtins
 import uuid
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any, cast
 
@@ -32,6 +35,8 @@ from app.core.errors import Conflict, ErrorCode, NotFound, PermissionDenied, Val
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
 from app.core.permissions import SALES_ROLES, DataScope, Permission
 from app.modules.activities.models import Activity, ActivityType
+from app.modules.brokers.models import BrokerAgent, BrokerCompany, Commission
+from app.modules.brokers.service import BrokerService
 from app.modules.contacts.models import Contact, ContactPhone
 from app.modules.contacts.service import ContactService, contact_search
 from app.modules.integrations.models import ApiClient
@@ -40,6 +45,7 @@ from app.modules.leads.assignment import next_assignee
 from app.modules.leads.models import CLOSED_STAGES, Lead, LeadSource, LeadStage, Temperature
 from app.modules.leads.schemas import (
     AssigneeOption,
+    CompanyBrief,
     ContactBrief,
     LeadAssign,
     LeadCreate,
@@ -56,6 +62,7 @@ from app.modules.leads.scope import lead_clause, scoped
 from app.modules.leads.scoring import ScoreInput, score_lead
 from app.modules.pipeline.models import LostReason, SiteVisit, VisitStatus
 from app.modules.pipeline.stages import record_creation
+from app.modules.sales.models import Contract
 from app.modules.settings.registry import LeadRouting, LeadScoring
 from app.modules.settings.service import SettingsService
 from app.modules.users.models import Team, User
@@ -195,6 +202,47 @@ class LeadService:
             return await self.route(data.interest_project_id, team_id=principal.user.team_id)
         return await self.route(data.interest_project_id)
 
+    # ---------------- broker credit ----------------
+
+    async def _check_broker(
+        self, source: LeadSource, company_id: uuid.UUID | None, agent_id: uuid.UUID | None
+    ) -> None:
+        if company_id is None and agent_id is None:
+            return
+        if source is not LeadSource.BROKER:
+            raise ValidationFailed(
+                "Only a lead from a broker can be credited to one",
+                code=ErrorCode.BROKER_SOURCE_REQUIRED,
+                extra={"field": "broker_company_id"},
+            )
+        await BrokerService(self.session).attribution(company_id, agent_id)
+
+    async def _set_broker(self, lead: Lead, data: LeadUpdate, fields: set[str]) -> None:
+        company_id = (
+            data.broker_company_id if "broker_company_id" in fields else (lead.broker_company_id)
+        )
+        agent_id = data.broker_agent_id if "broker_agent_id" in fields else lead.broker_agent_id
+        if company_id != lead.broker_company_id and "broker_agent_id" not in fields:
+            agent_id = None  # a new company: the old company's agent can't stay
+        if company_id == lead.broker_company_id and agent_id == lead.broker_agent_id:
+            return
+        locked = await self.session.scalar(
+            select(Commission.id)
+            .join(Contract, Contract.id == Commission.contract_id)
+            .where(Contract.lead_id == lead.id)
+            .limit(1)
+        )
+        if locked is not None:
+            raise Conflict(
+                "The broker can't change once the contract's commission exists",
+                code=ErrorCode.BROKER_LOCKED,
+            )
+        await self._check_broker(lead.source, company_id, agent_id)
+        if company_id != lead.broker_company_id:
+            lead.broker_registered_at = utcnow() if company_id is not None else None
+        lead.broker_company_id = company_id
+        lead.broker_agent_id = agent_id
+
     # ---------------- reading ----------------
 
     async def visible(
@@ -276,9 +324,38 @@ class LeadService:
             if lead.lost_reason_id
             else None
         )
+        company = (
+            await self.session.scalar(
+                select(BrokerCompany)
+                .where(BrokerCompany.id == lead.broker_company_id)
+                .execution_options(include_deleted=True)
+            )
+            if lead.broker_company_id
+            else None
+        )
+        broker_agent = (
+            await self.session.scalar(
+                select(BrokerAgent)
+                .where(BrokerAgent.id == lead.broker_agent_id)
+                .execution_options(include_deleted=True)
+            )
+            if lead.broker_agent_id
+            else None
+        )
+        protected_until = None
+        if lead.broker_registered_at is not None:
+            days: int = await SettingsService(self.session).get("broker_protection_days")
+            protected_until = lead.broker_registered_at + timedelta(days=days)
         return LeadDetail.model_validate(
             {
                 **LeadOut.model_validate(lead).model_dump(),
+                "broker_company": CompanyBrief.model_validate(company, from_attributes=True)
+                if company
+                else None,
+                "broker_agent": PersonBrief.model_validate(broker_agent, from_attributes=True)
+                if broker_agent
+                else None,
+                "broker_protected_until": protected_until,
                 "contact": await self.contacts.out(contact),
                 "project": ProjectBrief.model_validate(project, from_attributes=True)
                 if project
@@ -310,6 +387,7 @@ class LeadService:
         assigned_to_id: uuid.UUID | None = None,
         unassigned: bool | None = None,
         team_id: uuid.UUID | None = None,
+        broker_company_id: uuid.UUID | None = None,
         open_only: bool = False,
         created_from: date | None = None,
         created_to: date | None = None,
@@ -357,10 +435,13 @@ class LeadService:
                 assignee.full_name_ar,
                 next_visit,
                 next_task,
+                BrokerCompany.name_ar,
+                BrokerCompany.name_en,
             )
             .join(Contact, Contact.id == Lead.contact_id)
             .outerjoin(Project, Project.id == Lead.interest_project_id)
-            .outerjoin(assignee, assignee.id == Lead.assigned_to_id),
+            .outerjoin(assignee, assignee.id == Lead.assigned_to_id)
+            .outerjoin(BrokerCompany, BrokerCompany.id == Lead.broker_company_id),
         )
         stmt = scoped(stmt, lead_clause(principal))
         stmt = contact_search(stmt, q)
@@ -371,16 +452,20 @@ class LeadService:
             conditions.append(Lead.source.in_(source))
         if temperature:
             conditions.append(Lead.temperature.in_(temperature))
-        if project_id is not None:
-            conditions.append(Lead.interest_project_id == project_id)
-        if assigned_to_id is not None:
-            conditions.append(Lead.assigned_to_id == assigned_to_id)
+        conditions.extend(
+            column == value
+            for column, value in (
+                (Lead.interest_project_id, project_id),
+                (Lead.assigned_to_id, assigned_to_id),
+                (Lead.team_id, team_id),
+                (Lead.broker_company_id, broker_company_id),
+            )
+            if value is not None
+        )
         if unassigned is not None:
             conditions.append(
                 Lead.assigned_to_id.is_(None) if unassigned else Lead.assigned_to_id.is_not(None)
             )
-        if team_id is not None:
-            conditions.append(Lead.team_id == team_id)
         if open_only:
             conditions.append(Lead.stage.not_in(CLOSED_STAGES))
         if created_from is not None:
@@ -409,6 +494,9 @@ class LeadService:
                 assigned_to_id=lead.assigned_to_id,
                 assigned_to_name=assignee_name,
                 team_id=lead.team_id,
+                broker_company_id=lead.broker_company_id,
+                broker_company_name_ar=broker_ar,
+                broker_company_name_en=broker_en,
                 budget_max=lead.budget_max,
                 inquiry_count=lead.inquiry_count,
                 last_inquiry_at=lead.last_inquiry_at,
@@ -429,6 +517,8 @@ class LeadService:
                 assignee_name,
                 visit_at,
                 task_due,
+                broker_ar,
+                broker_en,
             ) in rows
         ]
         return make_page(items, total, params)
@@ -467,6 +557,7 @@ class LeadService:
 
     async def create(self, principal: Principal, data: LeadCreate) -> Lead:
         await self._project(data.interest_project_id)
+        await self._check_broker(data.source, data.broker_company_id, data.broker_agent_id)
         if data.referred_by_contact_id is not None:
             await self.contacts.visible(principal, data.referred_by_contact_id)
         if data.contact is not None:
@@ -500,6 +591,9 @@ class LeadService:
             source=data.source,
             source_meta=data.source_meta,
             referred_by_contact_id=data.referred_by_contact_id,
+            broker_company_id=data.broker_company_id,
+            broker_agent_id=data.broker_agent_id,
+            broker_registered_at=now if data.broker_company_id else None,
             team_id=team_id,
             assigned_to_id=assignee_id,
             assigned_at=now if assignee_id else None,
@@ -535,7 +629,10 @@ class LeadService:
                     "A contact can't refer themselves", extra={"field": "referred_by_contact_id"}
                 )
             await self.contacts.visible(principal, data.referred_by_contact_id)
-        apply_fields(lead, data, fields)
+        broker_fields = fields & {"broker_company_id", "broker_agent_id"}
+        if broker_fields:
+            await self._set_broker(lead, data, broker_fields)
+        apply_fields(lead, data, fields - broker_fields)
         if data.interest_unit_types is not None:
             lead.interest_unit_types = list(dict.fromkeys(data.interest_unit_types))
         if (

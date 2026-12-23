@@ -306,6 +306,44 @@ export const PAYMENT_CHANNELS = [
 ] as const satisfies readonly PaymentChannel[];
 export const CHEQUE_STATUSES = ["pending", "cleared", "bounced"] as const satisfies readonly ChequeStatus[];
 
+// Brokers, commission rules, commissions, broker portal (Phase 7)
+export type CompanyOut = Schemas["CompanyOut"];
+export type CompanyDetail = Schemas["CompanyDetail"];
+export type CompanyCreate = Schemas["CompanyCreate"];
+export type CompanyUpdate = Schemas["CompanyUpdate"];
+export type CompanyOption = Schemas["CompanyOption"];
+export type BrokerStatus = CompanyOut["status"];
+export type AgentOut = Schemas["AgentOut"];
+export type AgentCreate = Schemas["AgentCreate"];
+export type AgentUpdate = Schemas["AgentUpdate"];
+export type RuleOut = Schemas["RuleOut"];
+export type RuleCreate = Schemas["RuleCreate"];
+export type RuleUpdate = Schemas["RuleUpdate"];
+export type CommissionBasis = RuleOut["basis"];
+export type CommissionOut = Schemas["CommissionOut"];
+export type CommissionStatus = CommissionOut["status"];
+export type CommissionTotals = Schemas["CommissionTotals"];
+export type PortalMe = Schemas["PortalMe"];
+export type PortalProject = Schemas["PortalProject"];
+export type PortalUnit = Schemas["PortalUnit"];
+export type PortalLead = Schemas["PortalLead"];
+export type PortalLeadDetail = Schemas["PortalLeadDetail"];
+export type PortalLeadCreate = Schemas["PortalLeadCreate"];
+export type PortalLeadCreated = Schemas["PortalLeadCreated"];
+export type PortalCommission = Schemas["PortalCommission"];
+
+export const BROKER_STATUSES = ["active", "suspended"] as const satisfies readonly BrokerStatus[];
+export const COMMISSION_BASES = ["net_price", "list_price"] as const satisfies readonly CommissionBasis[];
+export const COMMISSION_STATUSES = [
+  "pending",
+  "eligible",
+  "approved",
+  "paid",
+  "cancelled",
+  "clawback_due",
+  "clawed_back",
+] as const satisfies readonly CommissionStatus[];
+
 export type Role = UserOut["role"];
 export type Locale = UserOut["locale"];
 
@@ -367,4 +405,8 @@ export type Permission =
   | "payments:record"
   | "payments:reverse"
   | "charges:waive"
+  | "brokers:read"
+  | "brokers:manage"
+  | "commissions:manage"
+  | "broker_portal:access"
   | (string & {});

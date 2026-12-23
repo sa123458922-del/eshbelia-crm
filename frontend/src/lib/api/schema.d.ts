@@ -1889,6 +1889,398 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/broker-companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List broker companies */
+        get: operations["list_companies_api_v1_broker_companies_get"];
+        put?: never;
+        /** Add a broker company */
+        post: operations["create_company_api_v1_broker_companies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/broker-companies/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Active companies and their active agents
+         * @description For the broker pickers on leads and commission rules.
+         */
+        get: operations["company_options_api_v1_broker_companies_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/broker-companies/{company_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a company */
+        get: operations["get_company_api_v1_broker_companies__company_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a company nothing uses yet */
+        delete: operations["delete_company_api_v1_broker_companies__company_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a company
+         * @description Suspending a company stops its brokers registering clients; what they already registered stays theirs.
+         */
+        patch: operations["update_company_api_v1_broker_companies__company_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/broker-companies/{company_id}/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an agent to a company
+         * @description To let the agent use the broker portal, create a user with the broker role for them (Users page).
+         */
+        post: operations["add_agent_api_v1_broker_companies__company_id__agents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/broker-agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an agent nothing uses yet */
+        delete: operations["delete_agent_api_v1_broker_agents__agent_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change an agent */
+        patch: operations["update_agent_api_v1_broker_agents__agent_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/commission-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List commission rules */
+        get: operations["list_rules_api_v1_commission_rules_get"];
+        put?: never;
+        /**
+         * Add a commission rule
+         * @description Empty project, company or unit type means all. At signing the most specific rule valid on the contract date wins: company, then project, then unit type. Rules with the same scope can't overlap in time.
+         */
+        post: operations["create_rule_api_v1_commission_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commission-rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a commission rule */
+        get: operations["get_rule_api_v1_commission_rules__rule_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a commission rule */
+        delete: operations["delete_rule_api_v1_commission_rules__rule_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a commission rule
+         * @description Commissions already made keep their own rate.
+         */
+        patch: operations["update_rule_api_v1_commission_rules__rule_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List commissions
+         * @description Follows the contracts' data scope.
+         */
+        get: operations["list_commissions_api_v1_commissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commissions/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count and amount per status
+         * @description Same filters as the list, except status.
+         */
+        get: operations["commissions_summary_api_v1_commissions_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commissions/{commission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one */
+        get: operations["get_commission_api_v1_commissions__commission_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commissions/{commission_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve an eligible commission */
+        post: operations["approve_commission_api_v1_commissions__commission_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commissions/{commission_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that an approved commission was paid */
+        post: operations["pay_commission_api_v1_commissions__commission_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commissions/{commission_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a commission that isn't paid */
+        post: operations["cancel_commission_api_v1_commissions__commission_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commissions/{commission_id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the rate before approval
+         * @description For a contract no rule matched (made at 0%) or a negotiated rate.
+         */
+        post: operations["adjust_commission_api_v1_commissions__commission_id__adjust_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contracts/{contract_id}/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The broker commission of a contract, if any */
+        get: operations["contract_commission_api_v1_contracts__contract_id__commission_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company */
+        get: operations["portal_me_api_v1_portal_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projects and what is available */
+        get: operations["portal_projects_api_v1_portal_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/projects/{project_id}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Available units of a project, with prices */
+        get: operations["portal_units_api_v1_portal_projects__project_id__units_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's clients */
+        get: operations["portal_leads_api_v1_portal_leads_get"];
+        put?: never;
+        /**
+         * Register a client
+         * @description Refused with 409 CLIENT_ALREADY_REGISTERED when the client is already Eshbelia's or another broker's (the answer never says whose). A registration protects the client for `broker_protection_days`.
+         */
+        post: operations["portal_register_api_v1_portal_leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One client */
+        get: operations["portal_lead_api_v1_portal_leads__lead_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/commissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's commissions */
+        get: operations["portal_commissions_api_v1_portal_commissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2031,6 +2423,99 @@ export interface components {
              * @description Tasks: mark done (true) or reopen
              */
             completed?: boolean | null;
+        };
+        /** AgentCreate */
+        AgentCreate: {
+            /** Full Name Ar */
+            full_name_ar: string;
+            /** Full Name En */
+            full_name_en?: string | null;
+            /** Phone */
+            phone: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /** AgentLogin */
+        AgentLogin: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Email */
+            email: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Last Login At */
+            last_login_at: string | null;
+        };
+        /** AgentOption */
+        AgentOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name Ar */
+            full_name_ar: string;
+            /** Full Name En */
+            full_name_en: string | null;
+        };
+        /** AgentOut */
+        AgentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Broker Company Id
+             * Format: uuid
+             */
+            broker_company_id: string;
+            /** Full Name Ar */
+            full_name_ar: string;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Phone E164 */
+            phone_e164: string;
+            /** Email */
+            email: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            /**
+             * Leads
+             * @default 0
+             */
+            leads: number;
+            login: components["schemas"]["AgentLogin"] | null;
+        };
+        /** AgentUpdate */
+        AgentUpdate: {
+            /** Version */
+            version: number;
+            /** Full Name Ar */
+            full_name_ar?: string | null;
+            /** Full Name En */
+            full_name_en?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** AllocationOut */
         AllocationOut: {
@@ -2354,6 +2839,11 @@ export interface components {
             /** Plot Id */
             plot_id?: string | null;
         };
+        /**
+         * BrokerStatus
+         * @enum {string}
+         */
+        BrokerStatus: "active" | "suspended";
         /** BuildingBrief */
         BuildingBrief: {
             /**
@@ -2753,6 +3243,353 @@ export interface components {
             pending_cheques_amount: string;
             /** Collected This Month */
             collected_this_month: string;
+        };
+        /**
+         * CommissionAdjust
+         * @description Set the agreed rate before approval (no rule matched, or a negotiated deal).
+         */
+        CommissionAdjust: {
+            /** Version */
+            version: number;
+            /** Rate Pct */
+            rate_pct: number | string;
+            basis?: components["schemas"]["CommissionBasis"] | null;
+            /** Reason */
+            reason: string;
+        };
+        /** CommissionApprove */
+        CommissionApprove: {
+            /** Version */
+            version: number;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * CommissionBasis
+         * @enum {string}
+         */
+        CommissionBasis: "net_price" | "list_price";
+        /** CommissionCancel */
+        CommissionCancel: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason: string;
+        };
+        /** CommissionOut */
+        CommissionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Number */
+            contract_number: string;
+            contract_status: components["schemas"]["ContractStatus"];
+            /**
+             * Contract Date
+             * Format: date
+             */
+            contract_date: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Project Name Ar */
+            project_name_ar: string;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string;
+            /** Client Name Ar */
+            client_name_ar: string | null;
+            /** Client Name En */
+            client_name_en: string | null;
+            /**
+             * Broker Company Id
+             * Format: uuid
+             */
+            broker_company_id: string;
+            /** Company Name Ar */
+            company_name_ar: string;
+            /** Company Name En */
+            company_name_en: string | null;
+            /** Broker Agent Id */
+            broker_agent_id: string | null;
+            /** Agent Name Ar */
+            agent_name_ar: string | null;
+            /** Agent Name En */
+            agent_name_en: string | null;
+            /** Commission Rule Id */
+            commission_rule_id: string | null;
+            basis: components["schemas"]["CommissionBasis"];
+            /** Base Amount */
+            base_amount: string;
+            /** Rate Pct */
+            rate_pct: string;
+            /** Amount */
+            amount: string;
+            /** Eligible After Collected Pct */
+            eligible_after_collected_pct: string;
+            /**
+             * Collected Pct
+             * @description Share of the net price the buyer has paid
+             */
+            collected_pct: string;
+            status: components["schemas"]["CommissionStatus"];
+            /** Eligible At */
+            eligible_at: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Name */
+            approved_by_name: string | null;
+            /** Paid At */
+            paid_at: string | null;
+            /** Paid On */
+            paid_on: string | null;
+            /** Payment Reference */
+            payment_reference: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** CommissionPay */
+        CommissionPay: {
+            /** Version */
+            version: number;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /** Payment Reference */
+            payment_reference: string;
+        };
+        /**
+         * CommissionStatus
+         * @enum {string}
+         */
+        CommissionStatus: "pending" | "eligible" | "approved" | "paid" | "cancelled" | "clawback_due" | "clawed_back";
+        /** CommissionTotals */
+        CommissionTotals: {
+            status: components["schemas"]["CommissionStatus"];
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+        };
+        /** CompanyBrief */
+        CompanyBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+        };
+        /** CompanyCreate */
+        CompanyCreate: {
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en?: string | null;
+            /** Commercial Register No */
+            commercial_register_no?: string | null;
+            /** Tax Card No */
+            tax_card_no?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            /** @default active */
+            status: components["schemas"]["BrokerStatus"];
+            /** Agreement Start */
+            agreement_start?: string | null;
+            /** Agreement End */
+            agreement_end?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** CompanyDetail */
+        CompanyDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** Commercial Register No */
+            commercial_register_no: string | null;
+            /** Tax Card No */
+            tax_card_no: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Email */
+            email: string | null;
+            /** Address */
+            address: string | null;
+            status: components["schemas"]["BrokerStatus"];
+            /** Agreement Start */
+            agreement_start: string | null;
+            /** Agreement End */
+            agreement_end: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            stats: components["schemas"]["CompanyStats"];
+            /** Agents */
+            agents: components["schemas"]["AgentOut"][];
+        };
+        /**
+         * CompanyOption
+         * @description For pickers (lead form, rules): active companies and their active agents.
+         */
+        CompanyOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            status: components["schemas"]["BrokerStatus"];
+            /** Agents */
+            agents: components["schemas"]["AgentOption"][];
+        };
+        /** CompanyOut */
+        CompanyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** Commercial Register No */
+            commercial_register_no: string | null;
+            /** Tax Card No */
+            tax_card_no: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Email */
+            email: string | null;
+            /** Address */
+            address: string | null;
+            status: components["schemas"]["BrokerStatus"];
+            /** Agreement Start */
+            agreement_start: string | null;
+            /** Agreement End */
+            agreement_end: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            stats: components["schemas"]["CompanyStats"];
+        };
+        /** CompanyStats */
+        CompanyStats: {
+            /**
+             * Agents
+             * @default 0
+             */
+            agents: number;
+            /**
+             * Active Agents
+             * @default 0
+             */
+            active_agents: number;
+            /**
+             * Leads
+             * @default 0
+             */
+            leads: number;
+            /**
+             * Open Leads
+             * @default 0
+             */
+            open_leads: number;
+            /**
+             * Contracts
+             * @description Signed contracts of the company's leads
+             * @default 0
+             */
+            contracts: number;
+            /**
+             * Commissions Due
+             * @description Eligible and approved commissions not paid yet
+             * @default 0
+             */
+            commissions_due: string;
+            /**
+             * Commissions Paid
+             * @default 0
+             */
+            commissions_paid: string;
+        };
+        /** CompanyUpdate */
+        CompanyUpdate: {
+            /** Version */
+            version: number;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Commercial Register No */
+            commercial_register_no?: string | null;
+            /** Tax Card No */
+            tax_card_no?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            status?: components["schemas"]["BrokerStatus"] | null;
+            /** Agreement Start */
+            agreement_start?: string | null;
+            /** Agreement End */
+            agreement_end?: string | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** ContactBrief */
         ContactBrief: {
@@ -3798,6 +4635,13 @@ export interface components {
             /** Referred By Contact Id */
             referred_by_contact_id?: string | null;
             /**
+             * Broker Company Id
+             * @description The broker company that brought the client (source broker)
+             */
+            broker_company_id?: string | null;
+            /** Broker Agent Id */
+            broker_agent_id?: string | null;
+            /**
              * Assigned To Id
              * @description Leave empty: agents get the lead themselves, managers route it to their team, directors and admins use the routing setting
              */
@@ -3871,6 +4715,12 @@ export interface components {
             team_id: string | null;
             /** Referred By Contact Id */
             referred_by_contact_id: string | null;
+            /** Broker Company Id */
+            broker_company_id: string | null;
+            /** Broker Agent Id */
+            broker_agent_id: string | null;
+            /** Broker Registered At */
+            broker_registered_at: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3888,6 +4738,13 @@ export interface components {
             /** Api Client Name */
             api_client_name: string | null;
             lost_reason: components["schemas"]["LostReasonBrief"] | null;
+            broker_company: components["schemas"]["CompanyBrief"] | null;
+            broker_agent: components["schemas"]["PersonBrief"] | null;
+            /**
+             * Broker Protected Until
+             * @description Until when the broker's registration protects this client
+             */
+            broker_protected_until: string | null;
         };
         /** LeadListItem */
         LeadListItem: {
@@ -3924,6 +4781,12 @@ export interface components {
             assigned_to_name: string | null;
             /** Team Id */
             team_id: string | null;
+            /** Broker Company Id */
+            broker_company_id: string | null;
+            /** Broker Company Name Ar */
+            broker_company_name_ar: string | null;
+            /** Broker Company Name En */
+            broker_company_name_en: string | null;
             /** Budget Max */
             budget_max: string | null;
             /** Inquiry Count */
@@ -4001,6 +4864,13 @@ export interface components {
             notes?: string | null;
             /** Referred By Contact Id */
             referred_by_contact_id?: string | null;
+            /**
+             * Broker Company Id
+             * @description Broker leads only; fixed once the commission exists
+             */
+            broker_company_id?: string | null;
+            /** Broker Agent Id */
+            broker_agent_id?: string | null;
         };
         /** LineIn */
         LineIn: {
@@ -4138,6 +5008,11 @@ export interface components {
             role: components["schemas"]["Role"];
             /** Team Id */
             team_id: string | null;
+            /**
+             * Broker Agent Id
+             * @description Broker users only
+             */
+            broker_agent_id?: string | null;
             /** Accepts Leads */
             accepts_leads: boolean;
             /**
@@ -4319,6 +5194,32 @@ export interface components {
             /** Pages */
             pages: number;
         };
+        /** Page[CommissionOut] */
+        Page_CommissionOut_: {
+            /** Items */
+            items: components["schemas"]["CommissionOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[CompanyOut] */
+        Page_CompanyOut_: {
+            /** Items */
+            items: components["schemas"]["CompanyOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
         /** Page[ContactListItem] */
         Page_ContactListItem_: {
             /** Items */
@@ -4397,6 +5298,32 @@ export interface components {
             /** Pages */
             pages: number;
         };
+        /** Page[PortalCommission] */
+        Page_PortalCommission_: {
+            /** Items */
+            items: components["schemas"]["PortalCommission"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[PortalLead] */
+        Page_PortalLead_: {
+            /** Items */
+            items: components["schemas"]["PortalLead"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
         /** Page[ProjectSummary] */
         Page_ProjectSummary_: {
             /** Items */
@@ -4414,6 +5341,19 @@ export interface components {
         Page_ReservationOut_: {
             /** Items */
             items: components["schemas"]["ReservationOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[RuleOut] */
+        Page_RuleOut_: {
+            /** Items */
+            items: components["schemas"]["RuleOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -5066,6 +6006,298 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** PortalCommission */
+        PortalCommission: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lead Id
+             * Format: uuid
+             */
+            lead_id: string;
+            /** Contract Number */
+            contract_number: string;
+            /**
+             * Contract Date
+             * Format: date
+             */
+            contract_date: string;
+            /** Client Name Ar */
+            client_name_ar: string | null;
+            /** Client Name En */
+            client_name_en: string | null;
+            /** Project Name Ar */
+            project_name_ar: string;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Unit Code */
+            unit_code: string;
+            /** Rate Pct */
+            rate_pct: string;
+            /** Amount */
+            amount: string;
+            status: components["schemas"]["CommissionStatus"];
+            /** Eligible At */
+            eligible_at: string | null;
+            /** Paid On */
+            paid_on: string | null;
+            /** Payment Reference */
+            payment_reference: string | null;
+        };
+        /** PortalCompany */
+        PortalCompany: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            status: components["schemas"]["BrokerStatus"];
+            /** Agreement End */
+            agreement_end: string | null;
+        };
+        /** PortalContract */
+        PortalContract: {
+            /** Contract Number */
+            contract_number: string;
+            status: components["schemas"]["ContractStatus"];
+            /**
+             * Contract Date
+             * Format: date
+             */
+            contract_date: string;
+            /** Signed At */
+            signed_at: string | null;
+            /** Unit Code */
+            unit_code: string;
+            /** Net Price */
+            net_price: string;
+        };
+        /** PortalLead */
+        PortalLead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Client Name Ar */
+            client_name_ar: string | null;
+            /** Client Name En */
+            client_name_en: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            stage: components["schemas"]["LeadStage"];
+            /**
+             * Registered At
+             * Format: date-time
+             */
+            registered_at: string;
+            /**
+             * Protected Until
+             * Format: date-time
+             */
+            protected_until: string;
+            /**
+             * Agent Name Ar
+             * @description Your agent who registered the client
+             */
+            agent_name_ar: string | null;
+            /** Agent Name En */
+            agent_name_en: string | null;
+            /**
+             * Sales Agent Name
+             * @description Eshbelia's agent handling the client
+             */
+            sales_agent_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** PortalLeadCreate */
+        PortalLeadCreate: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Email */
+            email?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Unit Types */
+            unit_types?: components["schemas"]["UnitType"][];
+            /** Budget Max */
+            budget_max?: number | string | null;
+            payment_method?: components["schemas"]["app__modules__leads__models__PaymentMethod"] | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** PortalLeadCreated */
+        PortalLeadCreated: {
+            /**
+             * Reference
+             * Format: uuid
+             */
+            reference: string;
+            /**
+             * Status
+             * @description taken_over: the client was registered by another broker whose protection had run out; the registration is now yours
+             * @enum {string}
+             */
+            status: "registered" | "taken_over";
+            /**
+             * Protected Until
+             * Format: date-time
+             */
+            protected_until: string;
+        };
+        /** PortalLeadDetail */
+        PortalLeadDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Client Name Ar */
+            client_name_ar: string | null;
+            /** Client Name En */
+            client_name_en: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            stage: components["schemas"]["LeadStage"];
+            /**
+             * Registered At
+             * Format: date-time
+             */
+            registered_at: string;
+            /**
+             * Protected Until
+             * Format: date-time
+             */
+            protected_until: string;
+            /**
+             * Agent Name Ar
+             * @description Your agent who registered the client
+             */
+            agent_name_ar: string | null;
+            /** Agent Name En */
+            agent_name_en: string | null;
+            /**
+             * Sales Agent Name
+             * @description Eshbelia's agent handling the client
+             */
+            sales_agent_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Unit Types */
+            unit_types: components["schemas"]["UnitType"][];
+            /** Budget Max */
+            budget_max: string | null;
+            payment_method: components["schemas"]["app__modules__leads__models__PaymentMethod"] | null;
+            /** Notes */
+            notes: string | null;
+            contract?: components["schemas"]["PortalContract"] | null;
+            commission?: components["schemas"]["PortalCommission"] | null;
+        };
+        /** PortalMe */
+        PortalMe: {
+            /**
+             * Agent Id
+             * Format: uuid
+             */
+            agent_id: string;
+            /** Full Name Ar */
+            full_name_ar: string;
+            /** Full Name En */
+            full_name_en: string | null;
+            /** Phone E164 */
+            phone_e164: string;
+            company: components["schemas"]["PortalCompany"];
+            /** Protection Days */
+            protection_days: number;
+            /** Leads */
+            leads: number;
+            /** Open Leads */
+            open_leads: number;
+            /** Contracts */
+            contracts: number;
+            /** Commissions Due */
+            commissions_due: string;
+            /** Commissions Paid */
+            commissions_paid: string;
+        };
+        /** PortalProject */
+        PortalProject: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** City */
+            city: string;
+            /** District */
+            district: string | null;
+            /** Expected Delivery Date */
+            expected_delivery_date: string | null;
+            /** Available Units */
+            available_units: number;
+            /** Price From */
+            price_from: string | null;
+        };
+        /** PortalUnit */
+        PortalUnit: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Building Code */
+            building_code: string;
+            /** Floor Label Ar */
+            floor_label_ar: string;
+            /** Floor Label En */
+            floor_label_en: string | null;
+            unit_type: components["schemas"]["UnitType"];
+            /** Area M2 */
+            area_m2: string;
+            /** Bedrooms */
+            bedrooms: number | null;
+            /** Bathrooms */
+            bathrooms: number | null;
+            finishing: components["schemas"]["Finishing"];
+            /** Total Price */
+            total_price: string | null;
+        };
         /** PriceListCreate */
         PriceListCreate: {
             /** Name */
@@ -5703,6 +6935,113 @@ export interface components {
          * @enum {string}
          */
         Role: "admin" | "sales_director" | "sales_manager" | "sales_agent" | "broker" | "finance" | "viewer";
+        /** RuleCreate */
+        RuleCreate: {
+            /**
+             * Project Id
+             * @description Empty: every project
+             */
+            project_id?: string | null;
+            /**
+             * Broker Company Id
+             * @description Empty: every broker
+             */
+            broker_company_id?: string | null;
+            /** @description Empty: every unit type */
+            unit_type?: components["schemas"]["UnitType"] | null;
+            /** Rate Pct */
+            rate_pct: number | string;
+            /** @default net_price */
+            basis: components["schemas"]["CommissionBasis"];
+            /**
+             * Eligible After Collected Pct
+             * @description Share of the price the buyer must have paid first
+             * @default 0
+             */
+            eligible_after_collected_pct: number | string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** RuleOut */
+        RuleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Project Name Ar */
+            project_name_ar: string | null;
+            /** Project Name En */
+            project_name_en: string | null;
+            /** Broker Company Id */
+            broker_company_id: string | null;
+            /** Company Name Ar */
+            company_name_ar: string | null;
+            /** Company Name En */
+            company_name_en: string | null;
+            unit_type: components["schemas"]["UnitType"] | null;
+            /** Rate Pct */
+            rate_pct: string;
+            basis: components["schemas"]["CommissionBasis"];
+            /** Eligible After Collected Pct */
+            eligible_after_collected_pct: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * In Effect
+             * @description Valid today (Cairo)
+             * @default false
+             */
+            in_effect: boolean;
+            /**
+             * Commissions
+             * @description Commissions made with this rule
+             * @default 0
+             */
+            commissions: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /**
+         * RuleUpdate
+         * @description The scope (project, company, unit type) is fixed; make a new rule to change it.
+         */
+        RuleUpdate: {
+            /** Version */
+            version: number;
+            /** Rate Pct */
+            rate_pct?: number | string | null;
+            basis?: components["schemas"]["CommissionBasis"] | null;
+            /** Eligible After Collected Pct */
+            eligible_after_collected_pct?: number | string | null;
+            /** Effective From */
+            effective_from?: string | null;
+            /** Effective To */
+            effective_to?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /** SettingOut */
         SettingOut: {
             /** Key */
@@ -6457,6 +7796,11 @@ export interface components {
             /** Team Id */
             team_id?: string | null;
             /**
+             * Broker Agent Id
+             * @description Required for the broker role: the agent this user logs in as
+             */
+            broker_agent_id?: string | null;
+            /**
              * Accepts Leads
              * @default false
              */
@@ -6491,6 +7835,11 @@ export interface components {
             role: components["schemas"]["Role"];
             /** Team Id */
             team_id: string | null;
+            /**
+             * Broker Agent Id
+             * @description Broker users only
+             */
+            broker_agent_id?: string | null;
             /** Accepts Leads */
             accepts_leads: boolean;
             /**
@@ -6543,6 +7892,8 @@ export interface components {
             role?: components["schemas"]["Role"] | null;
             /** Team Id */
             team_id?: string | null;
+            /** Broker Agent Id */
+            broker_agent_id?: string | null;
             /** Accepts Leads */
             accepts_leads?: boolean | null;
             /** Locale */
@@ -11587,6 +12938,8 @@ export interface operations {
                 assigned_to_id?: string | null;
                 unassigned?: boolean | null;
                 team_id?: string | null;
+                /** @description Leads brought by this broker company */
+                broker_company_id?: string | null;
                 open_only?: boolean;
                 created_from?: string | null;
                 created_to?: string | null;
@@ -16562,6 +17915,1754 @@ export interface operations {
                 };
             };
             /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_companies_api_v1_broker_companies_get: {
+        parameters: {
+            query?: {
+                /** @description Company name, register number, phone or agent */
+                q?: string | null;
+                status?: components["schemas"]["BrokerStatus"] | null;
+                /** @description name, created_at, agreement_end */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CompanyOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_company_api_v1_broker_companies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    company_options_api_v1_broker_companies_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOption"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_company_api_v1_broker_companies__company_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_company_api_v1_broker_companies__company_id__delete: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_company_api_v1_broker_companies__company_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_agent_api_v1_broker_companies__company_id__agents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_agent_api_v1_broker_agents__agent_id__delete: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_agent_api_v1_broker_agents__agent_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_rules_api_v1_commission_rules_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+                broker_company_id?: string | null;
+                /** @description Valid today */
+                in_effect?: boolean | null;
+                /** @description effective_from, rate_pct, created_at */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RuleOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_rule_api_v1_commission_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_rule_api_v1_commission_rules__rule_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_rule_api_v1_commission_rules__rule_id__delete: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_rule_api_v1_commission_rules__rule_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_commissions_api_v1_commissions_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CommissionStatus"][] | null;
+                broker_company_id?: string | null;
+                project_id?: string | null;
+                /** @description Contract number, client or company */
+                q?: string | null;
+                /** @description created_at, amount, eligible_at, paid_on, contract_date */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CommissionOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    commissions_summary_api_v1_commissions_summary_get: {
+        parameters: {
+            query?: {
+                broker_company_id?: string | null;
+                project_id?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionTotals"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_commission_api_v1_commissions__commission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approve_commission_api_v1_commissions__commission_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    pay_commission_api_v1_commissions__commission_id__pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionPay"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cancel_commission_api_v1_commissions__commission_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    adjust_commission_api_v1_commissions__commission_id__adjust_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                commission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionAdjust"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    contract_commission_api_v1_contracts__contract_id__commission_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionOut"] | null;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_me_api_v1_portal_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalMe"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_projects_api_v1_portal_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalProject"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_units_api_v1_portal_projects__project_id__units_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalUnit"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_leads_api_v1_portal_leads_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                stage?: components["schemas"]["LeadStage"][] | null;
+                open_only?: boolean;
+                /** @description registered_at, created_at, stage_changed_at */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PortalLead_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_register_api_v1_portal_leads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalLeadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalLeadCreated"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_lead_api_v1_portal_leads__lead_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalLeadDetail"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portal_commissions_api_v1_portal_commissions_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CommissionStatus"][] | null;
+                /** @description created_at, amount */
+                sort?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PortalCommission_"];
+                };
+            };
+            /** @description Validation failed */
             422: {
                 headers: {
                     [name: string]: unknown;

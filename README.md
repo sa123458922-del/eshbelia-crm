@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–6 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–7 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -29,10 +29,12 @@ The API applies database migrations every time it starts.
 The database starts empty. Either load the demo staff:
 
 ```bash
-make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 31 leads
+make seed     # 10 staff on @eshbelia.example, two Sadat City teams, two projects with 110 units, 31 leads, 3 broker companies
 ```
 
 The demo projects are ESH-D7 (Eshbelia Residence, District 7: three buildings, one of them on a plot shared with a land owner who holds six units, an active price list and a draft increase) and ESH-D4 (Eshbelia Gardens, District 4). The demo leads come from every source, include a re-inquiry and a family sharing one landline, and are routed D7 → team 1 and D4 → team 2. Each has a believable history (calls, WhatsApp messages, completed visits, stage moves); two were lost, and there are upcoming visits and follow-up tasks, one of them overdue.
+
+The demo brokers are three Sadat City brokerages: one active with two agents, one active with one agent, and one whose agreement has ended. There is a general 2.5% commission rule and a 3% rule for the first company in District 4. The first company has three registered clients; one has signed a contract and paid enough for its commission to be eligible. The broker login `broker1@eshbelia.example` opens the broker portal.
 
 They all share the password in `SEED_USER_PASSWORD` (see `.env.example`); sign in as `admin@eshbelia.example`. The seed refuses to run when `APP_ENV=production`.
 
@@ -65,7 +67,7 @@ Details and the reasoning behind each choice: [docs/PLAN.md §8](docs/PLAN.md#8-
 - **Scoring:** every lead gets a 0–100 score with a breakdown (source, project, budget that fits the project's prices, cash, re-inquiries…) and a hot / warm / cold label. The points are a setting (`lead_scoring`).
 - **Assignment:** new leads go round-robin to the members of the project's team who take leads (`lead_routing`, edited at `/lead-capture`). Agents keep the leads they enter; managers can reassign within their team, the director across teams.
 - **Merge:** a duplicate contact can be merged into the right one; its leads and numbers move over and a snapshot is kept.
-- **Who sees what:** agents see their own leads, managers their team's, and the director, finance and viewers all of them. A contact is visible to whoever can see one of its leads or created it.
+- **Who sees what:** agents see their own leads, managers their team's, and the director, finance and viewers all of them. Brokers see only their own company's clients, through the portal. A contact is visible to whoever can see one of its leads or created it.
 
 ### Capturing leads from the website or ads
 
@@ -112,6 +114,16 @@ Details: [docs/PLAN.md §12](docs/PLAN.md#12-decisions-made-while-building-phase
 - **Statements:** download the client statement as a PDF in Arabic or English from the contract page. `/collections` lists what is due and overdue.
 
 Details: [docs/PLAN.md §13](docs/PLAN.md#13-decisions-made-while-building-phase-6).
+
+## Brokers and commissions
+
+- **Broker companies** (`/brokers`): each brokerage with its register number, agreement dates and agents. A suspended company, or one whose agreement has ended, can't bring new clients. To give an agent a portal login, create a user with the *Broker* role and pick the agent.
+- **Crediting a lead:** a lead with source *Broker* names the company (and optionally the agent). The broker is fixed once a commission exists.
+- **Broker portal** (`/portal`): brokers register clients, follow their stage, browse available units and see their commissions. A registered client is protected for `broker_protection_days` (90 by default). A client already known to Eshbelia is refused with the same neutral message, whoever the client belongs to. When another broker's protection has lapsed, the new broker takes the client over.
+- **Commission rules** (`/commission-rules`): a rate on the net or list price, payable after a % of the price is collected, for every company, project or unit type, or for a particular one. The most specific rule valid on the contract date applies.
+- **Commissions** (`/commissions`): created when a broker client's contract is signed, and eligible once enough is collected. Finance approves them, records the payout, or cancels them with a reason, and can adjust the rate before approval. If no rule matched, the rate starts at 0% for Finance to set.
+
+Details: [docs/PLAN.md §14](docs/PLAN.md#14-decisions-made-while-building-phase-7).
 
 ## Architecture
 

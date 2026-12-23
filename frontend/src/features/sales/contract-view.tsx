@@ -14,6 +14,8 @@ import { Field } from "@/components/ui/field";
 import { Input, Select, inputClassName } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCan } from "@/features/auth/use-session";
+import { useContractCommission } from "@/features/brokers/api";
+import { ContractCommission } from "@/features/brokers/commissions-view";
 import { ContractFinance } from "@/features/finance/contract-finance";
 import { useContacts } from "@/features/leads/api";
 import { Phone, contactName } from "@/features/leads/ui";
@@ -51,6 +53,7 @@ export function ContractView({ contractId }: { contractId: string }) {
   const errorText = useErrorText();
   const can = useCan();
   const query = useContract(contractId);
+  const commission = useContractCommission(contractId, can("brokers:read"));
   const action = useContractAction();
   const setSigned = useSetSignedDocument();
   const [dialog, setDialog] = useState<"edit" | "parties" | "sign" | "void" | null>(null);
@@ -242,6 +245,8 @@ export function ContractView({ contractId }: { contractId: string }) {
               </ol>
             </Section>
           ) : null}
+
+          {commission.data ? <ContractCommission commission={commission.data} /> : null}
         </div>
       </div>
 

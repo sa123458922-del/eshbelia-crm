@@ -18,6 +18,7 @@ import { Checkbox, Input, Select, inputClassName } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCan } from "@/features/auth/use-session";
 import { useProjects } from "@/features/inventory/api";
+import { useBrokerOptions } from "@/features/brokers/api";
 import { useAssignLead, useAssignees, useLead, useUpdateLead } from "@/features/leads/api";
 import { Phone, ScoreBar, StageBadge, TemperatureBadge, contactName, toWestern } from "@/features/leads/ui";
 import { ActivityComposer } from "@/features/pipeline/activity-composer";
@@ -64,6 +65,9 @@ function InterestDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: 
   const errorText = useErrorText();
   const save = useUpdateLead();
   const projects = useProjects({ size: 100, sort: "name_ar" });
+  const can = useCan();
+  const brokerLead = lead.source === "broker";
+  const brokers = useBrokerOptions(open && brokerLead && can("brokers:read"));
   const amount = z.string().trim().refine((v) => v === "" || /^\d+(\.\d{1,2})?$/.test(money(v)), t("validation.amount"));
   const schema = z
     .object({
@@ -75,6 +79,8 @@ function InterestDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: 
       payment_method: z.string(),
       expected_close_date: z.string(),
       notes: z.string().max(2000),
+      broker_company_id: z.string(),
+      broker_agent_id: z.string(),
     })
     .refine((v) => !v.budget_min || !v.budget_max || Number(money(v.budget_min)) <= Number(money(v.budget_max)), { path: ["budget_max"], message: t("validation.budgetRange") });
   type Values = z.infer<typeof schema>;
@@ -91,6 +97,8 @@ function InterestDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: 
         payment_method: lead.payment_method ?? "",
         expected_close_date: lead.expected_close_date ?? "",
         notes: lead.notes ?? "",
+        broker_company_id: lead.broker_company_id ?? "",
+        broker_agent_id: lead.broker_agent_id ?? "",
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when (re)opened
   }, [open]);
@@ -105,6 +113,8 @@ function InterestDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: 
       payment_method: (v.payment_method || null) as PaymentMethod | null,
       expected_close_date: v.expected_close_date || null,
       notes: v.notes.trim() || null,
+      broker_company_id: v.broker_company_id || null,
+      broker_agent_id: v.broker_company_id ? v.broker_agent_id || null : null,
     };
     const keyOf: Record<string, keyof typeof all> = { unit_types: "interest_unit_types" };
     const changed = Object.fromEntries(Object.keys(dirtyFields).map((k) => [keyOf[k] ?? k, all[(keyOf[k] ?? k) as keyof typeof all]]));
@@ -120,11 +130,21 @@ function InterestDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: 
         onOpenChange(false);
         return;
       }
-      if (!applyServerErrors(error, form.setError, ["budget_min", "budget_max", "bedrooms_min", "notes"], errorText)) form.setError("root", { message: errorText(error) });
+      if (!applyServerErrors(error, form.setError, ["budget_min", "budget_max", "bedrooms_min", "notes", "broker_company_id", "broker_agent_id"], errorText, {
+          BROKER_SUSPENDED: "broker_company_id",
+          BROKER_LOCKED: "broker_company_id",
+          BROKER_AGENT_NOT_FOUND: "broker_agent_id",
+          BROKER_AGENT_INACTIVE: "broker_agent_id",
+        })) form.setError("root", { message: errorText(error) });
     }
   });
 
   const register = form.register;
+  const companyId = form.watch("broker_company_id") ?? "";
+  const companyOptions = brokers.data ?? [];
+  // A suspended company is not in the options; keep the current one selectable.
+  const currentMissing = lead.broker_company && !companyOptions.some((b) => b.id === lead.broker_company?.id);
+  const agentOptions = companyOptions.find((b) => b.id === companyId)?.agents ?? [];
   return (
     <Dialog open={open} onOpenChange={(next) => !isSubmitting && onOpenChange(next)}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
@@ -177,6 +197,30 @@ function InterestDialog({ lead, open, onOpenChange }: { lead: LeadDetail; open: 
               {(c) => <Input {...c} {...register("expected_close_date")} type="date" dir="ltr" className="text-start" />}
             </Field>
           </div>
+          {brokerLead && can("brokers:read") ? (
+            <div className="grid gap-4 rounded-lg border bg-muted/30 p-3 sm:grid-cols-2">
+              <Field label={t("fields.brokerCompany")} error={errors.broker_company_id?.message}>
+                {(c) => (
+                  <Select {...c} {...register("broker_company_id", { onChange: () => form.setValue("broker_agent_id", "", { shouldDirty: true }) })}>
+                    <option value="">{t("new.noBroker")}</option>
+                    {currentMissing && lead.broker_company ? <option value={lead.broker_company.id}>{localName(lead.broker_company, locale)}</option> : null}
+                    {companyOptions.map((b) => <option key={b.id} value={b.id}>{localName(b, locale)}</option>)}
+                  </Select>
+                )}
+              </Field>
+              <Field label={t("fields.brokerAgent")} optional={common("optional")} error={errors.broker_agent_id?.message}>
+                {(c) => (
+                  <Select {...c} {...register("broker_agent_id")} disabled={!companyId}>
+                    <option value="">{t("new.anyAgent")}</option>
+                    {lead.broker_agent && companyId === lead.broker_company_id && !agentOptions.some((a) => a.id === lead.broker_agent?.id) ? (
+                      <option value={lead.broker_agent.id}>{displayName(lead.broker_agent, locale)}</option>
+                    ) : null}
+                    {agentOptions.map((a) => <option key={a.id} value={a.id}>{displayName(a, locale)}</option>)}
+                  </Select>
+                )}
+              </Field>
+            </div>
+          ) : null}
           <Field label={t("fields.notes")} optional={common("optional")}>
             {(c) => <textarea {...c} {...register("notes")} rows={3} className={cn(inputClassName, "h-auto py-2")} />}
           </Field>
@@ -376,6 +420,21 @@ export function LeadView({ leadId }: { leadId: string }) {
           <Section title={t("detail.record")}>
             <dl className="divide-y">
               <Fact label={t("fields.source")}>{t(`source.${lead.source}`)}</Fact>
+              {lead.broker_company ? (
+                <>
+                  <Fact label={t("fields.brokerCompany")}>
+                    {can("brokers:read") ? <Link href={`/brokers/${lead.broker_company.id}`} className="text-primary hover:underline">{localName(lead.broker_company, locale)}</Link> : localName(lead.broker_company, locale)}
+                  </Fact>
+                  {lead.broker_agent ? <Fact label={t("fields.brokerAgent")}>{displayName(lead.broker_agent, locale)}</Fact> : null}
+                  {lead.broker_protected_until ? (
+                    <Fact label={t("detail.brokerProtection")}>
+                      {new Date(lead.broker_protected_until) > new Date()
+                        ? t("detail.protectedUntil", { date: formatDate(lead.broker_protected_until, locale) })
+                        : <span className="text-muted-foreground">{t("detail.protectionEnded", { date: formatDate(lead.broker_protected_until, locale) })}</span>}
+                    </Fact>
+                  ) : null}
+                </>
+              ) : null}
               {lead.api_client_name ? <Fact label={t("detail.viaForm")}>{lead.api_client_name}</Fact> : null}
               {lead.referred_by ? <Fact label={t("detail.referredBy")}><Link href={`/contacts/${lead.referred_by.id}`} className="text-primary hover:underline">{contactName(lead.referred_by, locale)}</Link></Fact> : null}
               <Fact label={t("detail.createdBy")}>{lead.created_by_name ?? DASH}</Fact>

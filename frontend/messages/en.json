@@ -50,7 +50,11 @@
     "sectionFinance": "Finance",
     "collections": "Collections",
     "payments": "Payments",
-    "paymentPlans": "Payment plans"
+    "paymentPlans": "Payment plans",
+    "sectionBrokers": "Brokers",
+    "brokers": "Broker companies",
+    "commissions": "Commissions",
+    "commissionRules": "Commission rules"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -82,7 +86,10 @@
       "leadCapture": "Forms and sites that send in leads.",
       "collections": "Overdue and upcoming installments, penalties and cheques waiting to clear.",
       "payments": "Receipts, refunds and reversals, with cheque status.",
-      "paymentPlans": "The cash and installment plans offered to clients."
+      "paymentPlans": "The cash and installment plans offered to clients.",
+      "brokers": "Broker companies, their agents and portal logins.",
+      "commissions": "What each broker has earned, approved and been paid.",
+      "commissionRules": "Commission rates by company, project and unit type."
     },
     "comingSoon": "Your day-to-day tools (projects, units, clients and contracts) will appear here as they are enabled in the coming phases.",
     "system": "System status"
@@ -187,7 +194,8 @@
       "options": "Account options",
       "acceptsLeads": "Receives new leads automatically",
       "isActive": "Account active",
-      "tempPassword": "Temporary password"
+      "tempPassword": "Temporary password",
+      "brokerAgent": "Broker agent"
     },
     "hints": {
       "email": "Used to sign in.",
@@ -197,7 +205,8 @@
       "acceptsLeads": "Included in the round-robin distribution of new leads to their team.",
       "acceptsLeadsDisabled": "Available for sales roles only.",
       "isActive": "A deactivated account can't sign in and can be reactivated at any time.",
-      "tempPassword": "Use the generate button, then share it with the user securely."
+      "tempPassword": "Use the generate button, then share it with the user securely.",
+      "brokerAgent": "The person at a broker company who will use this login. Each agent has at most one login."
     },
     "status": {
       "active": "Active",
@@ -210,8 +219,11 @@
       "emailRequired": "Enter an email.",
       "emailInvalid": "Enter a valid email.",
       "phone": "Enter a valid phone number, like 01012345678.",
-      "password": "The password doesn't meet the requirements below."
-    }
+      "password": "The password doesn't meet the requirements below.",
+      "brokerAgent": "Choose the broker agent for this login."
+    },
+    "chooseAgent": "Choose an agent",
+    "currentAgent": "Current agent"
   },
   "teams": {
     "title": "Teams",
@@ -847,7 +859,23 @@
     "REFUND_NOT_ALLOWED": "Only the deposit of a cancelled or expired reservation can be refunded.",
     "CHARGE_NOT_FOUND": "That charge no longer exists.",
     "CHARGE_NOT_OPEN": "This charge is already paid, waived or cancelled.",
-    "WAIVE_TOO_LARGE": "You can't waive more than is still owed."
+    "WAIVE_TOO_LARGE": "You can't waive more than is still owed.",
+    "BROKER_COMPANY_NOT_FOUND": "That broker company no longer exists.",
+    "BROKER_AGENT_NOT_FOUND": "That agent doesn't belong to the chosen company.",
+    "BROKER_NAME_TAKEN": "Another broker company already has this name.",
+    "BROKER_REGISTER_TAKEN": "Another broker company already has this commercial register number.",
+    "BROKER_PHONE_TAKEN": "Another agent already uses this phone number.",
+    "BROKER_SUSPENDED": "This broker company is suspended or its agreement has ended, so it can't take new clients.",
+    "BROKER_AGENT_INACTIVE": "This agent is inactive. Reactivate them first.",
+    "BROKER_AGENT_REQUIRED": "A broker login must be linked to a broker agent.",
+    "BROKER_AGENT_HAS_LOGIN": "This agent already has a login.",
+    "BROKER_SOURCE_REQUIRED": "Set the lead's source to Broker to credit a broker company.",
+    "BROKER_LOCKED": "The broker can't be changed: a commission already exists on this lead's contract.",
+    "CLIENT_ALREADY_REGISTERED": "This client is already registered with Eshbelia, so they can't be registered again.",
+    "COMMISSION_RULE_NOT_FOUND": "That commission rule no longer exists.",
+    "COMMISSION_RULE_OVERLAP": "Another rule already covers the same company, project and unit type for these dates.",
+    "COMMISSION_NOT_FOUND": "That commission no longer exists.",
+    "COMMISSION_STATUS_INVALID": "The commission's status changed, so this action is no longer available. Reload to see it."
   },
   "notFound": {
     "title": "Page not found",
@@ -1059,11 +1087,14 @@
       "team": "Team",
       "assignedAt": "Assigned",
       "expectedClose": "Expected close",
-      "lastActivity": "Last contact"
+      "lastActivity": "Last contact",
+      "brokerCompany": "Broker company",
+      "brokerAgent": "Broker agent"
     },
     "hints": {
       "phone": "Start with the number: we check right away whether the client is on file.",
-      "autoAssign": "Automatic gives it to the project team's next member in turn."
+      "autoAssign": "Automatic gives it to the project team's next member in turn.",
+      "brokerCompany": "The company is credited and earns a commission if the client buys."
     },
     "validation": {
       "amount": "Enter an amount in digits.",
@@ -1086,7 +1117,9 @@
       "notSaid": "Not stated",
       "autoAssign": "Automatic (in turn)",
       "assigneeOption": "{name} ({count} open)",
-      "submit": "Save lead"
+      "submit": "Save lead",
+      "noBroker": "No company",
+      "anyAgent": "Not specified"
     },
     "created": {
       "assigned": "Lead for {name} saved and assigned to {agent}.",
@@ -1108,7 +1141,9 @@
       "noMatches": "No matching leads",
       "empty": "No leads yet",
       "emptyHint": "Leads from the website, ads and your own entries appear here.",
-      "inquiries": "{count, plural, one {# inquiry} other {# inquiries}}"
+      "inquiries": "{count, plural, one {# inquiry} other {# inquiries}}",
+      "anyBroker": "Any broker",
+      "thisBroker": "Selected company"
     },
     "detail": {
       "title": "Lead",
@@ -1136,7 +1171,10 @@
       "viaForm": "Via",
       "referredBy": "Referred by",
       "createdBy": "Entered by",
-      "createdAt": "Created"
+      "createdAt": "Created",
+      "brokerProtection": "Broker protection",
+      "protectedUntil": "Until {date}",
+      "protectionEnded": "Ended {date}"
     },
     "capture": {
       "title": "Lead capture",
@@ -2008,6 +2046,341 @@
       "sampleNet": "Try with a net price of",
       "preview": "Preview",
       "previewHint": "See the schedule this plan builds, starting today."
+    }
+  },
+  "brokers": {
+    "anyStatus": "Any status",
+    "anyCompany": "Any company",
+    "anyProject": "Any project",
+    "noMatches": "Nothing matches these filters",
+    "actions": "Actions",
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "basis": {
+      "net_price": "Net price",
+      "list_price": "List price"
+    },
+    "commissionStatus": {
+      "pending": "Pending",
+      "eligible": "Eligible",
+      "approved": "Approved",
+      "paid": "Paid",
+      "cancelled": "Cancelled",
+      "clawback_due": "Clawback due",
+      "clawed_back": "Clawed back"
+    },
+    "fields": {
+      "status": "Status",
+      "company": "Company",
+      "agents": "Agents",
+      "clients": "Clients",
+      "contracts": "Contracts",
+      "commissionsDue": "Commissions due",
+      "commissionsPaid": "Commissions paid",
+      "agreementStart": "Agreement start",
+      "agreementEnd": "Agreement end",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "registerNo": "Commercial register no.",
+      "taxCard": "Tax card no.",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "notes": "Notes",
+      "agent": "Agent",
+      "createdAt": "Added",
+      "project": "Project",
+      "unitType": "Unit type",
+      "rate": "Rate",
+      "ratePct": "Rate (%)",
+      "basis": "Calculated on",
+      "eligibleAfter": "Payable after",
+      "eligibleAfterPct": "Payable after collecting (%)",
+      "effectiveFrom": "Valid from",
+      "effectiveTo": "Valid until",
+      "contract": "Contract",
+      "amount": "Commission",
+      "collected": "Collected",
+      "base": "Base amount",
+      "approvedBy": "Approved by",
+      "paidOn": "Paid on",
+      "paymentReference": "Payment reference",
+      "reason": "Reason"
+    },
+    "validation": {
+      "name": "Enter a name of at least 2 letters.",
+      "agreementEnd": "The end date must be on or after the start date.",
+      "phone": "Enter the agent's mobile number.",
+      "rate": "Enter a rate above 0 and up to 100.",
+      "pct": "Enter a percentage from 0 to 100.",
+      "date": "Choose a date.",
+      "effectiveTo": "The end date must be on or after the start date.",
+      "reason": "Write a reason of at least 5 characters.",
+      "notFuture": "The payment date can't be in the future.",
+      "reference": "Enter the transfer or cheque reference."
+    },
+    "companies": {
+      "title": "Broker companies",
+      "detailTitle": "Broker company",
+      "description": "The brokerages that bring clients, their agents and their results.",
+      "new": "New company",
+      "create": "Add company",
+      "search": "Search by name, register no., phone or agent",
+      "empty": "No broker companies yet",
+      "emptyHint": "Add a brokerage, then its agents, to credit them on leads.",
+      "agentsCount": "{active} of {total} active",
+      "clientsCount": "{open} open of {total}",
+      "agreementEnded": "agreement ended",
+      "saved": "Company saved.",
+      "created": "{name} added. Now add its agents.",
+      "editTitle": "Edit {name}",
+      "dialogHint": "A suspended company, or one whose agreement has ended, can't register new clients.",
+      "suspendHint": "Suspending stops new registrations. Existing clients and commissions stay.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "details": "Company details",
+      "suspendedBanner": "This company is suspended: its agents can't register new clients.",
+      "endedBanner": "The agreement ended on {date}: its agents can't register new clients until it's renewed.",
+      "deleteTitle": "Delete {name}?",
+      "deleteHint": "Only a company with no clients, commissions or agent logins can be deleted. Suspend it otherwise.",
+      "deleted": "Company deleted."
+    },
+    "agents": {
+      "title": "Agents",
+      "new": "Add agent",
+      "create": "Add agent",
+      "empty": "No agents yet",
+      "emptyHint": "Add the people who bring clients for this company.",
+      "portal": "Portal login",
+      "inactive": "Inactive",
+      "lastLogin": "Last signed in {when}",
+      "neverLoggedIn": "Never signed in",
+      "loginDisabled": "disabled",
+      "giveLogin": "Create a login",
+      "actionsFor": "Actions for {name}",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "activate": "Reactivate",
+      "delete": "Delete",
+      "deactivated": "{name} deactivated.",
+      "activated": "{name} reactivated.",
+      "deleteTitle": "Delete {name}?",
+      "deleteHint": "Only an agent with no clients, commissions or login can be deleted. Deactivate them otherwise.",
+      "deleted": "Agent deleted.",
+      "saved": "Agent saved.",
+      "created": "{name} added.",
+      "editTitle": "Edit {name}",
+      "dialogHint": "An agent of {company}.",
+      "phoneHint": "Mobile number; it identifies the agent.",
+      "active": "Active",
+      "activeHint": "Inactive agents can't sign in to the portal or be credited on new leads."
+    },
+    "rules": {
+      "title": "Commission rules",
+      "description": "The rate a broker earns on a sale, and when it becomes payable.",
+      "new": "New rule",
+      "create": "Create rule",
+      "anyCompany": "Every company",
+      "anyProject": "Every project",
+      "anyUnitType": "Every unit type",
+      "validity": "Validity",
+      "anyValidity": "Any validity",
+      "inEffect": "In effect today",
+      "notInEffect": "Not in effect",
+      "howMatched": "When a contract is signed, the most specific rule valid on the contract date applies: company first, then project, then unit type. Without a rule the commission is 0% until Finance sets it.",
+      "empty": "No commission rules yet",
+      "emptyHint": "Add a general rate first, then exceptions for particular companies or projects.",
+      "appliesTo": "Applies to",
+      "used": "Commissions",
+      "collected": "{pct} collected",
+      "openEnded": "open-ended",
+      "actionsFor": "Actions for the rule for {scope}",
+      "edit": "Edit",
+      "delete": "Delete rule",
+      "deleteTitle": "Delete this rule?",
+      "deleteHint": "Commissions already created keep their rate. New contracts will use the next matching rule.",
+      "deleted": "Rule deleted.",
+      "saved": "Rule saved.",
+      "created": "Rule created.",
+      "editTitle": "Edit rule",
+      "dialogHint": "Leave a scope empty to cover every company, project or unit type.",
+      "scopeFixed": "Fixed once the rule exists",
+      "eligibleHint": "Share of the price the client must pay before the commission can be approved.",
+      "existingKept": "The {count} commission(s) already created with this rule keep their rate."
+    },
+    "commissions": {
+      "title": "Commissions",
+      "description": "Created when a broker client's contract is signed; payable once enough of the price is collected.",
+      "count": "{count, plural, one {{count} commission} other {{count} commissions}}",
+      "search": "Search by contract, client or company",
+      "empty": "No commissions yet",
+      "emptyHint": "A commission appears when a contract is signed for a client credited to a broker.",
+      "actionsFor": "Actions for {number}",
+      "approve": "Approve",
+      "pay": "Record payout",
+      "cancel": "Cancel",
+      "adjust": "Adjust rate",
+      "rateOf": "{rate} of {base}",
+      "collectedOf": "{value} of {threshold} needed",
+      "done": {
+        "approve": "Commission on {number} approved.",
+        "pay": "Payout on {number} recorded.",
+        "cancel": "Commission on {number} cancelled.",
+        "adjust": "Commission on {number} adjusted."
+      },
+      "titles": {
+        "approve": "Approve the commission on {number}",
+        "pay": "Record the payout on {number}",
+        "cancel": "Cancel the commission on {number}",
+        "adjust": "Adjust the commission on {number}"
+      },
+      "hints": {
+        "approve": "Approving releases it for payout. The client has paid enough of the price.",
+        "pay": "Record the transfer or cheque that paid the broker.",
+        "cancel": "A cancelled commission won't be paid. This can't be undone.",
+        "adjust": "Change the rate before approval. The reason is kept in the audit log."
+      },
+      "confirm": {
+        "approve": "Approve",
+        "pay": "Record payout",
+        "cancel": "Cancel commission",
+        "adjust": "Save rate"
+      },
+      "newAmount": "New commission: {amount}",
+      "cardTitle": "Broker commission",
+      "noRule": "No rule matched this contract, so the rate is 0%. Adjust it before approval."
+    }
+  },
+  "portal": {
+    "tagline": "Broker portal",
+    "noMatches": "Nothing matches your search",
+    "nav": {
+      "label": "Portal menu",
+      "home": "Overview",
+      "clients": "My clients",
+      "projects": "Projects",
+      "commissions": "Commissions"
+    },
+    "blocked": {
+      "suspended": "Your company's account is suspended, so you can't register new clients. Contact Eshbelia's sales team.",
+      "ended": "Your company's agreement ended on {date}, so you can't register new clients until it's renewed.",
+      "short": "Registration is closed for your company"
+    },
+    "register": {
+      "title": "Register a client",
+      "description": "Registering a client protects them for your company while Eshbelia's team follows up.",
+      "doneTitle": "Client registered",
+      "registered": "Eshbelia's sales team has the client and will contact them.",
+      "takenOver": "This client had been registered before but the protection had lapsed. They're now credited to your company.",
+      "protectedUntil": "Protected for your company until {date}.",
+      "another": "Register another",
+      "open": "Open the client",
+      "takenTitle": "This client can't be registered",
+      "takenBody": "They're already registered with Eshbelia. For privacy we can't say more; contact the sales team if you think this is wrong.",
+      "phoneHint": "Egyptian mobile, e.g. 010 1234 5678",
+      "projectHint": "The project the client is interested in.",
+      "chooseProject": "Choose a project",
+      "submit": "Register client"
+    },
+    "validation": {
+      "name": "Enter the client's name (at least 2 letters).",
+      "phone": "Enter a valid mobile number.",
+      "project": "Choose a project.",
+      "amount": "Enter an amount in numbers only."
+    },
+    "fields": {
+      "clientName": "Client name",
+      "phone": "Mobile",
+      "project": "Project",
+      "email": "Email",
+      "unitTypes": "Unit types",
+      "budgetMax": "Budget up to (EGP)",
+      "paymentMethod": "Payment preference",
+      "notes": "Notes",
+      "client": "Client",
+      "stage": "Stage",
+      "protection": "Protection",
+      "registeredBy": "Registered by",
+      "registeredAt": "Registered on",
+      "salesAgent": "Eshbelia sales agent",
+      "contractNumber": "Contract",
+      "status": "Status",
+      "unit": "Unit",
+      "contractDate": "Contract date",
+      "price": "Price",
+      "rate": "Rate",
+      "amount": "Commission",
+      "paidOn": "Paid on",
+      "type": "Type",
+      "area": "Area",
+      "rooms": "Rooms",
+      "finishing": "Finishing"
+    },
+    "protection": {
+      "until": "Protected until {date}",
+      "ended": "Protection ended {date}"
+    },
+    "home": {
+      "title": "Overview",
+      "welcome": "Welcome, {name}",
+      "openClients": "Open clients",
+      "ofTotal": "of {total} registered",
+      "contracts": "Contracts signed",
+      "commissionsDue": "Commissions due",
+      "commissionsPaid": "Commissions paid",
+      "recent": "Latest clients",
+      "allClients": "All clients",
+      "rulesTitle": "How it works",
+      "rule1": "A client you register is protected for your company for {days, plural, one {# day} other {# days}}.",
+      "rule2": "If the client signs a contract, your company earns a commission. It becomes payable once enough of the price is collected.",
+      "rule3": "A client already registered with Eshbelia can't be registered again."
+    },
+    "clients": {
+      "title": "My clients",
+      "description": "Clients registered by your company and where each one stands.",
+      "search": "Search by name or mobile",
+      "openOnly": "Open clients only",
+      "empty": "No clients registered yet",
+      "emptyHint": "Register your first client to protect them for your company."
+    },
+    "client": {
+      "title": "Client",
+      "details": "Client details",
+      "notAssigned": "Being assigned",
+      "contract": "Contract",
+      "noContract": "No contract yet.",
+      "commission": "Commission"
+    },
+    "commissionHint": {
+      "pending": "Becomes payable once the client has paid enough of the price.",
+      "eligible": "Payable now; waiting for Eshbelia's approval.",
+      "approved": "Approved; the payout is being processed.",
+      "paid": "Paid to your company.",
+      "cancelled": "This commission was cancelled.",
+      "clawback_due": "The contract was cancelled after payout; the commission is due back.",
+      "clawed_back": "The commission was returned."
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Units available now, with their current prices.",
+      "empty": "No projects are open for sale right now.",
+      "available": "{count, plural, one {{count} unit available} other {{count} units available}}",
+      "from": "from {price}",
+      "delivery": "Delivery {date}",
+      "unitsIn": "Available units in {name}",
+      "registerFor": "Register a client for this project",
+      "noUnits": "No units are available in this project right now.",
+      "area": "{area} m²",
+      "rooms": "{beds} bed · {baths} bath"
+    },
+    "commissions": {
+      "title": "Commissions",
+      "description": "Your company's commissions on signed contracts.",
+      "dueHint": "Approved and awaiting payout",
+      "empty": "No commissions yet",
+      "emptyHint": "A commission appears when one of your clients signs a contract."
     }
   }
 }

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { CheckboxField, Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
+import { useBrokerOptions } from "@/features/brokers/api";
 import { displayName, localName } from "@/features/shell/app-shell";
 import { ApiError } from "@/lib/api/client";
 import { applyServerErrors, useErrorText } from "@/lib/api/errors";
@@ -37,6 +38,7 @@ const FIELDS = [
   "phone",
   "role",
   "team_id",
+  "broker_agent_id",
   "accepts_leads",
   "locale",
   "is_active",
@@ -60,6 +62,7 @@ function useUserSchema(mode: "create" | "edit") {
       .refine((v) => v === "" || (v.match(/\p{Nd}/gu)?.length ?? 0) >= 8, t("phone")),
     role: z.enum(ROLES),
     team_id: z.string(),
+    broker_agent_id: z.string(),
     accepts_leads: z.boolean(),
     locale: z.enum(["ar", "en"]),
     is_active: z.boolean(),
@@ -80,6 +83,7 @@ function toValues(user: UserOut | null): UserValues {
     phone: user?.phone_e164 ?? "",
     role: user?.role ?? "sales_agent",
     team_id: user?.team_id ?? "",
+    broker_agent_id: user?.broker_agent_id ?? "",
     accepts_leads: user?.accepts_leads ?? true,
     locale: user?.locale ?? "ar",
     is_active: user?.is_active ?? true,
@@ -120,6 +124,10 @@ export function UserFormDialog({
   const role = form.watch("role");
   const password = form.watch("password") ?? "";
   const inLeadPool = SALES_ROLES.has(role);
+  const isBroker = role === "broker";
+  const brokers = useBrokerOptions(open && isBroker);
+  const agentId = form.watch("broker_agent_id") ?? "";
+  const agentListed = brokers.data?.some((b) => b.agents.some((a) => a.id === agentId)) ?? false;
 
   useEffect(() => {
     if (open) form.reset(toValues(user));
@@ -132,14 +140,24 @@ export function UserFormDialog({
     }
   }, [inLeadPool, form]);
 
+  // Broker logins belong to their company, not to a sales team (the API refuses both).
+  useEffect(() => {
+    if (isBroker && form.getValues("team_id")) form.setValue("team_id", "", { shouldDirty: true });
+  }, [isBroker, form]);
+
   const onSubmit = form.handleSubmit(async (values) => {
+    if (values.role === "broker" && !values.broker_agent_id) {
+      form.setError("broker_agent_id", { message: t("validation.brokerAgent") });
+      return;
+    }
     const payload = {
       full_name_ar: values.full_name_ar,
       full_name_en: values.full_name_en || null,
       email: values.email,
       phone: values.phone || null,
       role: values.role,
-      team_id: values.team_id || null,
+      team_id: values.role === "broker" ? null : values.team_id || null,
+      broker_agent_id: values.role === "broker" ? values.broker_agent_id || null : null,
       accepts_leads: values.accepts_leads,
       locale: values.locale,
       is_active: values.is_active,
@@ -173,6 +191,9 @@ export function UserFormDialog({
         PASSWORD_TOO_WEAK: "password",
         PHONE_INVALID: "phone",
         TEAM_NOT_FOUND: "team_id",
+        BROKER_AGENT_REQUIRED: "broker_agent_id",
+        BROKER_AGENT_NOT_FOUND: "broker_agent_id",
+        BROKER_AGENT_HAS_LOGIN: "broker_agent_id",
       });
       if (!handled) form.setError("root", { message: errorText(error) });
     }
@@ -221,18 +242,38 @@ export function UserFormDialog({
                 </Select>
               )}
             </Field>
-            <Field label={t("fields.team")} optional={common("optional")} error={errors.team_id?.message}>
-              {(c) => (
-                <Select {...c} {...form.register("team_id")}>
-                  <option value="">{t("noTeam")}</option>
-                  {teams.map((team) => (
-                    <option key={team.id} value={team.id}>
-                      {localName(team, locale)}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
+            {isBroker ? (
+              <Field label={t("fields.brokerAgent")} hint={t("hints.brokerAgent")} error={errors.broker_agent_id?.message}>
+                {(c) => (
+                  <Select {...c} {...form.register("broker_agent_id")}>
+                    <option value="">{t("chooseAgent")}</option>
+                    {agentId && brokers.data && !agentListed ? <option value={agentId}>{t("currentAgent")}</option> : null}
+                    {brokers.data?.map((b) => (
+                      <optgroup key={b.id} label={localName(b, locale)}>
+                        {b.agents.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {displayName(a, locale)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            ) : (
+              <Field label={t("fields.team")} optional={common("optional")} error={errors.team_id?.message}>
+                {(c) => (
+                  <Select {...c} {...form.register("team_id")}>
+                    <option value="">{t("noTeam")}</option>
+                    {teams.map((team) => (
+                      <option key={team.id} value={team.id}>
+                        {localName(team, locale)}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            )}
             <Field label={t("fields.locale")} hint={t("hints.locale")} error={errors.locale?.message}>
               {(c) => (
                 <Select {...c} {...form.register("locale")}>
