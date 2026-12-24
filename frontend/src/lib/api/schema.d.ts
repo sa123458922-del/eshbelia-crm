@@ -2652,6 +2652,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My notifications, newest first */
+        get: operations["list_notifications_api_v1_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unread count (the bell) */
+        get: operations["summary_api_v1_notifications_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read */
+        post: operations["mark_read_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark as unread */
+        post: operations["mark_unread_api_v1_notifications__notification_id__unread_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all (or one category) read */
+        post: operations["read_all_api_v1_notifications_read_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What I'm told about, and how
+         * @description Only the kinds this user can receive, given their role.
+         */
+        get: operations["preferences_api_v1_notifications_preferences_get"];
+        /**
+         * Change some of my preferences
+         * @description Only the kinds listed change. A kind set back to its default stores nothing.
+         */
+        put: operations["set_preferences_api_v1_notifications_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3745,6 +3854,11 @@ export interface components {
             /** Term */
             term?: string | null;
         };
+        /**
+         * Category
+         * @enum {string}
+         */
+        Category: "leads" | "pipeline" | "sales" | "finance" | "brokers" | "lifecycle";
         /**
          * ChangeEvent
          * @description Edits to the lead an agent cares about (owner, interest, budget, notes).
@@ -4962,6 +5076,12 @@ export interface components {
             /** Open Leads */
             open_leads: components["schemas"]["MatchLead"][];
         };
+        /**
+         * EntityType
+         * @description What a notice opens when clicked.
+         * @enum {string}
+         */
+        EntityType: "lead" | "contract" | "task" | "commission";
         /** FieldError */
         FieldError: {
             /** Field */
@@ -5262,6 +5382,11 @@ export interface components {
             /** Total Price */
             total_price?: number | string | null;
         };
+        /**
+         * Kind
+         * @enum {string}
+         */
+        Kind: "lead.assigned" | "lead.reinquiry" | "lead.broker_takeover" | "visit.reminder" | "task.assigned" | "task.due" | "hold.expiring" | "hold.expired" | "reservation.expiring" | "reservation.expired" | "discount.requested" | "discount.approved" | "discount.rejected" | "contract.signed" | "contract.handed_over" | "installment.due_soon" | "installment.overdue" | "payment.received" | "cheque.bounced" | "commission.eligible" | "commission.approved" | "commission.paid" | "commission.cancelled" | "commission.clawback_due" | "cancellation.requested" | "cancellation.approved" | "cancellation.rejected" | "refund.due" | "transfer.requested" | "transfer.completed" | "transfer.rejected";
         /** LandOwnerCreate */
         LandOwnerCreate: {
             /** Full Name Ar */
@@ -5870,6 +5995,43 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** NotificationOut */
+        NotificationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["Kind"];
+            category: components["schemas"]["Category"];
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /**
+             * Link
+             * @description App path without the locale prefix, e.g. /contracts/{id}
+             */
+            link: string;
+            entity_type: components["schemas"]["EntityType"];
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Read At */
+            read_at: string | null;
+        };
+        /** NotificationSummary */
+        NotificationSummary: {
+            /** Unread */
+            unread: number;
+        };
         /**
          * OccupancyOut
          * @description Who holds a unit now. Lead and buyer are left out when the caller can't see the lead.
@@ -6079,6 +6241,19 @@ export interface components {
         Page_LeadListItem_: {
             /** Items */
             items: components["schemas"]["LeadListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** Page[NotificationOut] */
+        Page_NotificationOut_: {
+            /** Items */
+            items: components["schemas"]["NotificationOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -7114,6 +7289,32 @@ export interface components {
             /** Total Price */
             total_price: string | null;
         };
+        /** PreferenceIn */
+        PreferenceIn: {
+            kind: components["schemas"]["Kind"];
+            /** In App */
+            in_app: boolean;
+            /** Email */
+            email: boolean;
+        };
+        /** PreferenceOut */
+        PreferenceOut: {
+            kind: components["schemas"]["Kind"];
+            category: components["schemas"]["Category"];
+            /** Label */
+            label: string;
+            /** In App */
+            in_app: boolean;
+            /** Email */
+            email: boolean;
+            /** Default Email */
+            default_email: boolean;
+        };
+        /** PreferencesUpdate */
+        PreferencesUpdate: {
+            /** Items */
+            items: components["schemas"]["PreferenceIn"][];
+        };
         /** PriceListCreate */
         PriceListCreate: {
             /** Name */
@@ -7564,6 +7765,11 @@ export interface components {
             lat?: number | string | null;
             /** Lng */
             lng?: number | string | null;
+        };
+        /** ReadAllOut */
+        ReadAllOut: {
+            /** Marked */
+            marked: number;
         };
         /** RefundCreate */
         RefundCreate: {
@@ -22070,6 +22276,330 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_notifications_api_v1_notifications_get: {
+        parameters: {
+            query?: {
+                /** @description Language of titles and bodies; defaults to the user's own */
+                lang?: ("ar" | "en") | null;
+                unread_only?: boolean;
+                category?: components["schemas"]["Category"] | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_NotificationOut_"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    summary_api_v1_notifications_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSummary"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    mark_read_api_v1_notifications__notification_id__read_post: {
+        parameters: {
+            query?: {
+                /** @description Language of titles and bodies; defaults to the user's own */
+                lang?: ("ar" | "en") | null;
+            };
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    mark_unread_api_v1_notifications__notification_id__unread_post: {
+        parameters: {
+            query?: {
+                /** @description Language of titles and bodies; defaults to the user's own */
+                lang?: ("ar" | "en") | null;
+            };
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    read_all_api_v1_notifications_read_all_post: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["Category"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadAllOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    preferences_api_v1_notifications_preferences_get: {
+        parameters: {
+            query?: {
+                /** @description Language of titles and bodies; defaults to the user's own */
+                lang?: ("ar" | "en") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceOut"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_preferences_api_v1_notifications_preferences_put: {
+        parameters: {
+            query?: {
+                /** @description Language of titles and bodies; defaults to the user's own */
+                lang?: ("ar" | "en") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceOut"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

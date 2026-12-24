@@ -894,7 +894,9 @@
     "TRANSFER_ARREARS": "The contract has overdue installments. They must be paid before a transfer.",
     "TRANSFER_SAME_BUYERS": "The new buyers are the same as the current ones.",
     "TRANSFER_DATE_INVALID": "The effective date must be between the last ownership change and today.",
-    "APPROVAL_KIND_MISMATCH": "Decide this request from the contract page."
+    "APPROVAL_KIND_MISMATCH": "Decide this request from the contract page.",
+    "NOTIFICATION_NOT_FOUND": "This notification no longer exists.",
+    "NOTIFICATION_KIND_UNAVAILABLE": "Your role doesn't receive this kind of notification."
   },
   "notFound": {
     "title": "Page not found",
@@ -2597,6 +2599,52 @@
         "nameAr": "Enter the Arabic name.",
         "sortOrder": "A whole number from 0 to 10000."
       }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "What happened on your leads, contracts and approvals. Newest first.",
+    "descriptionBroker": "Commission news from Eshbelia, newest first.",
+    "unread": "Unread",
+    "bell": "Notifications",
+    "bellUnread": "Notifications: {count} unread",
+    "readAll": "Mark all read",
+    "readAllCategory": "Mark this category read",
+    "markedRead": "{count, plural, =0 {Nothing left to mark} one {Marked # notification read} other {Marked # notifications read}}",
+    "emptyBell": "You're all caught up.",
+    "seeAll": "See all notifications",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "show": "Show",
+    "filter": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "category": "Category",
+    "allCategories": "All categories",
+    "categories": {
+      "leads": "Leads",
+      "pipeline": "Visits and tasks",
+      "sales": "Sales",
+      "finance": "Payments",
+      "brokers": "Brokers and commissions",
+      "lifecycle": "Cancellations and transfers"
+    },
+    "allCaughtUp": "You're all caught up",
+    "noMatches": "No notifications match these filters",
+    "empty": "No notifications yet",
+    "emptyHint": "You'll be told here when a lead is assigned to you, a request needs your approval, or a deadline is close.",
+    "emptyHintBroker": "You'll be told here when Eshbelia approves or pays one of your commissions.",
+    "settings": {
+      "title": "Notification settings",
+      "description": "Choose what you hear about, in the app and by email. You only see the kinds your role can receive.",
+      "reset": "Restore defaults",
+      "kind": "Notify me when",
+      "inApp": "In the app",
+      "email": "Email",
+      "inAppFor": "In the app: {kind}",
+      "emailFor": "Email: {kind}",
+      "emailHint": "Emails go to the address on your account, in the language you last chose. A notice turned off in both places isn't kept."
     }
   }
 }

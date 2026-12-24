@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChangePasswordForm } from "@/features/auth/change-password-form";
+import { NotificationBell } from "@/features/notifications/bell";
 import { useCan, useSession } from "@/features/auth/use-session";
 import { Link, usePathname } from "@/i18n/routing";
 import type { Me } from "@/lib/api/types";
@@ -213,6 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
           <div className="flex-1" />
           <LocaleSwitcher />
+          <NotificationBell />
           <UserMenu user={user} />
         </header>
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">

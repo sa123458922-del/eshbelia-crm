@@ -83,7 +83,10 @@ class Entity(UUIDPrimaryKey, Timestamps, Actors, SoftDelete):
     __audited__ = True
 
 
-AUDIT_EXCLUDED_FIELDS: frozenset[str] = frozenset({"updated_at", "updated_by_id", "version"})
+# Bookkeeping that isn't a business change: the "notice sent" stamps of phase 9 included.
+AUDIT_EXCLUDED_FIELDS: frozenset[str] = frozenset(
+    {"updated_at", "updated_by_id", "version", "expiry_notice_at", "due_notice_at"}
+)
 SENSITIVE_FIELD_SUFFIXES: tuple[str, ...] = (
     "password_hash",
     "_enc",

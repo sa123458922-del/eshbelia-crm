@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–8 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–9 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8); in-app and email notifications with per-user preferences (Phase 9). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -136,6 +136,14 @@ Details: [docs/PLAN.md §14](docs/PLAN.md#14-decisions-made-while-building-phase
 
 Details: [docs/PLAN.md §15](docs/PLAN.md#15-decisions-made-while-building-phase-8).
 
+## Notifications
+
+- **Bell:** the top bar shows unread notifications for leads assigned to you, approvals waiting for you, deadlines coming up (visits, tasks, holds, reservations, installments) and money events (payments, bounced cheques, refunds, commissions). Opening one takes you to the lead or contract. Brokers get a bell in the portal for their commissions.
+- **Who is told:** the person concerned (lead owner, assignee, requester) or everyone whose role can act on it, within their team where the role is team-scoped. You're never told about your own actions.
+- **Email:** urgent kinds are also emailed, in the user's language. Each user chooses in-app and email per kind in `/notifications/settings`. Emails are sent by the worker every minute and retried for up to a day; in development they land in Mailpit (http://localhost:8025).
+
+Details: [docs/PLAN.md §16](docs/PLAN.md#16-decisions-made-while-building-phase-9).
+
 ## Architecture
 
 ```mermaid
@@ -168,7 +176,7 @@ flowchart LR
 
 - **Backend** (`backend/`): FastAPI on Python 3.12, async SQLAlchemy 2 with the psycopg 3 driver, and Alembic. Code is organised as vertical modules under `app/modules/<module>/`, each with `router`, `service`, `repository`, `models` and `schemas`. Errors use RFC 7807 `application/problem+json` with a stable `code`. Logs are structured JSON with a request id.
 - **Frontend** (`frontend/`): Next.js 14 App Router, TypeScript, Tailwind and shadcn/ui, TanStack Query and next-intl. Every route is under `/[locale]` (`ar` by default, `en`). The browser talks only to `/api/*`, which the Next.js server forwards to the API.
-- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes and expires holds and reservations every minute. At 01:00 Cairo time it marks late installments overdue and recalculates late penalties (Finance can also run it from `/collections`).
+- **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes, expires holds and reservations every minute, sends deadline reminders every 5 minutes and pending notification emails every minute, and at 08:00 Cairo time reminds about installments due within a week. At 01:00 Cairo time it marks late installments overdue and recalculates late penalties (Finance can also run it from `/collections`).
 
 ## Development
 

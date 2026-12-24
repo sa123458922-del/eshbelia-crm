@@ -69,6 +69,8 @@ from app.modules.finance.models import Installment, InstallmentKind, Installment
 from app.modules.inventory.models import Project, Unit
 from app.modules.leads.models import CLOSED_STAGES, Lead
 from app.modules.leads.scope import lead_clause
+from app.modules.notifications.catalog import EntityType, Kind
+from app.modules.notifications.events import about_contract
 from app.modules.sales.models import Contract, ContractStatus
 from app.modules.users.models import User
 
@@ -948,6 +950,17 @@ class CommissionService:
             commission.notes = data.notes
         self._audit(commission, before, data.notes)
         await self.session.flush()
+        await self._tell_broker(Kind.COMMISSION_APPROVED, commission, principal)
+
+    async def _tell_broker(self, kind: Kind, commission: Commission, principal: Principal) -> None:
+        contract = await self.session.get(Contract, commission.contract_id)
+        assert contract is not None
+        await about_contract(
+            self.session, kind, contract,
+            entity=(EntityType.COMMISSION, commission.id), company_id=commission.broker_company_id,
+            actor_id=principal.id, amount=commission.amount,
+            reference=commission.payment_reference,
+        )  # fmt: skip
 
     async def pay(
         self, principal: Principal, commission_id: uuid.UUID, data: CommissionPay
@@ -965,6 +978,7 @@ class CommissionService:
         commission.payment_reference = data.payment_reference
         self._audit(commission, before)
         await self.session.flush()
+        await self._tell_broker(Kind.COMMISSION_PAID, commission, principal)
 
     async def cancel(
         self, principal: Principal, commission_id: uuid.UUID, data: CommissionCancel

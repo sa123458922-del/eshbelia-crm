@@ -114,6 +114,8 @@ class Activity(Entity, Base):
         UUID(as_uuid=True), ForeignKey("users.id")
     )
     due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When the "due soon" notice went out (phase 9); cleared when due_at moves.
+    due_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_by_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id")

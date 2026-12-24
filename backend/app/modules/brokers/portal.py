@@ -36,7 +36,6 @@ from app.api.deps import Principal
 from app.core.arabic import like_pattern
 from app.core.clock import cairo_today, utcnow
 from app.core.errors import Conflict, ErrorCode, NotFound, PermissionDenied, ValidationFailed
-from app.core.notify import Notice, get_notifier
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
 from app.core.phone import is_egyptian_mobile, normalize_phone
 from app.db.audit import record
@@ -69,6 +68,9 @@ from app.modules.contacts.service import ContactService, NewPhone
 from app.modules.inventory.models import Building, Floor, Project, Unit, UnitStatus
 from app.modules.leads.models import CLOSED_STAGES, Lead, LeadSource, LeadStage
 from app.modules.leads.service import LeadService
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_lead
+from app.modules.notifications.facts import names
 from app.modules.pipeline.stages import record_creation
 from app.modules.sales.models import Contract, ContractStatus
 from app.modules.settings.service import SettingsService
@@ -365,13 +367,10 @@ class PortalService:
         )  # fmt: skip
         await self.leads.rescore(lead)
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "lead.broker_takeover",
-                lead.assigned_to_id,
-                {"lead_id": str(lead.id), "broker_company_id": str(self.ctx.company.id)},
-            )
-        )
+        await about_lead(
+            self.session, Kind.LEAD_BROKER_TAKEOVER, lead.id,
+            **names("broker", self.ctx.company.name_ar, self.ctx.company.name_en),
+        )  # fmt: skip
 
     async def _new_lead(
         self,
@@ -430,10 +429,7 @@ class PortalService:
         inquiry.lead_id = lead.id
         self.session.add(inquiry)
         await self.session.flush()
-        if assignee_id is not None:
-            await get_notifier().send(
-                Notice("lead.assigned", assignee_id, {"lead_id": str(lead.id)})
-            )
+        await about_lead(self.session, Kind.LEAD_ASSIGNED, lead.id)
         return lead
 
     # ---------------- the company's leads ----------------

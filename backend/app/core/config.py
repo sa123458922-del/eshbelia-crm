@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = "Eshbelia CRM <no-reply@eshbelia.local>"
+    smtp_starttls: bool = False
+    smtp_timeout_seconds: float = 10.0
+    # Where links in emails point (the web app), without a trailing slash.
+    web_base_url: str = "http://localhost:3000"
 
     # Files
     storage_dir: str = "./storage"

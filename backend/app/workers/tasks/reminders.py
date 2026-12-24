@@ -9,7 +9,6 @@ from sqlalchemy.pool import NullPool
 from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.logging import get_logger
-from app.core.notify import get_notifier
 from app.db import audit, soft_delete  # noqa: F401  - register ORM event listeners
 from app.db.audit import Actor, set_actor
 from app.modules.pipeline.reminders import send_visit_reminders
@@ -28,7 +27,7 @@ async def _visit_reminders() -> int:
     try:
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
             set_actor(session, Actor.system("reminders"))
-            return await send_visit_reminders(session, get_notifier(), utcnow())
+            return await send_visit_reminders(session, utcnow())
     finally:
         await engine.dispose()
 

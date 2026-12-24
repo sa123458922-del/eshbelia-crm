@@ -180,6 +180,8 @@ class UnitHold(Entity, Base):
     )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     release_reason: Mapped[str | None] = mapped_column(String(300))
+    # When the "ending soon" notice went out (phase 9); bookkeeping, not audited.
+    expiry_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     notes: Mapped[str | None] = mapped_column(String(500))
     version: Mapped[int] = version_column()
     __mapper_args__ = {"version_id_col": version}  # noqa: RUF012
@@ -255,6 +257,8 @@ class Reservation(Entity, Base):
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_reason: Mapped[str | None] = mapped_column(String(300))
     notes: Mapped[str | None] = mapped_column(Text)
+    # When the "ending soon" notice went out (phase 9); cleared when expires_at moves.
+    expiry_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     version: Mapped[int] = version_column()
     __mapper_args__ = {"version_id_col": version}  # noqa: RUF012
 

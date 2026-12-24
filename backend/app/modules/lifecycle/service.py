@@ -30,7 +30,6 @@ from app.api.deps import Principal
 from app.core.clock import CAIRO, cairo_today, to_cairo, utcnow
 from app.core.editing import check_version
 from app.core.errors import Conflict, ErrorCode, NotFound, PermissionDenied, ValidationFailed
-from app.core.notify import Notice, get_notifier
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
 from app.core.permissions import Permission
 from app.db.audit import record
@@ -83,6 +82,10 @@ from app.modules.lifecycle.schemas import (
     TransferReject,
     TransferRequest,
 )
+from app.modules.notifications.catalog import EntityType, Kind
+from app.modules.notifications.events import about_contract
+from app.modules.notifications.facts import company_names
+from app.modules.notifications.facts import names as name_pair
 from app.modules.pipeline.models import LostReason
 from app.modules.pipeline.stages import move
 from app.modules.sales.core import next_number, occupancy, occupy, vacate
@@ -415,12 +418,8 @@ class LifecycleService:
             reason=reason.name_ar,
         )  # fmt: skip
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "contract.cancellation_requested",
-                None,
-                {"contract_id": str(contract.id), "cancellation_id": str(cancellation.id)},
-            )
+        await about_contract(
+            self.session, Kind.CANCELLATION_REQUESTED, contract, actor_id=principal.id
         )
         return cancellation
 
@@ -505,13 +504,16 @@ class LifecycleService:
             reason=why[:300],
         )  # fmt: skip
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "contract.cancellation_approved",
-                cancellation.requested_by_id,
-                {"contract_id": str(contract.id), "refund_amount": str(cancellation.refund_amount)},
-            )
-        )
+        await about_contract(
+            self.session, Kind.CANCELLATION_APPROVED, contract,
+            to=(cancellation.requested_by_id,), actor_id=principal.id,
+            amount=cancellation.refund_amount,
+        )  # fmt: skip
+        if cancellation.refund_amount > 0:
+            await about_contract(
+                self.session, Kind.REFUND_DUE, contract,
+                actor_id=principal.id, amount=cancellation.refund_amount,
+            )  # fmt: skip
         return cancellation
 
     @staticmethod
@@ -576,16 +578,15 @@ class LifecycleService:
             reason=f"contract cancelled ({contract.contract_number})",
         )  # fmt: skip
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "commission.contract_cancelled",
-                None,
-                {
-                    "commission_id": str(commission.id),
-                    "broker_company_id": str(commission.broker_company_id),
-                    "status": commission.status.value,
-                },
-            )
+        await about_contract(
+            self.session,
+            Kind.COMMISSION_CLAWBACK_DUE
+            if commission.status is CommissionStatus.CLAWBACK_DUE
+            else Kind.COMMISSION_CANCELLED,
+            contract,
+            entity=(EntityType.COMMISSION, commission.id),
+            amount=commission.amount,
+            **await company_names(self.session, commission.broker_company_id),
         )
 
     async def reject_cancellation(
@@ -600,13 +601,10 @@ class LifecycleService:
         cancellation.status = CancellationStatus.REJECTED
         self._back_to_signed(contract, "rejected", data.notes)
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "contract.cancellation_rejected",
-                cancellation.requested_by_id,
-                {"contract_id": str(contract.id)},
-            )
-        )
+        await about_contract(
+            self.session, Kind.CANCELLATION_REJECTED, contract,
+            to=(cancellation.requested_by_id,), actor_id=principal.id,
+        )  # fmt: skip
         return cancellation
 
     async def withdraw_cancellation(
@@ -939,13 +937,12 @@ class LifecycleService:
             )
         )
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "contract.transfer_requested",
-                None,
-                {"contract_id": str(contract.id), "transfer_id": str(transfer.id)},
-            )
-        )
+        first = to_parties[0]
+        await about_contract(
+            self.session, Kind.TRANSFER_REQUESTED, contract, actor_id=principal.id,
+            transfer=transfer.transfer_number,
+            **name_pair("new_client", first.get("name_ar"), first.get("name_en")),
+        )  # fmt: skip
         return transfer
 
     async def _visible_transfer(
@@ -1027,14 +1024,18 @@ class LifecycleService:
             reason=data.notes,
         )  # fmt: skip
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "contract.transfer_completed",
-                transfer.requested_by_id,
-                {"contract_id": str(contract.id), "transfer_id": str(transfer.id)},
-            )
-        )
+        await self._tell_requester(Kind.TRANSFER_COMPLETED, transfer, contract, principal)
         return transfer
+
+    async def _tell_requester(
+        self, kind: Kind, transfer: ContractTransfer, contract: Contract, principal: Principal
+    ) -> None:
+        first = transfer.to_parties[0]
+        await about_contract(
+            self.session, kind, contract, to=(transfer.requested_by_id,), actor_id=principal.id,
+            transfer=transfer.transfer_number,
+            **name_pair("new_client", first.get("name_ar"), first.get("name_en")),
+        )  # fmt: skip
 
     async def _move_ownership(
         self,
@@ -1092,12 +1093,15 @@ class LifecycleService:
     async def reject_transfer(
         self, principal: Principal, transfer_id: uuid.UUID, data: TransferReject
     ) -> ContractTransfer:
-        transfer, _, _, _ = await self._lock_pending_transfer(principal, transfer_id, data.version)
+        transfer, contract, _, _ = await self._lock_pending_transfer(
+            principal, transfer_id, data.version
+        )
         request = await self._pending_approval(transfer_id=transfer.id)
         self._not_own(request, principal)
         self._decide(request, principal.id, ApprovalStatus.REJECTED, data.notes)
         transfer.status = TransferStatus.REJECTED
         await self.session.flush()
+        await self._tell_requester(Kind.TRANSFER_REJECTED, transfer, contract, principal)
         return transfer
 
     async def withdraw_transfer(
@@ -1244,6 +1248,9 @@ class LifecycleService:
             reason=data.notes,
         )  # fmt: skip
         await self.session.flush()
+        await about_contract(
+            self.session, Kind.CONTRACT_HANDED_OVER, contract, actor_id=principal.id
+        )
         return contract
 
     # ================= the contract page =================

@@ -23,7 +23,7 @@ from app.core.clock import cairo_today, to_cairo, utcnow
 from app.core.editing import check_version, soft_delete
 from app.core.errors import Conflict, ErrorCode, NotFound, PermissionDenied, ValidationFailed
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
-from app.core.permissions import Permission
+from app.core.permissions import Permission, Role
 from app.db.audit import record
 from app.modules.audit.models import AuditAction
 from app.modules.brokers.commissions import create_for_contract
@@ -35,6 +35,8 @@ from app.modules.inventory.models import Building, Project, Unit, UnitStatus
 from app.modules.leads.models import CLOSED_STAGES, Lead, LeadStage
 from app.modules.leads.scope import lead_clause
 from app.modules.leads.service import LeadService
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_contract
 from app.modules.pipeline.stages import move
 from app.modules.sales.core import (
     discount_limit,
@@ -85,6 +87,7 @@ from app.modules.sales.schemas import (
     SaleContext,
     SignedDocument,
 )
+from app.modules.settings.registry import DiscountLimits
 from app.modules.settings.service import SettingsService
 from app.modules.users.models import User
 
@@ -501,6 +504,8 @@ class SalesService:
                     "Pick a time in the future", code=ErrorCode.VALIDATION_FAILED,
                     extra={"field": "expires_at"},
                 )  # fmt: skip
+            if data.expires_at != reservation.expires_at:
+                reservation.expiry_notice_at = None  # remind the new end
             reservation.expires_at = data.expires_at
         if "notes" in fields:
             reservation.notes = data.notes
@@ -759,6 +764,13 @@ class SalesService:
                 request_notes=notes,
             )
         )
+        await self.session.flush()
+        limits = await SettingsService(self.session).get("discount_limits")
+        assert isinstance(limits, DiscountLimits)
+        await about_contract(
+            self.session, Kind.DISCOUNT_REQUESTED, contract, actor_id=principal.id, pct=pct,
+            roles=frozenset(r for r in Role if limits.for_role(r) >= pct),
+        )  # fmt: skip
 
     async def visible_contract(
         self, principal: Principal, contract_id: uuid.UUID, *, lock: bool = False
@@ -913,6 +925,7 @@ class SalesService:
         # The broker's commission first, so the deposit allocated below can make it eligible.
         await create_for_contract(self.session, contract, lead, unit.unit_type)
         await plans.on_signed(self.session, contract, unit, lead)
+        await about_contract(self.session, Kind.CONTRACT_SIGNED, contract, actor_id=principal.id)
         return contract
 
     async def _signed_document(self, contract: Contract, document_id: uuid.UUID) -> Document:
@@ -1249,6 +1262,10 @@ class SalesService:
         if contract.status is ContractStatus.PENDING_APPROVAL:
             contract.status = ContractStatus.DRAFT
         await self.session.flush()
+        await about_contract(
+            self.session, Kind.DISCOUNT_APPROVED, contract,
+            to=(request.requested_by_id,), actor_id=principal.id,
+        )  # fmt: skip
         return request
 
     async def reject(
@@ -1261,6 +1278,10 @@ class SalesService:
         if contract.status is ContractStatus.PENDING_APPROVAL:
             contract.status = ContractStatus.DRAFT
         await self.session.flush()
+        await about_contract(
+            self.session, Kind.DISCOUNT_REJECTED, contract,
+            to=(request.requested_by_id,), actor_id=principal.id,
+        )  # fmt: skip
         return request
 
     @staticmethod

@@ -10,6 +10,7 @@ adds debt, so it never touches the unit's sold status.
 from __future__ import annotations
 
 from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +20,8 @@ from app.core.logging import get_logger
 from app.modules.finance.ledger import LIVE_CONTRACT, Ledger
 from app.modules.finance.models import Installment, InstallmentStatus
 from app.modules.finance.schemas import OverdueRunOut
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_contract
 from app.modules.sales.models import Contract
 
 log = get_logger(__name__)
@@ -64,10 +67,16 @@ async def run_overdue(
         before = {i.id: i.status for i in await ledger.installments(contract.id)}
         changed += await ledger.refresh(contract, None, None, today=today, now=now)
         after = await ledger.installments(contract.id)
-        overdue += sum(
-            1 for i in after
+        newly = [
+            i for i in after
             if i.status is InstallmentStatus.OVERDUE and before.get(i.id) is not i.status
-        )  # fmt: skip
+        ]  # fmt: skip
+        if newly:
+            await about_contract(
+                session, Kind.INSTALLMENT_OVERDUE, contract,
+                count=len(newly), amount=sum((i.outstanding for i in newly), Decimal(0)),
+            )  # fmt: skip
+        overdue += len(newly)
         contracts += 1
         await session.commit()
     if contracts:

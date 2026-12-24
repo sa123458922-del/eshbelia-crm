@@ -24,7 +24,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
-from app.core.notify import Notice, get_notifier
 from app.core.phone import is_egyptian_mobile, normalize_phone
 from app.modules.activities.models import Activity, ActivityType, Direction
 from app.modules.contacts.models import Contact, PhoneKind
@@ -36,6 +35,8 @@ from app.modules.inventory.models import Project
 from app.modules.leads.models import Lead, LeadSource, LeadStage
 from app.modules.leads.schemas import CaptureResult, LeadCapture
 from app.modules.leads.service import LeadService
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_lead
 from app.modules.pipeline.stages import record_creation
 
 _ARABIC = re.compile("[؀-ۿ]")
@@ -161,6 +162,7 @@ class CaptureService:
         inquiry.lead_id = lead.id
         self.session.add(inquiry)
         await self.session.flush()
+        await about_lead(self.session, Kind.LEAD_ASSIGNED, lead.id)
         return CaptureResult(reference=lead.id, status="created")
 
     async def _reinquiry(self, lead: Lead, data: LeadCapture, inquiry: Activity) -> CaptureResult:
@@ -181,11 +183,5 @@ class CaptureService:
             lead.interest_unit_types = list(dict.fromkeys(data.unit_types))
         await self.leads.rescore(lead)
         await self.session.flush()
-        await get_notifier().send(
-            Notice(
-                "lead.reinquiry",
-                lead.assigned_to_id,
-                {"lead_id": str(lead.id), "inquiry_count": lead.inquiry_count},
-            )
-        )
+        await about_lead(self.session, Kind.LEAD_REINQUIRY, lead.id, count=lead.inquiry_count)
         return CaptureResult(reference=lead.id, status="reinquiry")

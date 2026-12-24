@@ -8,6 +8,7 @@ import { useEffect, type ReactNode } from "react";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { useSession } from "@/features/auth/use-session";
 import { ForcedPasswordChange, Splash } from "@/features/shell/app-gate";
+import { NotificationBell } from "@/features/notifications/bell";
 import { UserMenu } from "@/features/shell/app-shell";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,7 @@ function PortalShell({ children }: { children: ReactNode }) {
           {nav("ms-4 hidden items-center gap-1 md:flex")}
           <div className="flex-1" />
           <LocaleSwitcher />
+          <NotificationBell />
           <UserMenu user={user} />
         </div>
         {nav("flex gap-1 overflow-x-auto border-t px-3 py-1.5 md:hidden")}

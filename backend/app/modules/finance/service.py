@@ -86,6 +86,8 @@ from app.modules.inventory.models import Building, Project, Unit
 from app.modules.leads.models import Lead
 from app.modules.leads.scope import lead_clause
 from app.modules.lifecycle.refunds import lock_cancellation, sync_refunded
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_contract
 from app.modules.sales.core import next_number
 from app.modules.sales.models import (
     OPEN_CONTRACT_STATUSES,
@@ -656,6 +658,10 @@ class FinanceService:
         if allocate_now:
             await self.ledger.allocate(payment, contract.id, paid_on)
         await self.ledger.refresh(contract, unit, lead)
+        await about_contract(
+            self.session, Kind.PAYMENT_RECEIVED, contract, actor_id=principal.id,
+            receipt=payment.receipt_number, amount=payment.amount,
+        )  # fmt: skip
         return payment
 
     async def _pending_cheques(self, contract_id: uuid.UUID) -> Decimal:
@@ -808,6 +814,11 @@ class FinanceService:
         await self.session.flush()
         if chain is not None:
             await self.ledger.refresh(*chain)
+            if payment.cheque_status is ChequeStatus.BOUNCED:
+                await about_contract(
+                    self.session, Kind.CHEQUE_BOUNCED, chain[0], actor_id=principal.id,
+                    cheque=payment.cheque_number, amount=payment.amount,
+                )  # fmt: skip
         return payment
 
     async def refund_deposit(

@@ -64,6 +64,10 @@ from app.modules.leads.models import Lead, LeadStage
 from app.modules.leads.schemas import LostReasonBrief
 from app.modules.leads.scope import contact_clause, lead_clause
 from app.modules.leads.service import LeadService
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import task_notice
+from app.modules.notifications.facts import user_names
+from app.modules.notifications.service import notify
 from app.modules.pipeline.models import LeadStageHistory, LostReason, SiteVisit
 from app.modules.pipeline.service import VisitService
 from app.modules.pipeline.stages import advance
@@ -311,7 +315,19 @@ class ActivityService:
         if lead is not None:
             self._touch_lead(lead, activity, principal.id)
         await self.session.flush()
+        if is_task:
+            await self._tell_owner(principal, activity)
         return activity
+
+    async def _tell_owner(self, principal: Principal, task: Activity) -> None:
+        """A task someone else gives you is announced (your own is not: you're the actor)."""
+        await notify(
+            self.session,
+            task_notice(
+                Kind.TASK_ASSIGNED, task, actor_id=principal.id,
+                **await user_names(self.session, principal.id),
+            ),
+        )  # fmt: skip
 
     def _may_edit(self, principal: Principal, activity: Activity) -> bool:
         return activity.created_by_id == principal.id or principal.can(Permission.LEADS_ASSIGN)
@@ -346,18 +362,31 @@ class ActivityService:
         if data.occurred_at is not None and not is_task:
             self._check_not_future(data.occurred_at)
             activity.occurred_at = data.occurred_at
-        if data.due_at is not None:
-            activity.due_at = data.due_at
-        if "assigned_to_id" in fields:
-            activity.assigned_to_id = await self._task_owner(principal, data.assigned_to_id)
-        if data.completed and activity.completed_at is None:
-            activity.completed_at = utcnow()
-            activity.completed_by_id = principal.id
-        elif data.completed is False:
-            activity.completed_at = None
-            activity.completed_by_id = None
+        new_owner = await self._update_task(principal, activity, data, fields)
         await self.session.flush()
+        if new_owner and activity.completed_at is None:
+            await self._tell_owner(principal, activity)
         return activity
+
+    async def _update_task(
+        self, principal: Principal, task: Activity, data: ActivityUpdate, fields: set[str]
+    ) -> bool:
+        """Due time, owner and done mark; returns whether the task changed hands."""
+        if data.due_at is not None and data.due_at != task.due_at:
+            task.due_at = data.due_at
+            task.due_notice_at = None  # remind the new time
+        new_owner = False
+        if "assigned_to_id" in fields:
+            owner = await self._task_owner(principal, data.assigned_to_id)
+            new_owner = owner != task.assigned_to_id
+            task.assigned_to_id = owner
+        if data.completed and task.completed_at is None:
+            task.completed_at = utcnow()
+            task.completed_by_id = principal.id
+        elif data.completed is False:
+            task.completed_at = None
+            task.completed_by_id = None
+        return new_owner
 
     @staticmethod
     def _check_fields(activity: Activity, data: ActivityUpdate, fields: set[str]) -> None:

@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.notify import MemoryNotifier, set_notifier
+from app.modules.notifications.models import Notification
 from app.modules.pipeline.models import SiteVisit
 from app.modules.pipeline.reminders import send_visit_reminders
 from app.modules.users.models import User
@@ -461,19 +461,24 @@ async def test_visit_reminders_are_sent_once_per_window(
         201,
         json={"lead_id": soon["id"], "scheduled_at": _at(minutes=40), "allow_overlap": True},
     )
-    notifier = MemoryNotifier()
     now = datetime.now(UTC)
-    assert await send_visit_reminders(db_session, notifier, now) == 2
-    assert sorted(n.data["window"] for n in notifier.sent) == ["1h", "24h"]
-    assert {n.user_id for n in notifier.sent} == {agent.id}
-    assert await send_visit_reminders(db_session, notifier, now) == 0
+    assert await send_visit_reminders(db_session, now) == 2
+    sent = await _reminders(db_session)
+    assert sorted(n.params["window"] for n in sent) == ["1h", "24h"]
+    assert {n.user_id for n in sent} == {agent.id}
+    assert await send_visit_reminders(db_session, now) == 0
 
     # 19½ hours later the first visit is within the hour: one more notice.
     later = now + timedelta(hours=19, minutes=30)
-    assert await send_visit_reminders(db_session, notifier, later) == 1
-    assert notifier.sent[-1].data["visit_id"] == visit["id"]
-    assert notifier.sent[-1].data["window"] == "1h"
-    assert await send_visit_reminders(db_session, notifier, later) == 0
+    assert await send_visit_reminders(db_session, later) == 1
+    (new,) = [n for n in await _reminders(db_session) if n not in sent]
+    assert (str(new.entity_id), new.params["window"]) == (visit["lead_id"], "1h")
+    assert await send_visit_reminders(db_session, later) == 0
+
+
+async def _reminders(session: AsyncSession) -> list[Notification]:
+    rows = await session.scalars(select(Notification).where(Notification.kind == "visit.reminder"))
+    return list(rows.all())
 
 
 # ---------------- activities ----------------
@@ -627,22 +632,33 @@ async def test_tasks_owners_editing_and_lists(crm: Api, teams: dict[str, Any]) -
 
 
 async def test_captured_inquiries_are_read_only_activities(
-    crm: Api, teams: dict[str, Any], admin: User
+    crm: Api, teams: dict[str, Any], admin: User, db_session: AsyncSession
 ) -> None:
     created = await crm.ok(
         admin, "POST", "/api-clients", 201, json={"name": "site", "default_source": "website"}
     )
-    previous = set_notifier(notifier := MemoryNotifier())
-    try:
-        body = {"name": "سارة", "phone": PHONE_A, "message": "عايزة شقة"}
-        headers = {"X-API-Key": created["api_key"]}
-        first = await crm.ok(None, "POST", "/public/leads", 201, json=body, headers=headers)
-        await crm.ok(None, "POST", "/public/leads", 200, json=body, headers=headers)
-    finally:
-        set_notifier(previous)
-    assert [n.kind for n in notifier.sent] == ["lead.reinquiry"]
-
+    body = {"name": "سارة", "phone": PHONE_A, "message": "عايزة شقة"}
+    headers = {"X-API-Key": created["api_key"]}
+    first = await crm.ok(None, "POST", "/public/leads", 201, json=body, headers=headers)
     lead_id = first["reference"]
+    lead = await crm.ok(admin, "GET", f"/leads/{lead_id}")
+    assert lead["assigned_to_id"] is None  # no project, no route: nobody to tell yet
+    agent = teams["a1"]
+    await crm.ok(
+        admin, "POST", f"/leads/{lead_id}/assign",
+        json={"version": lead["version"], "assigned_to_id": str(agent.id)},
+    )  # fmt: skip
+    await crm.ok(None, "POST", "/public/leads", 200, json=body, headers=headers)
+    told = await db_session.execute(
+        select(Notification.user_id, Notification.kind).where(
+            Notification.entity_id == uuid.UUID(lead_id)
+        )
+    )
+    assert sorted((user_id, kind) for user_id, kind in told) == [
+        (agent.id, "lead.assigned"),
+        (agent.id, "lead.reinquiry"),
+    ]
+
     inquiries = await crm.ok(admin, "GET", f"/activities?lead_id={lead_id}&type=inquiry")
     assert [i["body"] for i in inquiries["items"]] == ["عايزة شقة", "عايزة شقة"]
     inquiry = inquiries["items"][0]

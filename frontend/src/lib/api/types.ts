@@ -384,6 +384,24 @@ export const APPROVAL_KINDS = [
   "contract_transfer",
 ] as const satisfies readonly ApprovalKind[];
 
+// Notifications (phase 9)
+export type NotificationOut = Schemas["NotificationOut"];
+export type NotificationSummary = Schemas["NotificationSummary"];
+export type NotificationCategory = Schemas["Category"];
+export type NotificationKind = Schemas["Kind"];
+export type NotificationPreference = Schemas["PreferenceOut"];
+export type NotificationPreferenceIn = Schemas["PreferenceIn"];
+export type ReadAllOut = Schemas["ReadAllOut"];
+
+export const NOTIFICATION_CATEGORIES = [
+  "leads",
+  "pipeline",
+  "sales",
+  "finance",
+  "brokers",
+  "lifecycle",
+] as const satisfies readonly NotificationCategory[];
+
 export type Role = UserOut["role"];
 export type Locale = UserOut["locale"];
 

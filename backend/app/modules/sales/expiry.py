@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.logging import get_logger
 from app.modules.inventory.models import Unit
 from app.modules.leads.models import Lead
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_lead
 from app.modules.sales.models import HoldStatus, Reservation, ReservationStatus, UnitHold
 from app.modules.sales.service import SalesService
 
@@ -66,6 +68,10 @@ async def expire_due(session: AsyncSession, now: datetime) -> ExpiryResult:
             continue
         unit, lead = locked
         await sales.end_hold(hold, unit, lead, HoldStatus.EXPIRED, "expired")
+        await about_lead(
+            session, Kind.HOLD_EXPIRED, lead.id, to=(lead.assigned_to_id, hold.held_by_id),
+            unit_id=unit.id,
+        )  # fmt: skip
         holds += 1
 
     reservations = 0
@@ -82,6 +88,11 @@ async def expire_due(session: AsyncSession, now: datetime) -> ExpiryResult:
             continue
         unit, lead = locked
         await sales.end_reservation(reservation, unit, lead, ReservationStatus.EXPIRED, None, None)
+        await about_lead(
+            session, Kind.RESERVATION_EXPIRED, lead.id,
+            to=(lead.assigned_to_id, reservation.created_by_id), unit_id=unit.id,
+            reservation=reservation.reservation_number,
+        )  # fmt: skip
         reservations += 1
 
     await session.commit()

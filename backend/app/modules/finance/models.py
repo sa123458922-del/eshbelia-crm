@@ -256,6 +256,8 @@ class Installment(Entity, Base):
         server_default=InstallmentStatus.PENDING.value,
     )
     paid_at: Mapped[date | None] = mapped_column(Date)  # the day it became fully paid
+    # When the "due soon" notice went out (phase 9); bookkeeping, not audited.
+    due_notice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     @property
     def outstanding(self) -> Decimal:

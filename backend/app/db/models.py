@@ -29,6 +29,7 @@ from app.modules.inventory.models import (
 )
 from app.modules.leads.models import Lead, TeamAssignmentCursor
 from app.modules.lifecycle.models import CancellationReason, ContractCancellation, ContractTransfer
+from app.modules.notifications.models import Notification, NotificationPreference
 from app.modules.pipeline.models import LeadStageHistory, LostReason, SiteVisit
 from app.modules.sales.models import (
     ApprovalRequest,
@@ -68,6 +69,8 @@ __all__ = [
     "Lead",
     "LeadStageHistory",
     "LostReason",
+    "Notification",
+    "NotificationPreference",
     "NumberSequence",
     "Payment",
     "PaymentAllocation",

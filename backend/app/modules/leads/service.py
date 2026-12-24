@@ -60,6 +60,8 @@ from app.modules.leads.schemas import (
 )
 from app.modules.leads.scope import lead_clause, scoped
 from app.modules.leads.scoring import ScoreInput, score_lead
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_lead
 from app.modules.pipeline.models import LostReason, SiteVisit, VisitStatus
 from app.modules.pipeline.stages import record_creation
 from app.modules.sales.models import Contract
@@ -615,6 +617,7 @@ class LeadService:
         await self.session.flush()
         record_creation(self.session, lead, principal.id)
         await self.session.flush()
+        await about_lead(self.session, Kind.LEAD_ASSIGNED, lead.id, actor_id=principal.id)
         return lead
 
     async def update(self, principal: Principal, lead_id: uuid.UUID, data: LeadUpdate) -> Lead:
@@ -660,5 +663,7 @@ class LeadService:
             lead.assigned_at = utcnow()
             if user.team_id is not None:
                 lead.team_id = user.team_id
+            await self.session.flush()
+            await about_lead(self.session, Kind.LEAD_ASSIGNED, lead.id, actor_id=principal.id)
         await self.session.flush()
         return lead

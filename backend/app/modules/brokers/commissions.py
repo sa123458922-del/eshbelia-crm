@@ -31,6 +31,9 @@ from app.modules.brokers.models import (
 from app.modules.finance.models import Installment, InstallmentKind, InstallmentStatus
 from app.modules.inventory.models import UnitType
 from app.modules.leads.models import Lead
+from app.modules.notifications.catalog import EntityType, Kind
+from app.modules.notifications.events import about_contract
+from app.modules.notifications.facts import company_names
 from app.modules.sales.models import Contract
 
 ZERO = Decimal(0)
@@ -147,6 +150,12 @@ async def sync_commission(session: AsyncSession, contract: Contract) -> Commissi
     if eligible and commission.status is CommissionStatus.PENDING:
         commission.status = CommissionStatus.ELIGIBLE
         commission.eligible_at = utcnow()
+        await session.flush()
+        await about_contract(
+            session, Kind.COMMISSION_ELIGIBLE, contract,
+            entity=(EntityType.COMMISSION, commission.id), amount=commission.amount,
+            **await company_names(session, commission.broker_company_id),
+        )  # fmt: skip
     elif not eligible and commission.status is CommissionStatus.ELIGIBLE:
         commission.status = CommissionStatus.PENDING
         commission.eligible_at = None

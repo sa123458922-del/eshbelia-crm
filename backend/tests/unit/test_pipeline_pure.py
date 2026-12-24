@@ -8,7 +8,6 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import notify
 from app.modules.activities.schemas import ActivityCreate
 from app.modules.leads.models import Lead, LeadStage
 from app.modules.pipeline import stages
@@ -157,18 +156,7 @@ def test_cancelling_a_visit_needs_a_reason() -> None:
         VisitClose.model_validate({"version": 1, "status": "scheduled"})
 
 
-# ---------------- notifier & worker ----------------
-
-
-async def test_notifier_can_be_swapped(capsys: pytest.CaptureFixture[str]) -> None:
-    memory = notify.MemoryNotifier()
-    previous = notify.set_notifier(memory)
-    try:
-        await notify.get_notifier().send(notify.Notice("visit.reminder", None, {"a": 1}))
-    finally:
-        notify.set_notifier(previous)
-    assert memory.sent == [notify.Notice("visit.reminder", None, {"a": 1})]
-    await notify.LogNotifier().send(notify.Notice("lead.reinquiry", uuid.uuid4(), {"n": 2}))
+# ---------------- worker ----------------
 
 
 def test_reminder_task_runs_the_async_job(monkeypatch: pytest.MonkeyPatch) -> None:

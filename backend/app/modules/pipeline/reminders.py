@@ -13,8 +13,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.notify import Notice, Notifier
 from app.modules.leads.models import Lead
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_lead
 from app.modules.pipeline.models import SiteVisit, VisitStatus
 
 DAY_AHEAD = timedelta(hours=24)
@@ -22,7 +23,7 @@ HOUR_AHEAD = timedelta(hours=1)
 BATCH = 200
 
 
-async def send_visit_reminders(session: AsyncSession, notifier: Notifier, now: datetime) -> int:
+async def send_visit_reminders(session: AsyncSession, now: datetime) -> int:
     """Send the reminders due at ``now``; returns how many were sent. Commits."""
     sent = 0
     rows = (
@@ -44,21 +45,12 @@ async def send_visit_reminders(session: AsyncSession, notifier: Notifier, now: d
             .with_for_update(of=SiteVisit, skip_locked=True)
         )
     ).all()
-    for visit, contact_id in rows:
+    for visit, _ in rows:
         within_hour = visit.scheduled_at <= now + HOUR_AHEAD
-        await notifier.send(
-            Notice(
-                "visit.reminder",
-                visit.agent_id,
-                {
-                    "visit_id": str(visit.id),
-                    "lead_id": str(visit.lead_id),
-                    "contact_id": str(contact_id),
-                    "scheduled_at": visit.scheduled_at.isoformat(),
-                    "window": "1h" if within_hour else "24h",
-                },
-            )
-        )
+        await about_lead(
+            session, Kind.VISIT_REMINDER, visit.lead_id,
+            to=(visit.agent_id,), at=visit.scheduled_at, window="1h" if within_hour else "24h",
+        )  # fmt: skip
         # Bookkeeping, not a business change: no version bump or audit row.
         values = {"reminder_1h_sent_at": now} if within_hour else {}
         if visit.reminder_24h_sent_at is None:
