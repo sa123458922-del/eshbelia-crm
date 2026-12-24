@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCan, useSession } from "@/features/auth/use-session";
+import { HomeOverview } from "@/features/reports/overview";
 import { displayName } from "@/features/shell/app-shell";
 import { NAVIGATION } from "@/features/shell/navigation";
 import { SystemStatus } from "@/features/system/system-status";
@@ -35,6 +36,8 @@ export function HomeView() {
           {teamName ? <span>{t("team", { team: teamName })}</span> : null}
         </div>
       </div>
+
+      {can("reports:read") ? <HomeOverview /> : null}
 
       {shortcuts.length > 0 ? (
         <section aria-labelledby="shortcuts" className="space-y-3">

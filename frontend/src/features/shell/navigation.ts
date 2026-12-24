@@ -10,6 +10,9 @@ import {
   Handshake,
   Percent,
   CalendarClock,
+  ChartPie,
+  HandCoins,
+  TrendingUp,
   Columns3,
   Contact2,
   FileSignature,
@@ -42,7 +45,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-// Later phases add Reports. Broker users get the portal's own menu (portal/navigation).
+// Broker users get the portal's own menu (portal/navigation).
 export const NAVIGATION: NavSection[] = [
   {
     key: "sectionWork",
@@ -68,6 +71,14 @@ export const NAVIGATION: NavSection[] = [
       { href: "/collections", key: "collections", icon: ClipboardList, permission: "payments:read" },
       { href: "/payments", key: "payments", icon: Banknote, permission: "payments:read" },
       { href: "/payment-plans", key: "paymentPlans", icon: CalendarRange, permission: "contracts:read" },
+    ],
+  },
+  {
+    key: "sectionReports",
+    items: [
+      { href: "/reports/sales", key: "reportsSales", icon: TrendingUp, permission: "reports:read" },
+      { href: "/reports/inventory", key: "reportsInventory", icon: ChartPie, permission: "reports:read" },
+      { href: "/reports/collections", key: "reportsCollections", icon: HandCoins, permission: "reports:read" },
     ],
   },
   {

@@ -22,6 +22,15 @@ export function formatEGP(amount: number | string, locale: Locale): string {
   }).format(value);
 }
 
+/** Short amounts for tiles and chart axes: 1.2M / 350K (ar: 1.2 مليون / 350 ألف). */
+export function formatCompact(value: number | string, locale: Locale): string {
+  const n = typeof value === "string" ? Number(value) : value;
+  return new Intl.NumberFormat(intlLocale(locale), {
+    notation: "compact",
+    maximumFractionDigits: Math.abs(n) >= 1000 ? 1 : 0,
+  }).format(n);
+}
+
 export function formatNumber(value: number, locale: Locale, fractionDigits = 0): string {
   return new Intl.NumberFormat(intlLocale(locale), {
     maximumFractionDigits: fractionDigits,

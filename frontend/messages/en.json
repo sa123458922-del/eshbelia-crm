@@ -57,7 +57,11 @@
     "commissionRules": "Commission rules",
     "transfers": "Transfers",
     "cancellations": "Cancellations",
-    "cancellationReasons": "Cancellation reasons"
+    "cancellationReasons": "Cancellation reasons",
+    "sectionReports": "Reports",
+    "reportsSales": "Sales report",
+    "reportsInventory": "Inventory report",
+    "reportsCollections": "Collections report"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -95,7 +99,10 @@
       "commissionRules": "Commission rates by company, project and unit type.",
       "transfers": "Contracts moved to new buyers.",
       "cancellations": "Cancelled contracts and their refunds.",
-      "cancellationReasons": "Why contracts are cancelled."
+      "cancellationReasons": "Why contracts are cancelled.",
+      "reportsSales": "Leads, conversion, contracts and the sales team's results.",
+      "reportsInventory": "Available, reserved and sold units by project and type.",
+      "reportsCollections": "What's due, what's paid and what's late."
     },
     "comingSoon": "Your day-to-day tools (projects, units, clients and contracts) will appear here as they are enabled in the coming phases.",
     "system": "System status"
@@ -896,7 +903,8 @@
     "TRANSFER_DATE_INVALID": "The effective date must be between the last ownership change and today.",
     "APPROVAL_KIND_MISMATCH": "Decide this request from the contract page.",
     "NOTIFICATION_NOT_FOUND": "This notification no longer exists.",
-    "NOTIFICATION_KIND_UNAVAILABLE": "Your role doesn't receive this kind of notification."
+    "NOTIFICATION_KIND_UNAVAILABLE": "Your role doesn't receive this kind of notification.",
+    "REPORT_PERIOD_INVALID": "A report can cover up to three years, and its start must come before its end."
   },
   "notFound": {
     "title": "Page not found",
@@ -2645,6 +2653,141 @@
       "inAppFor": "In the app: {kind}",
       "emailFor": "Email: {kind}",
       "emailHint": "Emails go to the address on your account, in the language you last chose. A notice turned off in both places isn't kept."
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "tabs": {
+      "sales": "Sales",
+      "inventory": "Inventory",
+      "collections": "Collections"
+    },
+    "export": "Export to Excel",
+    "exporting": "Preparing the file…",
+    "showTable": "Show as table",
+    "month": "Month",
+    "total": "Total",
+    "noLeads": "No leads in this period.",
+    "periodRange": "{from} – {to}",
+    "asOf": "As of {day}",
+    "filters": {
+      "period": "Period",
+      "from": "From",
+      "to": "To",
+      "project": "Project",
+      "allProjects": "All projects",
+      "team": "Team",
+      "allTeams": "All teams"
+    },
+    "periods": {
+      "12m": "Last 12 months",
+      "month": "This month",
+      "quarter": "Last 3 months",
+      "year": "This year",
+      "custom": "Custom dates"
+    },
+    "overview": {
+      "title": "At a glance",
+      "allReports": "All reports",
+      "openLeads": "Open leads",
+      "unassigned": "{count} without an owner",
+      "newLeads": "New leads",
+      "thisMonth": "This month",
+      "visits": "Site visits",
+      "next7": "In the next 7 days",
+      "contracts": "Contracts signed this month",
+      "collected": "Collected",
+      "overdue": "Overdue",
+      "overdueHint": "{count, plural, =0 {Nothing late} one {# late installment} other {# late installments}}",
+      "available": "Available units",
+      "units": "Ready to sell"
+    },
+    "sales": {
+      "description": "Leads that came in during the period, how far they got, and what was signed and collected. Figures cover what you can see.",
+      "newLeads": "New leads",
+      "stillOpen": "{count} still open",
+      "conversion": "Conversion",
+      "wonOf": "{won} won of {leads}",
+      "contracts": "Contracts",
+      "cancelled": "{count, plural, one {# cancelled since} other {# cancelled since}}",
+      "contracted": "Contracted",
+      "collected": "Collected",
+      "averageDeal": "Average deal",
+      "visits": "{count, plural, one {# site visit held} other {# site visits held}}",
+      "monthlyTitle": "Contracted and collected by month",
+      "monthlyDescription": "Net price of contracts signed each month (still live), and money received (cleared cheques only, net of refunds).",
+      "funnelTitle": "How far leads got",
+      "funnelDescription": "Each lead counts at the furthest stage it reached, even stages it skipped.",
+      "stage": "Stage",
+      "reached": "Leads",
+      "ofLeads": "Of all leads",
+      "ofPrevious": "Of the stage before",
+      "sourcesTitle": "Leads by source",
+      "sourcesDescription": "Where the period's leads came from, and how many were won.",
+      "source": "Source",
+      "leads": "Leads",
+      "won": "Won",
+      "agentsTitle": "Sales team",
+      "agentsDescription": "Ranked by contracted value. Leads and money count for the lead's current owner; visits for the person who held them.",
+      "salesperson": "Salesperson",
+      "visitsHeld": "Visits",
+      "lostTitle": "Why leads were lost",
+      "lostDescription": "{count, plural, one {# lead from this period was lost} other {# leads from this period were lost}}."
+    },
+    "inventory": {
+      "description": "Every unit by project and type, as it stands today.",
+      "units": "Units",
+      "ownerShareHint": "{count} are land owners' share",
+      "heldHint": "{hold} on hold, {reserved} reserved",
+      "soldHint": "{pct} of units for sale",
+      "groups": {
+        "available": "Available",
+        "held": "On hold or reserved",
+        "sold": "Sold",
+        "ownerShare": "Owners' share"
+      },
+      "byProjectTitle": "Units by project",
+      "byProjectDescription": "Sold covers contracted, fully paid and delivered units.",
+      "unitsCount": "{count, plural, one {# unit} other {# units}}",
+      "empty": "No units yet.",
+      "byTypeTitle": "By unit type",
+      "byTypeDescription": "Each status counted separately; values at list price.",
+      "project": "Project",
+      "unitType": "Unit type",
+      "availableValue": "Available value"
+    },
+    "collections": {
+      "description": "Installments on live contracts: what falls due, what's been paid and what's late. Waived installments are left out.",
+      "dueThisMonth": "Due this month",
+      "paidOf": "{paid} paid ({pct})",
+      "rate": "Collection rate",
+      "rateHint": "{paid} of {due} due so far",
+      "overdue": "Overdue",
+      "overdueHint": "{count, plural, =0 {Nothing late} one {# late installment} other {# late installments}}",
+      "next30": "Due in 30 days",
+      "cheques": "Cheques in hand",
+      "chequesHint": "{count, plural, =0 {None waiting} one {# waiting to clear} other {# waiting to clear}}",
+      "received": "Received this month",
+      "penalties": "Penalties owed: {amount}",
+      "monthlyTitle": "Due and paid by month",
+      "monthlyDescription": "Installments by the month they fall due: six months back, this month and five ahead.",
+      "due": "Due",
+      "paid": "Paid",
+      "agingTitle": "How late",
+      "agingDescription": "Overdue amounts by days since the due date.",
+      "buckets": {
+        "1_30": "1–30 days",
+        "31_60": "31–60 days",
+        "61_90": "61–90 days",
+        "91_plus": "Over 90 days"
+      },
+      "installments": "Installments",
+      "overdueTitle": "Most overdue contracts",
+      "overdueDescription": "The 20 contracts with the most money late. The Excel file lists them all.",
+      "noneOverdue": "Nothing is overdue.",
+      "contract": "Contract",
+      "oldest": "Oldest due",
+      "daysLate": "Days late"
     }
   }
 }

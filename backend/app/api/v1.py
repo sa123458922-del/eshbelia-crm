@@ -43,6 +43,7 @@ from app.modules.lifecycle.router import (
 )
 from app.modules.notifications.router import router as notifications_router
 from app.modules.pipeline.router import pipeline_router, visits_router
+from app.modules.reports.router import router as reports_router
 from app.modules.sales.router import (
     approvals_router,
     contracts_router,
@@ -121,5 +122,6 @@ for module_router in (
     transfers_router,
     contract_lifecycle_router,
     notifications_router,
+    reports_router,
 ):
     api_router.include_router(module_router)

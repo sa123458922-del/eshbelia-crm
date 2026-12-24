@@ -201,6 +201,8 @@ class ErrorCode(StrEnum):
     # Notifications (phase 9)
     NOTIFICATION_NOT_FOUND = "NOTIFICATION_NOT_FOUND"
     NOTIFICATION_KIND_UNAVAILABLE = "NOTIFICATION_KIND_UNAVAILABLE"
+    # Reports (phase 10)
+    REPORT_PERIOD_INVALID = "REPORT_PERIOD_INVALID"
 
 
 class FieldError(BaseModel):

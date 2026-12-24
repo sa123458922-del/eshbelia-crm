@@ -25,6 +25,7 @@ dependencies = [
     "reportlab>=4.2",
     "arabic-reshaper>=3.0",
     "python-bidi>=0.6",
+    "openpyxl>=3.1",
 ]
 
 [dependency-groups]
@@ -36,6 +37,7 @@ dev = [
     "mypy>=1.13",
     "celery-types>=0.22",
     "fakeredis>=2.26",
+    "types-openpyxl>=3.1.5.20261223",
 ]
 
 [tool.uv]

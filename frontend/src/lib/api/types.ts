@@ -472,4 +472,14 @@ export type Permission =
   | "brokers:manage"
   | "commissions:manage"
   | "broker_portal:access"
+  | "reports:read"
+  | "reports:export"
   | (string & {});
+
+// ---------------- reports (phase 10) ----------------
+export type ReportOverview = Schemas["Overview"];
+export type SalesReport = Schemas["SalesReport"];
+export type InventoryReport = Schemas["InventoryReport"];
+export type InventoryCounts = Schemas["InventoryCounts"];
+export type CollectionsReport = Schemas["CollectionsReport"];
+export type ReportName = "sales" | "inventory" | "collections";

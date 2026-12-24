@@ -2761,6 +2761,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home page figures */
+        get: operations["overview_api_v1_reports_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales report */
+        get: operations["sales_api_v1_reports_sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory report */
+        get: operations["inventory_api_v1_reports_inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collections report */
+        get: operations["collections_api_v1_reports_collections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/sales.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales report as Excel */
+        get: operations["sales_xlsx_api_v1_reports_sales_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/inventory.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory report as Excel */
+        get: operations["inventory_xlsx_api_v1_reports_inventory_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/collections.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collections report as Excel */
+        get: operations["collections_xlsx_api_v1_reports_collections_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2982,6 +3101,32 @@ export interface components {
             leads: number;
             login: components["schemas"]["AgentLogin"] | null;
         };
+        /** AgentRow */
+        AgentRow: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Conversion Pct */
+            conversion_pct: string | null;
+            /** Visits Completed */
+            visits_completed: number;
+            /** Contracts */
+            contracts: number;
+            /** Contracted */
+            contracted: string;
+            /** Collected */
+            collected: string;
+        };
         /** AgentUpdate */
         AgentUpdate: {
             /** Version */
@@ -2996,6 +3141,15 @@ export interface components {
             email?: string | null;
             /** Is Active */
             is_active?: boolean | null;
+        };
+        /** AgingRow */
+        AgingRow: {
+            /** Bucket */
+            bucket: string;
+            /** Installments */
+            installments: number;
+            /** Amount */
+            amount: string;
         };
         /** AllocationOut */
         AllocationOut: {
@@ -4048,6 +4202,35 @@ export interface components {
              */
             days_overdue: number;
         };
+        /** CollectionsMonth */
+        CollectionsMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Due */
+            due: string;
+            /** Paid */
+            paid: string;
+            /** Rate Pct */
+            rate_pct: string | null;
+        };
+        /** CollectionsReport */
+        CollectionsReport: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            totals: components["schemas"]["CollectionsTotals"];
+            /** Aging */
+            aging: components["schemas"]["AgingRow"][];
+            /** Monthly */
+            monthly: components["schemas"]["CollectionsMonth"][];
+            /** Overdue Contracts */
+            overdue_contracts: components["schemas"]["OverdueContract"][];
+        };
         /** CollectionsSummary */
         CollectionsSummary: {
             /** Overdue Count */
@@ -4064,6 +4247,35 @@ export interface components {
             pending_cheques_amount: string;
             /** Collected This Month */
             collected_this_month: string;
+        };
+        /** CollectionsTotals */
+        CollectionsTotals: {
+            /** Due This Month */
+            due_this_month: string;
+            /** Paid This Month */
+            paid_this_month: string;
+            /** Month Rate Pct */
+            month_rate_pct: string | null;
+            /** Due To Date */
+            due_to_date: string;
+            /** Paid To Date */
+            paid_to_date: string;
+            /** Collection Rate Pct */
+            collection_rate_pct: string | null;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Overdue Amount */
+            overdue_amount: string;
+            /** Due Next 30 Days */
+            due_next_30_days: string;
+            /** Penalties Outstanding */
+            penalties_outstanding: string;
+            /** Pending Cheques Count */
+            pending_cheques_count: number;
+            /** Pending Cheques Amount */
+            pending_cheques_amount: string;
+            /** Received This Month */
+            received_this_month: string;
         };
         /**
          * CommissionAdjust
@@ -5131,6 +5343,16 @@ export interface components {
          * @enum {string}
          */
         Frequency: "monthly" | "quarterly" | "semi_annual" | "annual";
+        /** FunnelRow */
+        FunnelRow: {
+            stage: components["schemas"]["LeadStage"];
+            /** Reached */
+            reached: number;
+            /** Pct Of Leads */
+            pct_of_leads: string | null;
+            /** Pct Of Previous */
+            pct_of_previous: string | null;
+        };
         /** GenerateRequest */
         GenerateRequest: {
             /**
@@ -5375,6 +5597,197 @@ export interface components {
          * @enum {string}
          */
         InstallmentStatus: "pending" | "partially_paid" | "paid" | "overdue" | "waived" | "cancelled";
+        /** InventoryCounts */
+        InventoryCounts: {
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Available
+             * @default 0
+             */
+            available: number;
+            /**
+             * On Hold
+             * @default 0
+             */
+            on_hold: number;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+            /**
+             * Contracted
+             * @default 0
+             */
+            contracted: number;
+            /**
+             * Sold
+             * @default 0
+             */
+            sold: number;
+            /**
+             * Delivered
+             * @default 0
+             */
+            delivered: number;
+            /**
+             * Owner Share
+             * @default 0
+             */
+            owner_share: number;
+            /**
+             * Available Value
+             * @default 0.00
+             */
+            available_value: string;
+            /**
+             * Sold Value
+             * @default 0.00
+             */
+            sold_value: string;
+        };
+        /** InventoryProject */
+        InventoryProject: {
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Available
+             * @default 0
+             */
+            available: number;
+            /**
+             * On Hold
+             * @default 0
+             */
+            on_hold: number;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+            /**
+             * Contracted
+             * @default 0
+             */
+            contracted: number;
+            /**
+             * Sold
+             * @default 0
+             */
+            sold: number;
+            /**
+             * Delivered
+             * @default 0
+             */
+            delivered: number;
+            /**
+             * Owner Share
+             * @default 0
+             */
+            owner_share: number;
+            /**
+             * Available Value
+             * @default 0.00
+             */
+            available_value: string;
+            /**
+             * Sold Value
+             * @default 0.00
+             */
+            sold_value: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Project Ar */
+            project_ar: string;
+            /** Project En */
+            project_en: string | null;
+        };
+        /** InventoryReport */
+        InventoryReport: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            totals: components["schemas"]["InventoryCounts"];
+            /** Projects */
+            projects: components["schemas"]["InventoryProject"][];
+            /** Rows */
+            rows: components["schemas"]["InventoryRow"][];
+        };
+        /** InventoryRow */
+        InventoryRow: {
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Available
+             * @default 0
+             */
+            available: number;
+            /**
+             * On Hold
+             * @default 0
+             */
+            on_hold: number;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+            /**
+             * Contracted
+             * @default 0
+             */
+            contracted: number;
+            /**
+             * Sold
+             * @default 0
+             */
+            sold: number;
+            /**
+             * Delivered
+             * @default 0
+             */
+            delivered: number;
+            /**
+             * Owner Share
+             * @default 0
+             */
+            owner_share: number;
+            /**
+             * Available Value
+             * @default 0.00
+             */
+            available_value: string;
+            /**
+             * Sold Value
+             * @default 0.00
+             */
+            sold_value: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Project Ar */
+            project_ar: string;
+            /** Project En */
+            project_en: string | null;
+            unit_type: components["schemas"]["UnitType"];
+        };
         /** ItemUpdate */
         ItemUpdate: {
             /** Price Per M2 */
@@ -5881,6 +6294,17 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** LostReasonRow */
+        LostReasonRow: {
+            /** Reason Id */
+            reason_id: string | null;
+            /** Name Ar */
+            name_ar: string;
+            /** Name En */
+            name_en: string | null;
+            /** Leads */
+            leads: number;
+        };
         /** LostReasonUpdate */
         LostReasonUpdate: {
             /** Version */
@@ -6062,6 +6486,37 @@ export interface components {
             reservation?: components["schemas"]["ReservationOut"] | null;
             contract?: components["schemas"]["ContractOut"] | null;
         };
+        /** OverdueContract */
+        OverdueContract: {
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /** Contract Number */
+            contract_number: string;
+            /** Client Ar */
+            client_ar: string;
+            /** Client En */
+            client_en: string | null;
+            /** Project Ar */
+            project_ar: string;
+            /** Project En */
+            project_en: string | null;
+            /** Unit Code */
+            unit_code: string;
+            /** Installments */
+            installments: number;
+            /** Amount */
+            amount: string;
+            /**
+             * Oldest Due Date
+             * Format: date
+             */
+            oldest_due_date: string;
+            /** Days Overdue */
+            days_overdue: number;
+        };
         /** OverdueRunOut */
         OverdueRunOut: {
             /** Contracts */
@@ -6070,6 +6525,39 @@ export interface components {
             installments_overdue: number;
             /** Penalties Changed */
             penalties_changed: number;
+        };
+        /**
+         * Overview
+         * @description The handful of numbers on the home page, for whatever the caller may see.
+         */
+        Overview: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Leads Open */
+            leads_open: number;
+            /** Leads New This Month */
+            leads_new_this_month: number;
+            /** Leads Unassigned */
+            leads_unassigned: number;
+            /** Visits Next 7 Days */
+            visits_next_7_days: number;
+            /** Contracts This Month */
+            contracts_this_month: number;
+            /** Contracted This Month */
+            contracted_this_month: string;
+            /** Collected This Month */
+            collected_this_month: string;
+            /** Due Next 30 Days */
+            due_next_30_days: string;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Overdue Amount */
+            overdue_amount: string;
+            /** Units Available */
+            units_available: number;
         };
         /** OwnerShareAssign */
         OwnerShareAssign: {
@@ -6748,6 +7236,19 @@ export interface components {
             version: number;
             /** Reason */
             reason: string;
+        };
+        /** Period */
+        Period: {
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
         };
         /** PersonBrief */
         PersonBrief: {
@@ -8103,6 +8604,62 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** SalesMonth */
+        SalesMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Contracts */
+            contracts: number;
+            /** Contracted */
+            contracted: string;
+            /** Collected */
+            collected: string;
+        };
+        /** SalesReport */
+        SalesReport: {
+            period: components["schemas"]["Period"];
+            totals: components["schemas"]["SalesTotals"];
+            /** By Source */
+            by_source: components["schemas"]["SourceRow"][];
+            /** Funnel */
+            funnel: components["schemas"]["FunnelRow"][];
+            /** Monthly */
+            monthly: components["schemas"]["SalesMonth"][];
+            /** Agents */
+            agents: components["schemas"]["AgentRow"][];
+            /** Lost Reasons */
+            lost_reasons: components["schemas"]["LostReasonRow"][];
+        };
+        /** SalesTotals */
+        SalesTotals: {
+            /** Leads */
+            leads: number;
+            /** Open Leads */
+            open_leads: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+            /** Conversion Pct */
+            conversion_pct: string | null;
+            /** Visits Completed */
+            visits_completed: number;
+            /** Contracts */
+            contracts: number;
+            /** Contracted */
+            contracted: string;
+            /** Average Deal */
+            average_deal: string | null;
+            /** Cancelled Contracts */
+            cancelled_contracts: number;
+            /** Cancelled Value */
+            cancelled_value: string;
+            /** Collected */
+            collected: string;
+        };
         /** SettingOut */
         SettingOut: {
             /** Key */
@@ -8133,6 +8690,16 @@ export interface components {
             version: number;
             /** Document Id */
             document_id: string | null;
+        };
+        /** SourceRow */
+        SourceRow: {
+            source: components["schemas"]["LeadSource"];
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Conversion Pct */
+            conversion_pct: string | null;
         };
         /**
          * StageChange
@@ -22600,6 +23167,365 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    overview_api_v1_reports_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sales_api_v1_reports_sales_get: {
+        parameters: {
+            query?: {
+                /** @description First day (Cairo); default 11 months back */
+                date_from?: string | null;
+                /** @description Last day (Cairo); default today */
+                date_to?: string | null;
+                project_id?: string | null;
+                /** @description Leads of this team only */
+                team_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesReport"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    inventory_api_v1_reports_inventory_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryReport"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    collections_api_v1_reports_collections_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionsReport"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sales_xlsx_api_v1_reports_sales_xlsx_get: {
+        parameters: {
+            query?: {
+                /** @description Language of the workbook */
+                lang?: "ar" | "en";
+                /** @description First day (Cairo); default 11 months back */
+                date_from?: string | null;
+                /** @description Last day (Cairo); default today */
+                date_to?: string | null;
+                project_id?: string | null;
+                /** @description Leads of this team only */
+                team_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An Excel workbook */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    inventory_xlsx_api_v1_reports_inventory_xlsx_get: {
+        parameters: {
+            query?: {
+                /** @description Language of the workbook */
+                lang?: "ar" | "en";
+                project_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An Excel workbook */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    collections_xlsx_api_v1_reports_collections_xlsx_get: {
+        parameters: {
+            query?: {
+                /** @description Language of the workbook */
+                lang?: "ar" | "en";
+                project_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An Excel workbook */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

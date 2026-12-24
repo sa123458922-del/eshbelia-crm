@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–9 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8); in-app and email notifications with per-user preferences (Phase 9). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** Phases 1–10 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8); in-app and email notifications with per-user preferences (Phase 9); sales, inventory and collections dashboards with Excel exports (Phase 10). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -143,6 +143,17 @@ Details: [docs/PLAN.md §15](docs/PLAN.md#15-decisions-made-while-building-phase
 - **Email:** urgent kinds are also emailed, in the user's language. Each user chooses in-app and email per kind in `/notifications/settings`. Emails are sent by the worker every minute and retried for up to a day; in development they land in Mailpit (http://localhost:8025).
 
 Details: [docs/PLAN.md §16](docs/PLAN.md#16-decisions-made-while-building-phase-9).
+
+## Reports and dashboards
+
+- **Home page:** open leads, new leads this month, visits in the next 7 days, contracts signed this month, money collected, overdue installments and available units. Each tile opens the page behind it.
+- **Sales** (`/reports/sales`): new leads, conversion, contracts, contracted value and money collected for a period (the last 12 months unless you pick another), with a monthly chart, a funnel of how far leads got, leads by source, the sales team ranked by contracted value, and lost reasons. Filter by project, and by team if you see the whole company.
+- **Inventory** (`/reports/inventory`): units available, held, sold and kept by land owners, per project and unit type, with the value still for sale.
+- **Collections** (`/reports/collections`): due and paid this month and to date, the collection rate, what's overdue and for how long, cheques waiting to clear, and the contracts most behind.
+- **Who sees what:** every staff role can open the reports, within its usual data scope (an agent sees their own leads and contracts; a manager sees their team's). Managers, the director, Finance and Admin can export.
+- **Excel:** "Export to Excel" downloads the report with every figure on its own sheet. Sheets run right to left in Arabic, with frozen headers and filters, and they list every row (all overdue contracts, every contract signed, every available unit). Each export is recorded in the audit log.
+
+Details: [docs/PLAN.md §17](docs/PLAN.md#17-decisions-made-while-building-phase-10).
 
 ## Architecture
 
