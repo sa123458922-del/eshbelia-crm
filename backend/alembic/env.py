@@ -22,6 +22,17 @@ if config.config_file_name is not None:
 config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
+# Indexes that exist only in raw-SQL migrations (they need pg_trgm and are skipped where
+# it is missing), so the models don't declare them. Without this, `alembic check` would
+# report them as removed on any database that has the extension.
+MIGRATION_ONLY_INDEXES = frozenset({"ix_contacts_search_trgm", "ix_contact_phones_phone_trgm"})
+
+
+def include_object(
+    obj: object, name: str | None, type_: str, reflected: bool, compare_to: object
+) -> bool:
+    return not (type_ == "index" and reflected and name in MIGRATION_ONLY_INDEXES)
+
 
 def run_migrations_offline() -> None:
     context.configure(
@@ -30,6 +41,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -41,6 +53,7 @@ def _run_sync(connection: Connection) -> None:
         target_metadata=target_metadata,
         compare_type=True,
         compare_server_default=True,
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()
