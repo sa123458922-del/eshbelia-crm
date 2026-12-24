@@ -33,6 +33,7 @@ from tests.integration.test_brokers import (
     _company,
 )
 from tests.integration.test_finance import _pay
+from tests.integration.test_pipeline_activities import _move
 from tests.integration.test_sales import _err, _lead, _reserve, priced_units, with_plan
 
 pytestmark = pytest.mark.integration
@@ -62,6 +63,30 @@ async def _assign(crm: Api, by: User, lead: Any, to: User) -> Any:
         by, "POST", f"/leads/{lead['id']}/assign",
         json={"version": lead["version"], "assigned_to_id": str(to.id)},
     )  # fmt: skip
+
+
+async def test_stage_change_tells_the_owner(
+    crm: Api, teams: dict[str, Any], db_session: AsyncSession
+) -> None:
+    agent, manager = teams["a1"], teams["m1"]
+    lead = await crm.lead(
+        agent, contact={"full_name_ar": "سارة علي", "full_name_en": "Sara Ali",
+                        "phones": [{"phone": PHONE_B}]},
+    )  # fmt: skip
+    # Moving your own lead tells no one.
+    lead = await _move(crm, agent, lead, "contacted")
+    assert await _told(db_session, "lead.stage_changed") == Counter()
+    # The manager moving it tells the agent, in the agent's language, with both stages.
+    await _move(crm, manager, lead, "qualified")
+    assert await _told(db_session, "lead.stage_changed") == Counter({agent.id: 1})
+    (item,) = (await crm.ok(agent, "GET", "/notifications"))["items"]
+    assert (item["kind"], item["category"]) == ("lead.stage_changed", "pipeline")
+    assert plain(item["body"]) == "نقل مدير 1 العميل سارة علي من «تم التواصل» إلى «مؤهَّل»."
+    assert item["link"] == f"/leads/{lead['id']}"
+    english = await crm.ok(agent, "GET", "/notifications", params={"lang": "en"})
+    assert plain(english["items"][0]["body"]).endswith(
+        "moved Sara Ali from “Contacted” to “Qualified”."
+    )
 
 
 # ---------------- the bell ----------------

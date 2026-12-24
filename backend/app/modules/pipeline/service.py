@@ -29,9 +29,12 @@ from app.core.errors import Conflict, ErrorCode, NotFound, ValidationFailed
 from app.core.pagination import Page, PageParams, Sorter, make_page, paginate_rows
 from app.modules.contacts.models import Contact, ContactPhone
 from app.modules.inventory.models import Project
+from app.modules.leads.labels import stage_params
 from app.modules.leads.models import Lead, LeadSource, LeadStage, Temperature
 from app.modules.leads.scope import lead_clause
 from app.modules.leads.service import LeadService
+from app.modules.notifications.catalog import Kind
+from app.modules.notifications.events import about_lead
 from app.modules.pipeline.models import LostReason, SiteVisit, VisitStatus
 from app.modules.pipeline.schemas import (
     Board,
@@ -172,6 +175,7 @@ class PipelineService:
                     extra={"lead_id": str(other.id)},
                 )
 
+        before = lead.stage
         move(
             self.session,
             lead,
@@ -188,6 +192,15 @@ class PipelineService:
 
             await SalesService(self.session).release_lead_holds(lead, reason.name_ar)
         await self.session.flush()
+        # The owner hears when someone else (their manager, say) moves their lead.
+        await about_lead(
+            self.session,
+            Kind.LEAD_STAGE_CHANGED,
+            lead.id,
+            actor_id=principal.id,
+            **stage_params("from_stage", before.value),
+            **stage_params("to_stage", data.stage.value),
+        )
         return lead
 
     async def _cancel_visits(self, lead: Lead, why: str) -> None:

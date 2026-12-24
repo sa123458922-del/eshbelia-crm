@@ -20,6 +20,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
 from app.core.clock import to_cairo, utcnow
+from app.modules.leads.labels import STAGE_LABELS
 from app.modules.reports.schemas import (
     AvailableUnit,
     CollectionsReport,
@@ -70,17 +71,7 @@ SOURCES: dict[str, Pair] = {
     "referral": ("ترشيح من عميل", "Referral"),
     "event": ("معرض/فعالية", "Event"),
 }
-STAGES: dict[str, Pair] = {
-    "new": ("جديد", "New"),
-    "contacted": ("تم التواصل", "Contacted"),
-    "qualified": ("مؤهَّل", "Qualified"),
-    "site_visit": ("زيارة موقع", "Site visit"),
-    "negotiation": ("تفاوض", "Negotiation"),
-    "reservation": ("حجز", "Reservation"),
-    "contract": ("تعاقد", "Contract"),
-    "won": ("تم البيع", "Won"),
-    "lost": ("مغلق بدون بيع", "Lost"),
-}
+STAGES: dict[str, Pair] = STAGE_LABELS
 UNIT_TYPES: dict[str, Pair] = {
     "apartment": ("شقة", "Apartment"),
     "duplex": ("دوبلكس", "Duplex"),

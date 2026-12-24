@@ -5799,7 +5799,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "lead.assigned" | "lead.reinquiry" | "lead.broker_takeover" | "visit.reminder" | "task.assigned" | "task.due" | "hold.expiring" | "hold.expired" | "reservation.expiring" | "reservation.expired" | "discount.requested" | "discount.approved" | "discount.rejected" | "contract.signed" | "contract.handed_over" | "installment.due_soon" | "installment.overdue" | "payment.received" | "cheque.bounced" | "commission.eligible" | "commission.approved" | "commission.paid" | "commission.cancelled" | "commission.clawback_due" | "cancellation.requested" | "cancellation.approved" | "cancellation.rejected" | "refund.due" | "transfer.requested" | "transfer.completed" | "transfer.rejected";
+        Kind: "lead.assigned" | "lead.reinquiry" | "lead.broker_takeover" | "lead.stage_changed" | "visit.reminder" | "task.assigned" | "task.due" | "hold.expiring" | "hold.expired" | "reservation.expiring" | "reservation.expired" | "discount.requested" | "discount.approved" | "discount.rejected" | "contract.signed" | "contract.handed_over" | "installment.due_soon" | "installment.overdue" | "payment.received" | "cheque.bounced" | "commission.eligible" | "commission.approved" | "commission.paid" | "commission.cancelled" | "commission.clawback_due" | "cancellation.requested" | "cancellation.approved" | "cancellation.rejected" | "refund.due" | "transfer.requested" | "transfer.completed" | "transfer.rejected";
         /** LandOwnerCreate */
         LandOwnerCreate: {
             /** Full Name Ar */

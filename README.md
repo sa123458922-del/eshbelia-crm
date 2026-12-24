@@ -2,7 +2,7 @@
 
 A real estate CRM for **Eshbelia Real Estate Development**: projects and unit inventory, leads and pipeline, reservations and contracts, payment plans and collections, brokers, and reports. The UI is Arabic first, with full RTL support and English as a second language. Amounts are in EGP and times in Africa/Cairo.
 
-> **Status:** Phases 1–10 are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8); in-app and email notifications with per-user preferences (Phase 9); sales, inventory and collections dashboards with Excel exports (Phase 10). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
+> **Status:** all phases (0–11) are done: sign-in, roles and permissions, users, teams, settings and the audit log (Phase 1); projects, plots, land-owner partnerships, buildings, units, the availability grid and versioned price lists (Phase 2); contacts, leads, duplicate handling, scoring, round-robin assignment and the lead-capture API (Phase 3); the Kanban pipeline, lost reasons, site visits with reminders, activities, tasks and timelines (Phase 4); unit holds, reservations, contracts, discount approvals and document upload (Phase 5); payment plans, installment schedules, payments, cheques, refunds, late penalties, collections and client statements (Phase 6); broker companies and agents, commission rules, commissions and the broker portal (Phase 7); contract cancellation with refunds and commission clawback, transfer to a new buyer (تنازل) and unit handover (Phase 8); in-app and email notifications with per-user preferences (Phase 9); sales, inventory and collections dashboards with Excel exports (Phase 10); hardening, Playwright end-to-end tests and documentation (Phase 11). See [docs/PLAN.md](docs/PLAN.md) for the approved schema, ERD and phase plan.
 
 ## Quick start
 
@@ -189,6 +189,71 @@ flowchart LR
 - **Frontend** (`frontend/`): Next.js 14 App Router, TypeScript, Tailwind and shadcn/ui, TanStack Query and next-intl. Every route is under `/[locale]` (`ar` by default, `en`). The browser talks only to `/api/*`, which the Next.js server forwards to the API.
 - **Jobs**: Celery worker and beat run on Redis. Beat sends site-visit reminders every 5 minutes, expires holds and reservations every minute, sends deadline reminders every 5 minutes and pending notification emails every minute, and at 08:00 Cairo time reminds about installments due within a week. At 01:00 Cairo time it marks late installments overdue and recalculates late penalties (Finance can also run it from `/collections`).
 
+## Data model
+
+About 50 tables. The core of a sale, without columns (each domain has a detailed diagram in [docs/PLAN.md §2](docs/PLAN.md#2-erd)):
+
+```mermaid
+erDiagram
+    TEAMS ||--o{ USERS : "members"
+    PROJECTS ||--o{ PLOTS : ""
+    PLOTS ||--o{ PLOT_PARTNERSHIPS : "land owners' shares"
+    LAND_OWNERS ||--o{ PLOT_PARTNERSHIPS : ""
+    PLOTS ||--o{ BUILDINGS : ""
+    BUILDINGS ||--o{ FLOORS : ""
+    FLOORS ||--o{ UNITS : ""
+    PROJECTS ||--o{ PRICE_LISTS : "versioned"
+    PRICE_LISTS ||--o{ PRICE_LIST_ITEMS : "price per unit"
+    CONTACTS ||--o{ CONTACT_PHONES : ""
+    PHONE_NUMBERS ||--o{ CONTACT_PHONES : "shared only if flagged"
+    CONTACTS ||--o{ LEADS : ""
+    USERS ||--o{ LEADS : "owns"
+    BROKER_COMPANIES ||--o{ LEADS : "brought"
+    LEADS ||--o{ LEAD_STAGE_HISTORY : ""
+    LEADS ||--o{ SITE_VISITS : ""
+    LEADS ||--o{ ACTIVITIES : "calls, notes, tasks"
+    UNITS ||--o| UNIT_OCCUPANCY : "one live hold / reservation / contract"
+    LEADS ||--o{ UNIT_HOLDS : ""
+    LEADS ||--o{ RESERVATIONS : ""
+    RESERVATIONS ||--o| CONTRACTS : "becomes"
+    UNITS ||--o{ CONTRACTS : ""
+    CONTRACTS ||--o{ CONTRACT_PARTIES : "buyers and shares"
+    CONTRACTS ||--o| PAYMENT_PLANS : ""
+    PAYMENT_PLANS ||--o{ INSTALLMENTS : ""
+    CONTRACTS ||--o{ CONTRACT_CHARGES : "penalties, fees"
+    CONTRACTS ||--o{ PAYMENTS : "receipts, refunds"
+    PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "settle"
+    INSTALLMENTS ||--o{ PAYMENT_ALLOCATIONS : ""
+    CONTRACTS ||--o| COMMISSIONS : "broker deals"
+    CONTRACTS ||--o{ CONTRACT_CANCELLATIONS : ""
+    CONTRACTS ||--o{ CONTRACT_TRANSFERS : "tanazul"
+    CONTRACTS ||--o{ APPROVAL_REQUESTS : "discount, cancel, transfer"
+    USERS ||--o{ NOTIFICATIONS : ""
+    USERS ||--o{ AUDIT_LOGS : "acted"
+```
+
+Every table has `created_at/updated_at`, `created_by/updated_by` and soft delete (`deleted_at`), and edits carry a `version` for optimistic locking. A unit's `status` is kept in step with `unit_occupancy` by a database trigger.
+
+## API overview
+
+213 endpoints under `/api/v1`, documented live at `/docs` (Swagger) and `/redoc`. Each row lists the main paths; every list takes `page`, `size`, `sort` and filters.
+
+| Area | Paths | Who |
+|---|---|---|
+| Sign-in | `/auth/login`, `/auth/refresh` (rotating cookie), `/auth/logout`, `/auth/me`, `/auth/change-password` | everyone |
+| People and settings | `/users`, `/teams`, `/settings`, `/projects/{id}/settings`, `/audit-logs` | admin (read: per permission) |
+| Inventory | `/projects` (+ `/availability` grid), `/plots`, `/plot-partnerships`, `/buildings`, `/floors`, `/units` (+ owner share), `/land-owners`, `/price-lists` (generate, activate) | staff read; admin and director edit |
+| Contacts and leads | `/contacts` (+ `phone-check`, `merge`, phones), `/phone-numbers/share`, `/leads` (+ `assign`, `assignees`) | sales roles, in their scope |
+| Lead capture | `POST /public/leads` (API key + HMAC signature), `/api-clients` | websites and bots; admin manages keys |
+| Pipeline | `/pipeline/board`, `PATCH /leads/{id}/stage`, `/lost-reasons`, `/site-visits`, `/activities`, `/leads/{id}/timeline` | sales roles |
+| Selling | `/holds`, `/reservations`, `/contracts` (+ `sign`, `void`, `signed-document`), `/approvals`, `/documents`, `/leads/{id}/sales`, `/units/{id}/occupancy` | sales roles; approvals by limit |
+| Money | `/payment-plans`, `/contracts/{id}/payment-plan`, `/contracts/{id}/payments`, `/contracts/{id}/statement(.pdf)`, `/payments` (+ `reverse`, `cheque`), `/charges/{id}/waive`, `/collections` | Finance records; others read in scope |
+| Brokers | `/broker-companies`, `/broker-agents`, `/commission-rules`, `/commissions` (+ approve, pay, clawback), `/portal/*` | Finance and sales management; brokers use `/portal` |
+| After the sale | `/contracts/{id}/cancellations`, `/cancellations` (+ approve, refunds), `/contracts/{id}/transfers`, `/transfers`, `/contracts/{id}/handover`, `/cancellation-reasons` | request: sales roles; approve: director |
+| Notifications | `/notifications` (+ `summary`, `read`, `read-all`), `/notifications/preferences` | everyone, their own |
+| Reports | `/reports/overview`, `/reports/{sales,inventory,collections}` and `.xlsx` | staff; export: managers, director, Finance, admin |
+| Health | `/health` (database and Redis), `/health/live` | probes |
+
 ## Development
 
 The Makefile needs GNU make (Git Bash, WSL, or `winget install ezwinports.make`). Each target is a short command you can also run directly.
@@ -202,6 +267,11 @@ make lint typecheck    # ruff + eslint, mypy --strict + tsc, i18n key check
 make migration m="..." # autogenerate an Alembic migration
 make web-dev           # Next.js dev server on :3000 (API must be up)
 ```
+
+### Tests
+
+- **Backend:** `cd backend && uv run pytest` runs the unit tests; with `INTEGRATION=1` and a test `DATABASE_URL` it also runs the integration tests (about 400 in all, 94% line coverage). CI also checks that migrations go up, down and up again and match the models.
+- **End to end:** Playwright drives the real app in a browser: signing in (Arabic, right to left), an agent reserving a unit for a new lead, and Finance recording a payment. Start the stack with demo data (`make up && make seed`), then `make e2e`, which reads the seed password from `.env`. The tests change data, so reseed afterwards. Locally you can use an installed browser with `PW_CHANNEL=msedge` or `chrome` instead of `npx playwright install chromium`.
 
 Backend tooling uses [uv](https://docs.astral.sh/uv/): run `cd backend && uv sync` to set up, then `uv run pytest`. Integration tests need `INTEGRATION=1` and a `DATABASE_URL`; note that they rebuild that database's schema, so point them at a test database.
 

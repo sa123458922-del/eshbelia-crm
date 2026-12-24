@@ -13,7 +13,11 @@ from app.api.v1 import api_router
 from app.core.config import Settings, get_settings
 from app.core.errors import Problem, register_error_handlers
 from app.core.logging import configure_logging, get_logger
-from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.middleware import (
+    REQUEST_ID_HEADER,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.core.redis import close_redis
 from app.db import models as _models  # noqa: F401  - configure every mapper up front
 from app.db.session import dispose_engine
@@ -37,6 +41,24 @@ OPENAPI_TAGS = [
     {"name": "leads", "description": "Leads: create, route, score, assign, search."},
     {"name": "public", "description": "Lead capture for websites, ads and bots (API key)."},
     {"name": "api-clients", "description": "API keys for the public lead capture API."},
+    {"name": "pipeline", "description": "Kanban board, stage changes, lost reasons."},
+    {"name": "site-visits", "description": "Site visits: schedule, complete, no-show, cancel."},
+    {"name": "activities", "description": "Calls, messages, meetings, notes, tasks; timelines."},
+    {"name": "holds", "description": "Short unit holds while a client decides."},
+    {"name": "reservations", "description": "Reservations with a deposit and an expiry."},
+    {"name": "contracts", "description": "Contracts, parties, discounts, signing."},
+    {"name": "sales", "description": "Shared sales lookups."},
+    {"name": "approvals", "description": "Approval inbox: discounts, cancellations, transfers."},
+    {"name": "documents", "description": "Uploaded contracts, receipts and IDs."},
+    {"name": "payment plans", "description": "Plan templates and installment schedules."},
+    {"name": "payments", "description": "Receipts, cheques, refunds, reversals."},
+    {"name": "finance", "description": "Collections, late penalties, waivers, statements."},
+    {"name": "brokers", "description": "Broker companies and their agents."},
+    {"name": "commissions", "description": "Commission rules and commissions."},
+    {"name": "broker portal", "description": "What a broker login sees and can do."},
+    {"name": "contract lifecycle", "description": "Cancellation, refunds, transfer, handover."},
+    {"name": "notifications", "description": "The bell, read state and preferences."},
+    {"name": "reports", "description": "Dashboards and Excel exports."},
 ]
 
 
@@ -72,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Middleware order: the last added runs first (outermost).
     app.add_middleware(GZipMiddleware, minimum_size=1024)
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

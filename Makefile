@@ -38,7 +38,7 @@ migrate: ## Apply migrations
 migration: ## Create a migration: make migration m="add units"
 	$(API) alembic revision --autogenerate -m "$(m)"
 
-seed: ## Load demo data (staff per role, teams; projects in later phases)
+seed: ## Load demo data (staff, teams, projects, leads, sales, payments, brokers)
 	$(API) python -m scripts.seed
 
 admin: ## Create the first admin: make admin EMAIL=you@company.com NAME="الاسم"
@@ -74,8 +74,8 @@ check: lint typecheck test ## Lint, types and unit tests, locally
 web-dev: ## Run Next.js dev server locally (API must be up)
 	cd frontend && npm run dev
 
-e2e: ## Run Playwright end-to-end tests against the running stack
-	cd frontend && npx playwright test
+e2e: ## Playwright against the running, seeded stack (password from .env); reseed after
+	cd frontend && E2E_PASSWORD="$${E2E_PASSWORD:-$$(grep '^SEED_USER_PASSWORD=' ../.env | cut -d= -f2-)}" npx playwright test
 
 openapi: ## Regenerate frontend API types from the running API
 	cd frontend && npm run gen:api

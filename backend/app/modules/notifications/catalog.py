@@ -52,6 +52,7 @@ class Kind(StrEnum):
     LEAD_ASSIGNED = "lead.assigned"
     LEAD_REINQUIRY = "lead.reinquiry"
     LEAD_BROKER_TAKEOVER = "lead.broker_takeover"
+    LEAD_STAGE_CHANGED = "lead.stage_changed"
     VISIT_REMINDER = "visit.reminder"
     TASK_ASSIGNED = "task.assigned"
     TASK_DUE = "task.due"
@@ -142,6 +143,13 @@ CATALOG: dict[Kind, KindSpec] = {
         ("انتقل عميل إلى وسيط", "Lead moved to a broker"),
         ("انتهت حماية الوسيط السابق، وأصبح {client} مسجلاً لدى {broker}.",
          "The previous broker's protection ended; {client} is now registered with {broker}."),
+    ),
+    K.LEAD_STAGE_CHANGED: _spec(
+        C.PIPELINE, P.LEADS_MANAGE,
+        ("تغيير مرحلة عميل لديّ بواسطة شخص آخر", "Someone moves one of my leads"),
+        ("تغيّرت مرحلة عميل", "Lead stage changed"),
+        ("نقل {actor} العميل {client} من «{from_stage}» إلى «{to_stage}».",
+         "{actor} moved {client} from “{from_stage}” to “{to_stage}”."),
     ),
     # ---------------- visits and tasks ----------------
     K.VISIT_REMINDER: _spec(
