@@ -148,9 +148,11 @@ async def test_unit_status_is_owned_by_occupancy(
                 ),
                 {"u": other["id"], "l": lead["id"], "c": lead["contact_id"], "h": hold["id"]},
             )
+    # A fresh lead: `lead` already holds `unit`, and would be refused LEAD_HAS_SALE first.
+    newcomer = await _lead(crm, teams["a1"], unit["project_id"], phone="01099990001")
     code = await _err(
         crm, teams["a1"], "POST", "/holds", 409,
-        json={"unit_id": other["id"], "lead_id": lead["id"]},
+        json={"unit_id": other["id"], "lead_id": newcomer["id"]},
     )  # fmt: skip
     assert code == "UNIT_NOT_AVAILABLE"
 

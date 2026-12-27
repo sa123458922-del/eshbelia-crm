@@ -231,7 +231,11 @@ class SalesService:
 
     async def _ensure_no_other_sale(self, lead: Lead, unit_id: uuid.UUID) -> None:
         """A lead buys one unit at a time: refuse when it already holds, reserves or is
-        contracting another unit (a second unit for the same client is a new lead)."""
+        contracting another unit (a second unit for the same client is a new lead).
+
+        Run it with the lead locked and *before* locking the unit: a request that is going
+        to be refused must not hold the unit's lock, or parallel valid requests answer
+        UNIT_LOCKED and nobody gets the unit."""
         others = [
             select(UnitHold.unit_id).where(
                 UnitHold.lead_id == lead.id, UnitHold.status == HoldStatus.ACTIVE
@@ -264,11 +268,11 @@ class SalesService:
 
     async def create_hold(self, principal: Principal, data: HoldCreate) -> UnitHold:
         lead = await self._lead_for_sale(principal, data.lead_id)
+        await self._ensure_no_other_sale(lead, data.unit_id)
         unit = await lock_unit(self.session, data.unit_id)
         if unit.status is not UnitStatus.AVAILABLE:
             raise unit_taken(unit)
         ensure_priced(unit)
-        await self._ensure_no_other_sale(lead, unit.id)
         minutes = await self.settings.for_project("hold_duration_minutes", unit.project_id)
         now = utcnow()
         hold = UnitHold(
@@ -378,6 +382,7 @@ class SalesService:
         self, principal: Principal, data: ReservationCreate
     ) -> Reservation:
         lead = await self._lead_for_sale(principal, data.lead_id)
+        await self._ensure_no_other_sale(lead, data.unit_id)
         unit = await lock_unit(self.session, data.unit_id)
         hold = await self._take_unit(unit, lead)
         price = ensure_priced(unit)
@@ -437,14 +442,13 @@ class SalesService:
         return reservation
 
     async def _take_unit(self, unit: Unit, lead: Lead) -> UnitHold | None:
-        """The unit must be free, or held by this lead (that hold is converted)."""
+        """The unit must be free, or held by this lead (that hold is converted). Callers
+        run ``_ensure_no_other_sale`` before locking the unit."""
         if unit.status is UnitStatus.AVAILABLE:
-            await self._ensure_no_other_sale(lead, unit.id)
             return None
         if unit.status is UnitStatus.ON_HOLD:
             hold = await self._active_hold(unit.id)
             if hold is not None and hold.lead_id == lead.id:
-                await self._ensure_no_other_sale(lead, unit.id)
                 hold.status = HoldStatus.CONVERTED
                 hold.closed_at = utcnow()
                 return hold
@@ -649,6 +653,7 @@ class SalesService:
             assert data.lead_id is not None
             assert data.unit_id is not None
             lead = await self._lead_for_sale(principal, data.lead_id)
+            await self._ensure_no_other_sale(lead, data.unit_id)
             unit = await lock_unit(self.session, data.unit_id)
             if unit.status is UnitStatus.RESERVED:
                 raise Conflict(

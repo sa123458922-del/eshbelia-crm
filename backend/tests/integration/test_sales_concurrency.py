@@ -180,9 +180,25 @@ async def test_parallel_bookings_have_exactly_one_winner(
     )
 
     for results in (reservations, holds):
-        assert sorted(status for status, _ in results).count(201) == 1, results
+        assert [status for status, _ in results].count(201) == 1, results
         losers = {code for status, code in results if status != 201}
         assert losers <= {"UNIT_LOCKED", "UNIT_NOT_AVAILABLE", "LEAD_HAS_SALE"}, results
+    # The lead that won the reservation is refused the hold for what it is, before it ever
+    # touches the unit, so it can't make the valid hold requests lose.
+    buyer = next(
+        lead for lead, (status, _) in zip(leads, reservations, strict=True) if status == 201
+    )
+    assert holds[leads.index(buyer)] == (409, "LEAD_HAS_SALE"), holds
+
+    # Same, deterministically: with the unit locked elsewhere, a doomed request still answers
+    # LEAD_HAS_SALE rather than UNIT_LOCKED.
+    async with sessions() as blocker:
+        await blocker.execute(select(Unit.id).where(Unit.id == units[1]["id"]).with_for_update())
+        assert await attempt("/holds", {"unit_id": units[1]["id"], "lead_id": buyer["id"]}) == (
+            409,
+            "LEAD_HAS_SALE",
+        )
+        await blocker.rollback()
 
     async with sessions() as session:
         statuses = dict(
