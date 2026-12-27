@@ -156,7 +156,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           nohup npm run start > ../web.log 2>&1 &
-          npx --yes wait-on --timeout 120000 http://127.0.0.1:8000/health http://127.0.0.1:3000/ar/login
+          npx --yes wait-on --timeout 120000 http-get://127.0.0.1:8000/health http-get://127.0.0.1:3000/ar/login
       - name: Playwright
         working-directory: frontend
         env:
