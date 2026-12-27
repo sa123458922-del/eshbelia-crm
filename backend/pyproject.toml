@@ -106,6 +106,9 @@ filterwarnings = ["error::DeprecationWarning:app.*"]
 [tool.coverage.run]
 source = ["app"]
 branch = true
+# SQLAlchemy runs async DB calls through greenlets; without this, the settrace tracer
+# (Python 3.12, used on CI) loses lines that follow an awaited query.
+concurrency = ["greenlet", "thread"]
 omit = ["app/workers/celery_app.py"]
 
 [tool.coverage.report]
