@@ -69,7 +69,7 @@ function useUserSchema(mode: "create" | "edit") {
     password:
       mode === "create"
         ? z.string().refine(isStrongPassword, t("password"))
-        : z.string().optional().default(""),
+        : z.string(), // starts empty (toValues); left empty, the password is unchanged
   });
 }
 
