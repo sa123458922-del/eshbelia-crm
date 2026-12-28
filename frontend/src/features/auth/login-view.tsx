@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { PasswordInput } from "@/components/password-input";
 import { SubmitButton } from "@/components/submit-button";
 import { Field } from "@/components/ui/field";
@@ -105,6 +106,7 @@ export function LoginView() {
             <span className="font-semibold">{app("name")}</span>
           </div>
           <LocaleSwitcher />
+          <ThemeToggle />
         </div>
 
         <div className="flex flex-1 items-center justify-center px-4 pb-16 sm:px-6">

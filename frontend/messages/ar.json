@@ -7,6 +7,12 @@
   },
   "common": {
     "switchLanguage": "تغيير اللغة",
+    "theme": {
+      "label": "المظهر",
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "حسب الجهاز"
+    },
     "close": "إغلاق",
     "cancel": "إلغاء",
     "retry": "إعادة المحاولة",

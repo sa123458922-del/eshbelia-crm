@@ -7,6 +7,12 @@
   },
   "common": {
     "switchLanguage": "Change language",
+    "theme": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match device"
+    },
     "close": "Close",
     "cancel": "Cancel",
     "retry": "Try again",

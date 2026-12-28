@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -214,6 +215,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
           <div className="flex-1" />
           <LocaleSwitcher />
+          <ThemeToggle />
           <NotificationBell />
           <UserMenu user={user} />
         </header>

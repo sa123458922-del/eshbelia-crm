@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useSession } from "@/features/auth/use-session";
 import { ForcedPasswordChange, Splash } from "@/features/shell/app-gate";
 import { NotificationBell } from "@/features/notifications/bell";
@@ -81,6 +82,7 @@ function PortalShell({ children }: { children: ReactNode }) {
           {nav("ms-4 hidden items-center gap-1 md:flex")}
           <div className="flex-1" />
           <LocaleSwitcher />
+          <ThemeToggle />
           <NotificationBell />
           <UserMenu user={user} />
         </div>

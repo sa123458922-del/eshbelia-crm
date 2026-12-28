@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import type { ReactNode } from "react";
 
 import { directionOf, isLocale, routing } from "@/i18n/routing";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 import { Providers } from "../providers";
 
@@ -42,7 +43,17 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} dir={directionOf(locale)} className={plexArabic.variable}>
+    // suppressHydrationWarning: the boot script sets the theme class before React hydrates.
+    <html
+      lang={locale}
+      dir={directionOf(locale)}
+      className={plexArabic.variable}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies the saved theme before the first paint (no white flash in dark mode). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
           <Providers>{children}</Providers>

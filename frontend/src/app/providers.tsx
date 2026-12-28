@@ -8,6 +8,7 @@ import { Toaster } from "sonner";
 import { directionOf, type Locale } from "@/i18n/routing";
 import { ApiError } from "@/lib/api/client";
 import { refreshSession, sessionStore } from "@/lib/auth/session";
+import { useDarkClass } from "@/lib/use-dark-class";
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({
@@ -35,6 +36,7 @@ function SessionBootstrap() {
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
   const locale = useLocale() as Locale;
+  const dark = useDarkClass();
 
   // Signing out must not leave the previous user's data in the cache.
   useEffect(
@@ -52,6 +54,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <Toaster
         dir={directionOf(locale)}
         position={locale === "ar" ? "bottom-left" : "bottom-right"}
+        theme={dark ? "dark" : "light"}
         richColors
         closeButton
         toastOptions={{ className: "font-sans" }}
