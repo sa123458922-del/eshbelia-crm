@@ -11,6 +11,20 @@ test("the app opens in Arabic, right to left", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "تسجيل الدخول" })).toBeVisible();
 });
 
+test("form validation shows each field's message before anything is sent", async ({ page }) => {
+  // Guards the form library and its schema adapter: a mismatch between them (zod 4 with
+  // @hookform/resolvers 3) throws here instead of showing the messages.
+  const pageErrors: Error[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error));
+  await page.goto("/en/login");
+  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Enter a valid email, like name@company.com.")).toBeVisible();
+  await expect(page.getByText("Enter your password.")).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+  expect(pageErrors).toEqual([]);
+});
+
 test("a wrong password is refused without saying which part was wrong", async ({ page }) => {
   await page.goto("/en/login");
   await page.getByLabel("Email").fill(users.agent);
