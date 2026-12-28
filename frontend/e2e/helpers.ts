@@ -13,6 +13,11 @@ export const users = {
   finance: "finance@eshbelia.example",
 } as const;
 
+/** Today in Cairo, as YYYY-MM-DD (the API's business dates are Cairo dates). */
+export function cairoToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date());
+}
+
 /** Sign in through the form (Arabic by default) and wait for the app shell. */
 export async function signIn(page: Page, email: string, locale: "ar" | "en" = "en"): Promise<void> {
   await page.goto(`/${locale}/login`);
@@ -31,7 +36,7 @@ export async function apiAs(request: APIRequestContext, email: string) {
   expect(login.ok(), await login.text()).toBeTruthy();
   const { access_token: token } = (await login.json()) as { access_token: string };
   const headers = { Authorization: `Bearer ${token}` };
-  const call = async <T>(method: "GET" | "POST", path: string, data?: unknown): Promise<T> => {
+  const call = async <T>(method: "GET" | "POST" | "PUT", path: string, data?: unknown): Promise<T> => {
     const response = await request.fetch(`/api/v1${path}`, { method, headers, data });
     expect(response.ok(), `${method} ${path}: ${await response.text()}`).toBeTruthy();
     return (await response.json()) as T;
@@ -39,6 +44,7 @@ export async function apiAs(request: APIRequestContext, email: string) {
   return {
     get: <T>(path: string) => call<T>("GET", path),
     post: <T>(path: string, data: unknown) => call<T>("POST", path, data),
+    put: <T>(path: string, data: unknown) => call<T>("PUT", path, data),
   };
 }
 
